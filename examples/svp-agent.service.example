@@ -1,0 +1,23 @@
+# systemd unit template for the Secure VPN Panel backend agent.
+# examples/install-agent.sh installs this for you; this file is for manual setups.
+# Copy to /etc/systemd/system/svp-agent.service, create
+# /etc/secure-vpn-panel/agent.env (chmod 600) with SVP_AGENT_TOKEN etc.
+# (see backend/README.md), then: systemctl daemon-reload && systemctl enable --now svp-agent
+[Unit]
+Description=Secure VPN Panel backend agent
+After=network.target wg-quick@wg0.service
+Wants=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/secure-vpn-panel/agent.env
+ExecStart=/usr/bin/python3 /opt/secure-vpn-panel/agent.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

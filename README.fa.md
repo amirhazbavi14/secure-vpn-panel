@@ -4,7 +4,7 @@
 
 <h1 align="center">پنل VPN امن</h1>
 
-<p align="center"><strong>🔐 VPN خودت رو زیبا و راحت مدیریت کن — به ۶ زبان 🌍</strong></p>
+<p align="center"><strong>🔐 VPN خودت رو زیبا و راحت مدیریت کن — به ۸ زبان 🌍</strong></p>
 
 <p align="center">
   <a href="README.md"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue?style=for-the-badge">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
-  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-orange?style=for-the-badge">
+  <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
   <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
@@ -35,7 +35,7 @@
 | 📱 | **QR کد آفلاین** | داخل مرورگر خودت ساخته می‌شود؛ بدون CDN و بدون ردیابی |
 | 🧭 | **تونل تقسیم‌شده** | مسیرهای داخلی (شبکه ملی) مستقیم و بقیه از VPN |
 | 🛡️ | **راهنمای امنیت** | Kill Switch، جلوگیری از نشت DNS/IPv6، فایروال و تعویض کلید |
-| 🌍 | **۶ زبان** | انگلیسی (اصلی)، فارسی، عربی، اسپانیایی، آلمانی و روسی |
+| 🌍 | **۸ زبان** | انگلیسی (اصلی)، فارسی، عربی، اسپانیایی، آلمانی و روسی |
 | 📲 | **قابل نصب مثل اپ** | حالت تیره، چیدمان موبایل، میانبر صفحه‌کلید و کار آفلاین |
 
 ## 🖼️ پیش‌نمایش پنل
@@ -55,6 +55,8 @@
 
 | | |
 |---|---|
+| [🖥️ اتصال به VPS](docs/vps-connection.md) | نصب ایجنت بک‌اند، HTTPS و وصل‌کردن پنل به سرور |
+| [🗺️ نقشه راه](ROADMAP.md) | هر ۲۰۰ قابلیت: انجام‌شده / نیمه‌کاره / نیازمند بک‌اند / برنامه‌ریزی‌شده |
 | [راه‌اندازی سرور](docs/server-setup.md) | WireGuard روی VPS، Docker، اسکریپت نصب و مدیریت کاربران |
 | [راه‌اندازی کلاینت](docs/client-setup.md) | ویندوز، مک، لینوکس، اندروید، iOS، ChromeOS و روتر OpenWrt |
 | [امنیت سرور](docs/security-hardening.md) | فایروال، Kill Switch، نشت DNS/IPv6 و احراز هویت پنل |

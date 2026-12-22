@@ -1,0 +1,11 @@
+{
+  "_comment": "TUIC server template - placeholders only. Docs: https://github.com/EAimTY/tuic",
+  "server": "[::]:443",
+  "users": {
+    "REPLACE_WITH_UUID": "REPLACE_WITH_LONG_RANDOM_PASSWORD"
+  },
+  "certificate": "/etc/tuic/cert.pem",
+  "private_key": "/etc/tuic/key.pem",
+  "congestion_control": "bbr",
+  "alpn": ["h3"]
+}

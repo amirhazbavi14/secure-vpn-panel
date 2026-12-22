@@ -2,6 +2,16 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [1.1.0] - 2026-12-22
+### Added
+- **VPS connection (headline):** Python-stdlib backend agent in `backend/` (token auth from env, localhost bind, rate limiting, audit log, CORS allowlist) with `/api/health`, `/api/status`, `/api/peers` (list/add/remove, traffic counters); panel **VPS tab** (agent URL + token in browser only, test connection, live status, fetch peers, push panel user to VPS, clear error handling incl. mixed-content warning); `examples/install-agent.sh` (refuses overwrite, random token printed once), systemd unit template, and `docs/vps-connection.md` (English + Persian summary, HTTPS reverse-proxy guide, security checklist). Agent tested locally: health, 401 without/with wrong token, status, peers, add/remove peer, CORS preflight.
+- **ROADMAP.md** with all **200 requested features** and honest status: ✅ 70 done · 🟡 50 partial/local/template · 🖥️ 30 needs backend/VPS · 📅 50 planned. Linked from README (EN/FA) and panel help.
+- Panel batch from the 200: bulk user creation, CSV import/export of users, plans + discount-code fields, device/speed-limit fields, gaming & night-download presets, subscription-link generator, all-server config bundle export, global search (Ctrl+K), more shortcuts (1–8, n, v), theme colors, custom logo emoji, Turkish + French UI (core strings, 8 languages total).
+- Templates: AmneziaWG, Hysteria2 (server/client), TUIC, Trojan examples (placeholders only); public status-page and download-page templates in `templates/`.
+
+### Changed
+- Version 1.1.0 (panel footer, service-worker cache, README badges, banner).
+
 ## [1.0.1] - 2026-12-22
 ### Changed
 - README redesigned: banner image, panel preview illustration, badges, feature table and prominent language buttons at the top of every README

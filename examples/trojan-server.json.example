@@ -1,0 +1,13 @@
+{
+  "_comment": "Trojan server template - placeholders only. Needs a TLS cert for your domain.",
+  "run_type": "server",
+  "local_addr": "0.0.0.0",
+  "local_port": 443,
+  "password": ["REPLACE_WITH_LONG_RANDOM_PASSWORD"],
+  "ssl": {
+    "cert": "/etc/trojan/cert.pem",
+    "key": "/etc/trojan/key.pem"
+  },
+  "remote_addr": "example.com",
+  "remote_port": 80
+}

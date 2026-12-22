@@ -1,0 +1,7 @@
+# Hysteria2 client template — placeholders only.
+server: vpn.example.com:443
+auth: REPLACE_WITH_LONG_RANDOM_PASSWORD
+tls:
+  sni: vpn.example.com
+socks5:
+  listen: 127.0.0.1:1080

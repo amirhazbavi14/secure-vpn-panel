@@ -4,7 +4,7 @@
 
 <h1 align="center">Secure VPN Panel</h1>
 
-<p align="center"><strong>🔐 Your own VPN, beautifully managed — in 6 languages 🌍</strong></p>
+<p align="center"><strong>🔐 Your own VPN, beautifully managed — in 8 languages 🌍</strong></p>
 
 <p align="center">
   <a href="README.md" style="outline:3px solid #f59e0b;border-radius:6px"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue?style=for-the-badge">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
-  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-orange?style=for-the-badge">
+  <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
   <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
@@ -35,7 +35,7 @@ A multilingual, open-source **management panel for your own VPN server**: create
 | 📱 | **QR codes, offline** | Generated locally in your browser — no CDN, no tracking, works offline |
 | 🧭 | **Split tunneling** | Domestic (national-network) routes direct, everything else through the VPN |
 | 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leak prevention, firewall, fail2ban and key rotation |
-| 🌍 | **6 languages** | English (main), Persian, Arabic, Spanish, German and Russian — RTL included |
+| 🌍 | **8 languages** | English (main), Persian, Arabic, Spanish, German and Russian — RTL included |
 | 📲 | **Installable PWA** | Dark mode, mobile layout, keyboard shortcuts and offline cache |
 
 ## 🖼️ Panel preview
@@ -49,12 +49,14 @@ A multilingual, open-source **management panel for your own VPN server**: create
 1. **Get a server** — a small Linux VPS is enough — and install WireGuard with the [server setup tutorial](docs/server-setup.md).
 2. **Open the panel** on the GitHub Pages site for this repo, or download the repo and open `index.html` locally.
 3. Add your server and a user, then download the `.conf` file or scan the QR code with the WireGuard app.
-4. Paste the generated `[Peer]` block into the server `wg0.conf` and restart WireGuard: `sudo systemctl restart wg-quick@wg0`.
+4. Paste the generated `[Peer]` block into the server `wg0.conf` and restart WireGuard — **or connect the panel to your VPS** with the backend agent and push users with one click: [VPS connection guide](docs/vps-connection.md).
 
 ## 📚 Documentation
 
 | | |
 |---|---|
+| [🖥️ VPS connection](docs/vps-connection.md) | Install the backend agent, HTTPS proxy, connect the panel, push users as peers |
+| [🗺️ Roadmap](ROADMAP.md) | All 200 requested features: ✅ done / 🟡 partial / 🖥️ backend / 📅 planned |
 | [Server setup](docs/server-setup.md) | WireGuard on a Linux VPS, Docker, install script, add/remove/renew/revoke users |
 | [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers |
 | [Security hardening](docs/security-hardening.md) | Firewall, fail2ban, kill switch, DNS/IPv6 leaks, backups, panel authentication |
@@ -74,12 +76,12 @@ A multilingual, open-source **management panel for your own VPN server**: create
 
 - This panel **does not provide a VPN connection, servers, or accounts by itself** — you need your own server/VPS.
 - It is a **static web app**: data stays in your browser (`localStorage`) and is never sent anywhere. There is no real login in a static page, so deploy it behind proper authentication and **never publish real private keys**.
-- Expiry, traffic, disabling and ping are **panel records**; automatically enforcing them needs a backend agent on the server (documented in the guides).
+- Expiry/traffic/disabling are **panel records** until enforced on the server; the v1.1.0 backend agent ([docs](docs/vps-connection.md)) already handles live status, peers and traffic counters, and enforcement items are tracked in the [roadmap](ROADMAP.md).
 - No tool can guarantee bypassing filtering, guaranteed national-network access, or absolute security. Use VPNs legally and responsibly. Templates in [`examples/`](examples/) contain placeholders only.
 
 ## 🗓️ Weekly updates
 
-This project ships an update **every week**: new features, languages, guides and security improvements. See the [CHANGELOG](CHANGELOG.md) and roadmap there.
+This project ships an update **every week**: new features, languages, guides and security improvements. See the [CHANGELOG](CHANGELOG.md) and the [200-feature roadmap](ROADMAP.md).
 
 ## 🤝 Contributing & license
 

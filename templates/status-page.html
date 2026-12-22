@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- Public status page TEMPLATE. Copy, edit the server list, deploy anywhere static.
+     It only shows what you write here — for live status, point visitors to your
+     monitoring tool; never put agent URLs/tokens on a public page. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPN Status</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;background:#0b1220;color:#e8eef7}
+.card{background:#141e30;border:1px solid #2a3a55;border-radius:12px;padding:1rem;margin:.7rem 0}
+.ok{color:#4ade80}.down{color:#f87171}.muted{color:#9db0c8}</style></head>
+<body>
+<h1>🛡️ VPN Status</h1>
+<p class="muted">Last updated: <span id="when">—</span> (edit this page to update)</p>
+<div class="card"><b>🇩🇪 Frankfurt 1</b> — <span class="ok">● Operational</span><br><span class="muted">WireGuard · ~40 ms</span></div>
+<div class="card"><b>🇳🇱 Amsterdam 1</b> — <span class="ok">● Operational</span><br><span class="muted">WireGuard · ~55 ms</span></div>
+<div class="card"><b>🇫🇮 Helsinki 1</b> — <span class="down">● Maintenance</span><br><span class="muted">Back soon</span></div>
+<p class="muted">Powered by <a href="https://github.com/amirhazbavi14/secure-vpn-panel" style="color:#60a5fa">Secure VPN Panel</a></p>
+<script>document.getElementById('when').textContent=new Date().toLocaleString();</script>
+</body></html>

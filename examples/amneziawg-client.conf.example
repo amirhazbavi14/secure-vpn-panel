@@ -1,0 +1,22 @@
+# AmneziaWG client template — placeholders only, replace every REPLACE_ value.
+# AmneziaWG is a WireGuard fork with obfuscation parameters (Jc/Jmin/Jmax/S1/S2/H1-H4).
+# Server and client MUST use identical obfuscation parameters.
+[Interface]
+PrivateKey = REPLACE_WITH_CLIENT_PRIVATE_KEY
+Address = 10.8.0.2/32
+DNS = 1.1.1.1
+Jc = 4
+Jmin = 40
+Jmax = 70
+S1 = 30
+S2 = 40
+H1 = 123456789
+H2 = 234567891
+H3 = 345678912
+H4 = 456789123
+
+[Peer]
+PublicKey = REPLACE_WITH_SERVER_PUBLIC_KEY
+Endpoint = vpn.example.com:51820
+AllowedIPs = 0.0.0.0/0, ::/0
+PersistentKeepalive = 25

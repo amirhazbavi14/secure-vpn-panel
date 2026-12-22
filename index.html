@@ -13,11 +13,11 @@
 <body>
 <header class="topbar">
   <div class="brand"><span class="logo" aria-hidden="true">🛡️</span><div><h1 id="panelTitle">Secure VPN Panel</h1><p data-i18n="tagline">Manage your own VPN server</p></div></div>
-  <div class="top-actions">
+  <div class="top-actions"><input id="globalSearch" type="search" placeholder="🔎 Global search (Ctrl+K)" aria-label="Global search" style="width:11rem">
     <label class="sr" for="langSelect">Language</label>
     <select id="langSelect" aria-label="Language">
       <option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option>
-      <option value="es">Español</option><option value="de">Deutsch</option><option value="ru">Русский</option>
+      <option value="es">Español</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="tr">Türkçe</option><option value="fr">Français</option>
     </select>
     <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark mode">🌙</button>
   </div>
@@ -31,6 +31,7 @@
 <nav class="tabs" role="tablist">
   <button class="tab active" data-tab="dashboard" data-i18n="dashboard">Dashboard</button>
   <button class="tab" data-tab="servers" data-i18n="servers">Servers</button>
+  <button class="tab" data-tab="vps" data-i18n="vps">🖥️ VPS</button>
   <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
   <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
   <button class="tab" data-tab="activity" data-i18n="activity">Activity log</button>
@@ -74,12 +75,39 @@
   </form>
 </section>
 
+<section id="tab-vps" class="panel-section">
+  <h2>🖥️ VPS connection</h2>
+  <div class="banner warn" style="margin:0 0 1rem">Connect this panel to the backend agent on <b>your own VPS</b>
+  (see <a href="docs/vps-connection.md">docs/vps-connection.md</a>). The agent URL and token are stored
+  <b>only in this browser</b> — treat the token like a server password and always use an <b>HTTPS</b> agent URL.</div>
+  <form id="vpsForm" class="card form">
+    <label><span>Agent URL (HTTPS)</span><input id="vpsUrl" dir="ltr" placeholder="https://agent.example.com"></label>
+    <label><span>Agent token</span><input id="vpsToken" type="password" dir="ltr" placeholder="long random token from install-agent.sh" autocomplete="off"></label>
+    <div class="row wrap">
+      <button class="btn primary" type="submit" id="vpsTestBtn">Test connection</button>
+      <button class="btn" type="button" id="vpsPeersBtn">Fetch peers from VPS</button>
+      <button class="btn danger" type="button" id="vpsForgetBtn">Forget token</button>
+    </div>
+    <p id="vpsStatus" class="muted" role="status"></p>
+  </form>
+  <div class="card"><h3>Live server status</h3><div id="vpsLive" class="muted">Not connected yet.</div></div>
+  <div class="card"><h3>Peers on the VPS</h3><div id="vpsPeerList" class="list"></div></div>
+  <div class="card"><h3>Push a panel user to the VPS</h3>
+    <div class="row wrap"><label>User <select id="vpsPushClient"></select></label>
+    <button class="btn primary" type="button" id="vpsPushBtn">Push user to VPS</button></div>
+    <p class="muted">Adds the user as a live WireGuard peer via the agent (and persists it in wg0.conf when configured).</p>
+  </div>
+</section>
+
 <section id="tab-clients" class="panel-section">
   <div class="row space"><h2 data-i18n="clients">Users / Clients</h2><button class="btn primary" id="addClientBtn" data-i18n="addClient">Add user</button></div>
   <div class="row wrap">
     <input id="clientSearch" class="search grow" type="search" data-i18n-ph="searchClients" placeholder="Search users…">
     <select id="clientFilter"><option value="all" data-i18n="allStatuses">All statuses</option><option value="active" data-i18n="active">Active</option><option value="expired" data-i18n="expired">Expired</option><option value="disabled" data-i18n="disabled">Disabled</option></select>
     <button class="btn" id="bulkExportBtn" data-i18n="bulkExport">Bulk export configs</button>
+    <button class="btn" id="bulkCreateBtn">Bulk create users</button>
+    <button class="btn" id="csvExportBtn">Export CSV</button>
+    <label class="btn file-btn">Import CSV<input id="csvImportFile" type="file" accept=".csv,text/csv" hidden></label>
   </div>
   <div id="clientList" class="list"></div>
   <form id="clientForm" class="card form hidden">
@@ -98,6 +126,11 @@
       <select id="cfRouting"><option value="full" data-i18n="fullTunnel">Full tunnel (all traffic via VPN)</option><option value="split" data-i18n="splitTunnel">Split tunnel (custom AllowedIPs)</option></select></label>
     <label><span data-i18n="allowedIps">AllowedIPs (split mode)</span><input id="cfAllowedIps" placeholder="0.0.0.0/0"></label>
     <label class="check"><input id="cfDisabled" type="checkbox"> <span data-i18n="disabled">Disabled</span></label>
+    <label>Plan <select id="cfPlan"><option value="">—</option><option value="basic">Basic</option><option value="pro">Pro</option><option value="vip">VIP</option></select></label>
+    <label>Discount code <input id="cfDiscount" placeholder="e.g. WELCOME10"></label>
+    <label>Device limit (0 = unlimited) <input id="cfDeviceLimit" type="number" min="0" value="0"></label>
+    <label>Speed limit (Mbps, 0 = unlimited; enforced on server) <input id="cfSpeedLimit" type="number" min="0" value="0"></label>
+    <label>Preset <select id="cfPreset"><option value="">Normal</option><option value="gaming">🎮 Gaming (low ping)</option><option value="night">🌙 Night download</option></select></label>
     <label><span data-i18n="notes">Notes</span><textarea id="cfNotes" rows="2"></textarea></label>
     <p class="muted" data-i18n="enforceNote">Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.</p>
     <div class="row"><button class="btn primary" type="submit" data-i18n="save">Save</button><button class="btn ghost" type="button" id="cfCancel" data-i18n="cancel">Cancel</button></div>
@@ -108,7 +141,10 @@
   <h2 data-i18n="config">Config &amp; QR</h2>
   <div class="row wrap"><label><span data-i18n="client">User</span> <select id="configClient"></select></label>
   <button class="btn" id="copyConfigBtn" data-i18n="copy">Copy config</button>
-  <button class="btn primary" id="downloadConfigBtn" data-i18n="downloadConf">Download .conf</button></div>
+  <button class="btn primary" id="downloadConfigBtn" data-i18n="downloadConf">Download .conf</button>
+  <button class="btn" id="subLinkBtn">Subscription link</button>
+  <button class="btn" id="bundleBtn">Export all-server bundle</button></div>
+  <p class="muted" id="subLinkOut" dir="ltr" style="word-break:break-all"></p>
   <div class="grid2">
     <pre id="configPreview" class="code" dir="ltr"></pre>
     <div class="card center"><div id="qrBox"></div><p class="muted" data-i18n="qrNote">QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.</p></div>
@@ -132,6 +168,8 @@
     <label><span data-i18n="defaultMtu">Default MTU</span><input id="setMtu" type="number" min="576" max="9000"></label>
     <label><span data-i18n="defaultPort">Default WireGuard port</span><input id="setPort" type="number" min="1" max="65535"></label>
     <label><span data-i18n="keepalive">PersistentKeepalive (seconds)</span><input id="setKeepalive" type="number" min="0" max="300"></label>
+    <label>Theme color <select id="setTheme"><option value="#2563eb">Blue</option><option value="#16a34a">Green</option><option value="#7c3aed">Purple</option><option value="#dc2626">Red</option><option value="#0ea5a4">Teal</option></select></label>
+    <label>Logo emoji <input id="setLogo" maxlength="4" placeholder="🛡️"></label>
     <button class="btn primary" type="submit" data-i18n="save">Save</button>
   </form>
   <div class="card">
@@ -148,6 +186,8 @@
 <section id="tab-help" class="panel-section">
   <h2 data-i18n="help">Help &amp; docs</h2>
   <ul class="docs">
+    <li><a href="docs/vps-connection.md">🖥️ Connect the panel to your VPS (backend agent)</a></li>
+    <li><a href="ROADMAP.md">🗺️ Roadmap — all 200 features &amp; their status</a></li>
     <li><a href="docs/server-setup.md">Server setup (WireGuard + Docker + install script)</a></li>
     <li><a href="docs/client-setup.md">Client setup — Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt routers</a></li>
     <li><a href="docs/security-hardening.md">Security hardening, kill switch, DNS/IPv6 leaks</a></li>

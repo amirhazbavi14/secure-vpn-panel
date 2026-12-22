@@ -1,0 +1,14 @@
+# Hysteria2 server template — placeholders only.
+# Docs: https://v2.hysteria.network/  (UDP/QUIC based, needs a TLS cert)
+listen: :443
+tls:
+  cert: /etc/hysteria/cert.pem
+  key: /etc/hysteria/key.pem
+auth:
+  type: password
+  password: REPLACE_WITH_LONG_RANDOM_PASSWORD
+masquerade:
+  type: proxy
+  proxy:
+    url: https://example.com
+    rewriteHost: true

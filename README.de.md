@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue?style=for-the-badge">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
-  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-orange?style=for-the-badge">
+  <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
   <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
