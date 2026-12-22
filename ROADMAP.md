@@ -10,12 +10,12 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v1.1.0)
+## 📊 Status summary (v1.1.1)
 
-- ✅ Done: **70**
-- 🟡 Partial / local-only / template: **50**
-- 🖥️ Needs backend/VPS: **30**
-- 📅 Planned: **50**
+- ✅ Done: **22**
+- 🟡 Partial / local-only / template: **74**
+- 🖥️ Needs backend/VPS: **39**
+- 📅 Planned: **65**
 - **Total: 200**
 
 Not all 200 are fully working yet — that is exactly what this roadmap tracks, and the weekly update keeps moving items to ✅.
@@ -151,132 +151,132 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 99. ✅ Offline panel (PWA)
 100. 🟡 Weekly updates with changelog
 
-## 101–110 · Panel power features
+## 101–110 · Smart features (هوشمندسازی)
 
-101. ✅ Global search (Ctrl+K)
-102. ✅ More keyboard shortcuts (1–8, /, d, n, v, Ctrl+K)
-103. ✅ All-server config export bundle
-104. ✅ Public status page template
-105. ✅ Public download page template
-106. ✅ AmneziaWG template
-107. ✅ Hysteria2 server/client templates
-108. ✅ TUIC server template
-109. ✅ Trojan server template
-110. ✅ VPS backend agent (headline v1.1.0)
+101. 🖥️ Automatic best-protocol recommendation (پیشنهاد بهترین پروتکل خودکار)
+102. 📅 AI outage-cause diagnosis (تشخیص علت قطعی با هوش مصنوعی)
+103. 🖥️ In-panel support chat (چت پشتیبانی داخل پنل)
+104. 📅 Automatic message translation (ترجمه خودکار پیام‌ها)
+105. 🖥️ Daily report summary (خلاصه گزارش روزانه)
+106. 🖥️ Suspicious user-behavior alerts (هشدار رفتار مشکوک کاربر)
+107. 📅 Server congestion prediction (پیش‌بینی شلوغی سرور)
+108. 📅 Time-based server selection (انتخاب سرور بر اساس ساعت)
+109. 🟡 Automatic MTU tuning (MTU setting + guide today) (تنظیم خودکار MTU)
+110. 📅 Automatic speed optimization (بهینه‌سازی خودکار سرعت)
 
-## 111–120 · VPS connection
+## 111–120 · Network quality (کیفیت شبکه)
 
-111. ✅ Agent token authentication
-112. ✅ Agent rate limiting
-113. ✅ Agent audit log
-114. ✅ Agent CORS allowlist
-115. ✅ Push panel user to VPS as peer
-116. ✅ Remove peer from VPS
-117. ✅ Live peer traffic counters from VPS
-118. ✅ systemd service for agent
-119. ✅ HTTPS reverse-proxy guide (Caddy/Nginx)
-120. ✅ Agent install script (random token, printed once)
+111. 🖥️ Ping test for all servers (تست پینگ همه سرورها)
+112. 🖥️ Jitter & packet-loss test (تست جیتر و پکت‌لاس)
+113. 📅 Connection-quality chart (نمودار کیفیت اتصال)
+114. 📅 Seamless server switching (تعویض سرور بدون قطعی)
+115. 📅 Simultaneous dual-server connection (اتصال هم‌زمان دو سرور)
+116. 📅 Multi-connection bonding (باندینگ چند اینترنت)
+117. 📅 Wi-Fi/data priority (اولویت وای‌فای/دیتا)
+118. 🟡 Weak-internet mode (presets + MTU guide today) (حالت اینترنت ضعیف)
+119. 📅 Traffic compression (فشرده‌سازی ترافیک)
+120. 🟡 Fast DNS cache (per-server DNS settings today) (کش DNS سریع)
 
-## 121–130 · Config tools
+## 121–130 · Protocols & resilience (پروتکل و پایداری)
 
-121. ✅ Config validation with helpful errors
-122. ✅ In-browser key-pair generation
-123. ✅ Local QR generation (no CDN)
-124. ✅ Clearly-labeled demo data
-125. ✅ Print user card
-126. ✅ CIDR/IP helper
-127. ✅ Data-usage estimator
-128. ✅ Next-free-IP suggestion
-129. ✅ Expiry warnings (7 days)
-130. ✅ Local activity log
+121. 🟡 WireGuard over TCP (guide/template level) (WireGuard روی TCP)
+122. 🟡 OpenVPN on port 443 (template) (OpenVPN روی 443)
+123. 🟡 Xray with REALITY (template) (Xray با REALITY)
+124. 🟡 Shadowsocks with plugin (template) (Shadowsocks با پلاگین)
+125. 🟡 AmneziaWG (template) (AmneziaWG)
+126. 🟡 IKEv2 with certificate (docs/template) (IKEv2 با گواهی)
+127. 📅 SSTP for Windows (SSTP برای ویندوز)
+128. 🟡 Legacy L2TP/IPsec (docs notes) (L2TP/IPsec قدیمی)
+129. 📅 Emergency SSH tunnel (تونل SSH اضطراری)
+130. 📅 Emergency mode when everything is down (حالت اضطراری وقتی همه قطع‌اند)
 
-## 131–140 · Project & docs polish
+## 131–140 · Business (کسب‌وکار)
 
-131. ✅ JSON backup/restore
-132. ✅ Dark mode
-133. ✅ Installable PWA + offline cache
-134. ✅ RTL language support
-135. ✅ Banner & panel-preview images
-136. ✅ README in 6 languages with language buttons
-137. ✅ This roadmap (all 200 features)
-138. ✅ Changelog
-139. ✅ Security policy (SECURITY.md)
-140. ✅ Contributing guide
+131. 🖥️ Reseller system (نمایندگی فروش)
+132. 🖥️ Reseller commission (کمیسیون نماینده)
+133. 🖥️ Revenue report (گزارش درآمد)
+134. 📅 Monthly sales chart (نمودار فروش ماهانه)
+135. 📅 Referral code (کد معرف)
+136. 📅 Invite-a-friend gift (هدیه دعوت دوست)
+137. 🟡 Family subscription (local plans today) (اشتراک خانوادگی)
+138. 🟡 Organization subscription (local plans today) (اشتراک سازمانی)
+139. 🟡 Per-country pricing (local plans/servers today) (قیمت متفاوت هر کشور)
+140. 🖥️ Tax & official invoicing (مالیات و صورت‌حساب رسمی)
 
-## 141–150 · Server templates & guides
+## 141–150 · User experience (تجربه کاربر)
 
-141. ✅ Docker Compose example
-142. ✅ WireGuard install script
-143. ✅ Split-tunneling docs
-144. ✅ National-network docs
-145. ✅ Client guides for all major OS
-146. ✅ FAQ & troubleshooting
-147. ✅ Protocols documentation
-148. ✅ Placeholder-only example configs
-149. ✅ .gitignore blocking real keys/configs
-150. ✅ MIT license
+141. 🖥️ User page with personal link (صفحه کاربر با لینک شخصی)
+142. 🟡 User usage view (agent counters / subscription today) (مشاهده مصرف توسط کاربر)
+143. 🖥️ Self-service renewal by the user (تمدید توسط خود کاربر)
+144. 🖥️ Support tickets (تیکت پشتیبانی)
+145. 📅 In-app notifications (اعلان داخل اپ)
+146. 🟡 Guest trial mode (demo data today) (حالت مهمان آزمایشی)
+147. 🟡 Limited free trial (plans/demo today) (تست رایگان محدود)
+148. 🟡 Interactive quick-start guide (docs/help today) (راهنمای شروع سریع تعاملی)
+149. ✅ Global panel search (Ctrl+K) (جستجوی سراسری پنل)
+150. ✅ More keyboard shortcuts (میانبرهای بیشتر کیبورد)
 
-## 151–160 · Backend & business (needs server)
+## 151–160 · Developer (توسعه‌دهنده)
 
-151. 🖥️ Multi-admin roles & permissions
-152. 🖥️ User self-service portal
-153. 🖥️ Payment gateway integration
-154. 🖥️ Telegram bot backend
-155. 🖥️ Email notification service
-156. 🖥️ SMS notification service
-157. 📅 Usage charts from real counters
-158. 📅 Server map with live status
-159. 🖥️ Automatic failover between servers
-160. 🖥️ Load balancing
+151. 🟡 Full REST API (agent API today) (API کامل REST)
+152. 🖥️ Separate API key per admin (کلید API جدا برای هر مدیر)
+153. 📅 Swagger documentation (مستندات Swagger)
+154. 📅 Python SDK (SDK پایتون)
+155. 📅 JavaScript SDK (SDK جاوااسکریپت)
+156. 🟡 Server-management CLI (install scripts today) (CLI مدیریت سرور)
+157. 📅 WordPress sales plugin (افزونه وردپرس فروش)
+158. 📅 WHMCS integration (اتصال به WHMCS)
+159. 🟡 Import from other panels (CSV/JSON import today) (ایمپورت از پنل‌های دیگر)
+160. ✅ Standard export of all configs (خروجی استاندارد همه کانفیگ‌ها)
 
-## 161–170 · Enforcement & hardening
+## 161–170 · Reliability & backup (پایداری و بکاپ)
 
-161. 🖥️ Bandwidth shaping
-162. 🖥️ Automatic expiry enforcement
-163. 🖥️ Automatic traffic-limit enforcement
-164. 🖥️ Device-limit enforcement
-165. 🖥️ Speed-limit enforcement
-166. 🖥️ Simultaneous-online limit
-167. 🖥️ Admin IP allowlist
-168. 🟡 fail2ban integration (guide today)
-169. 🟡 Firewall automation (guide today)
-170. 📅 Automatic agent updates
+161. 🖥️ Cloud backup (بکاپ روی فضای ابری)
+162. 🖥️ Backup to a second server (بکاپ روی سرور دوم)
+163. 🟡 Restore on a new server (JSON restore + scripts today) (بازیابی در سرور جدید)
+164. 🖥️ Automatic failover server (سرور جایگزین خودکار)
+165. 🖥️ External uptime monitoring (مانیتورینگ بیرونی آپتایم)
+166. 🖥️ Telegram outage alerts (هشدار تلگرامی قطعی)
+167. 🟡 Central logs for all servers (panel + agent logs today) (لاگ مرکزی همه سرورها)
+168. 📅 Settings versioning (نسخه‌بندی تنظیمات)
+169. 🟡 Rollback to previous version (Git history today) (برگشت به نسخه قبل)
+170. 🟡 Post-update health test (agent health endpoint today) (تست سلامت بعد از آپدیت)
 
-## 171–180 · Agent & API growth
+## 171–180 · Privacy (حریم خصوصی)
 
-171. 📅 Agent self-update
-172. 📅 Multi-VPS dashboard (multiple agents)
-173. 📅 Agent auto-discovery
-174. 🖥️ Health alerts (down/up)
-175. 📅 Uptime history
-176. 🟡 Public API docs (backend README today)
-177. 📅 OpenAPI specification
-178. 📅 CLI management tool
-179. 📅 Import from other panels
-180. 📅 Export to other panels
+171. 🟡 No-log mode (docs/guidance today) (حالت بدون لاگ)
+172. 📅 Automatic old-log deletion (حذف خودکار لاگ قدیمی)
+173. 📅 Encryption of user data at rest (رمزنگاری اطلاعات کاربر)
+174. 🖥️ Passkey login (ورود با Passkey)
+175. 🖥️ Google login (ورود با گوگل)
+176. 📅 Fingerprint panel lock (قفل پنل با اثر انگشت)
+177. 🖥️ Active admin sessions (جلسه‌های فعال مدیر)
+178. 🖥️ Log out of all devices (خروج از همه دستگاه‌ها)
+179. 🟡 Admin IP allowlist (firewall/CORS guidance today) (لیست IPهای مجاز مدیر)
+180. 🖥️ New-country login alerts (هشدار ورود از کشور جدید)
 
-## 181–190 · Protocols & network
+## 181–190 · Service integrations (اتصال به سرویس‌ها)
 
-181. 📅 QR code for subscription bundle
-182. 📅 Mobile deep links
-183. 🟡 WireGuard obfuscation guide (AmneziaWG template today)
-184. 🟡 REALITY guide (Xray template today)
-185. 📅 CDN-fronting guide
-186. 🟡 Full IPv6 support (docs today)
-187. 📅 Dual-stack configs
-188. 🟡 DNS-over-HTTPS guide (docs today)
-189. 🟡 Ad-block DNS option (per-server DNS today)
-190. 📅 Parental controls
+181. 📅 Cloudflare integration (اتصال Cloudflare)
+182. 🟡 Custom panel domain (reverse-proxy guide today) (دامنه اختصاصی پنل)
+183. 🟡 Automatic SSL certificate (Caddy guide today) (گواهی SSL خودکار)
+184. 🟡 GitHub update connection (repo + weekly updates today) (اتصال GitHub برای آپدیت)
+185. 📅 Automatic Release publishing (انتشار خودکار Release)
+186. 📅 Direct APK download from panel (دانلود مستقیم APK از پنل)
+187. 📅 Direct EXE download from panel (دانلود مستقیم EXE از پنل)
+188. 🟡 Public download page (template) (صفحه دانلود عمومی)
+189. 🟡 Public server-status page (template) (صفحه وضعیت عمومی سرورها)
+190. 📅 New-server request form (فرم درخواست سرور جدید)
 
-## 191–200 · Clients, tests & community
+## 191–200 · Future (آینده)
 
-191. 🟡 Per-app split tunneling — Android (guide today)
-192. 🟡 Per-app split tunneling — Windows (guide today)
-193. ✅ Kill-switch guides per OS
-194. 🟡 Leak-test guidance
-195. 📅 Built-in speed-test page
-196. 📅 Built-in ping-test page
-197. 📅 Latency graphs
-198. 📅 VPS cost calculator
-199. 📅 Migration guide from other panels
-200. 📅 Community translations
+191. 📅 Unified desktop version (نسخه دسکتاپ یکپارچه)
+192. 📅 Android quick-connect widget (ویجت اندروید اتصال سریع)
+193. 🟡 One-click connect from QR (QR generation today) (اتصال با یک کلیک از QR)
+194. 🟡 Temporary config share link (subscription generator today) (اشتراک‌گذاری کانفیگ با لینک موقت)
+195. 🟡 Multi-country travel mode (multi-server bundle today) (حالت مسافرتی چندکشوره)
+196. 🟡 Separate profile per device (device-limit field today) (پروفایل جدا برای هر دستگاه)
+197. 📅 Scheduled VPN on/off (زمان‌بندی روشن/خاموش VPN)
+198. 📅 Automatic rules per Wi-Fi network (قانون خودکار برای هر وای‌فای)
+199. 🖥️ Weekly admin email report (گزارش هفتگی ایمیلی مدیر)
+200. 📅 Panel plugin marketplace (بازار افزونه‌های پنل)

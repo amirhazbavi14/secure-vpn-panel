@@ -2,6 +2,11 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [1.1.1] - 2026-12-22
+### Changed
+- **ROADMAP.md items 101–200 aligned exactly** with the requested list (10 groups: smart features, network quality, protocols & resilience, business, user experience, developer, reliability & backup, privacy, service integrations, future), each with an honest status. Recounted across all 200: ✅ 22 done · 🟡 74 partial/local/template · 🖥️ 39 needs backend/VPS · 📅 65 planned.
+- Version 1.1.1 (panel footer, service-worker cache, README badges, banner, backend agent).
+
 ## [1.1.0] - 2026-12-22
 ### Added
 - **VPS connection (headline):** Python-stdlib backend agent in `backend/` (token auth from env, localhost bind, rate limiting, audit log, CORS allowlist) with `/api/health`, `/api/status`, `/api/peers` (list/add/remove, traffic counters); panel **VPS tab** (agent URL + token in browser only, test connection, live status, fetch peers, push panel user to VPS, clear error handling incl. mixed-content warning); `examples/install-agent.sh` (refuses overwrite, random token printed once), systemd unit template, and `docs/vps-connection.md` (English + Persian summary, HTTPS reverse-proxy guide, security checklist). Agent tested locally: health, 401 without/with wrong token, status, peers, add/remove peer, CORS preflight.
