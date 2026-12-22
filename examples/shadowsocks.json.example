@@ -1,0 +1,8 @@
+{
+  "_comment": "Shadowsocks server template — placeholders only. Use a long random password.",
+  "server": "0.0.0.0",
+  "server_port": 8388,
+  "password": "REPLACE_WITH_LONG_RANDOM_PASSWORD",
+  "method": "chacha20-ietf-poly1305",
+  "timeout": 300
+}

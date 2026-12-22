@@ -1,0 +1,23 @@
+{
+  "_comment": "Xray VLESS+REALITY server template — placeholders only. Generate keys with: xray x25519 ; UUID with: xray uuid",
+  "log": { "loglevel": "warning" },
+  "inbounds": [{
+    "port": 443,
+    "protocol": "vless",
+    "settings": {
+      "clients": [{ "id": "REPLACE_WITH_UUID", "flow": "xtls-rprx-vision" }],
+      "decryption": "none"
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "reality",
+      "realitySettings": {
+        "dest": "REPLACE_WITH_SNI_HOST:443",
+        "serverNames": ["REPLACE_WITH_SNI_HOST"],
+        "privateKey": "REPLACE_WITH_REALITY_PRIVATE_KEY",
+        "shortIds": ["REPLACE_WITH_SHORT_ID"]
+      }
+    }
+  }],
+  "outbounds": [{ "protocol": "freedom" }]
+}

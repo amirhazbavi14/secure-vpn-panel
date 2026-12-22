@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure VPN Panel</title>
+<meta name="description" content="A multilingual, static management panel for your own WireGuard VPN server. Data stays in your browser.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2563eb">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">🛡️</span><div><h1 id="panelTitle">Secure VPN Panel</h1><p data-i18n="tagline">Manage your own VPN server</p></div></div>
+  <div class="top-actions">
+    <label class="sr" for="langSelect">Language</label>
+    <select id="langSelect" aria-label="Language">
+      <option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option>
+      <option value="es">Español</option><option value="de">Deutsch</option><option value="ru">Русский</option>
+    </select>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<div class="banner warn" role="note">
+  <strong data-i18n="warnTitle">Honest scope:</strong>
+  <span data-i18n="warnBody">This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.</span>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="dashboard" data-i18n="dashboard">Dashboard</button>
+  <button class="tab" data-tab="servers" data-i18n="servers">Servers</button>
+  <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
+  <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
+  <button class="tab" data-tab="activity" data-i18n="activity">Activity log</button>
+  <button class="tab" data-tab="settings" data-i18n="settings">Settings</button>
+  <button class="tab" data-tab="help" data-i18n="help">Help &amp; docs</button>
+</nav>
+
+<main>
+<section id="tab-dashboard" class="panel-section active">
+  <div class="cards" id="statCards"></div>
+  <div class="grid2">
+    <div class="card"><h2 data-i18n="expiringSoon">Expiring within 7 days</h2><ul id="expiringList" class="plain"></ul></div>
+    <div class="card"><h2 data-i18n="quickActions">Quick actions</h2>
+      <div class="row wrap">
+        <button class="btn" id="qaAddServer" data-i18n="addServer">Add server</button>
+        <button class="btn" id="qaAddClient" data-i18n="addClient">Add user</button>
+        <button class="btn" id="qaBulk" data-i18n="bulkExport">Bulk export configs</button>
+        <button class="btn" id="qaBackup" data-i18n="backup">Backup (JSON)</button>
+      </div>
+      <p class="muted" data-i18n="localNote">Everything you enter is stored only in this browser. Export a backup before clearing browser data.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tab-servers" class="panel-section">
+  <div class="row space"><h2 data-i18n="servers">Servers</h2><button class="btn primary" id="addServerBtn" data-i18n="addServer">Add server</button></div>
+  <input id="serverSearch" class="search" type="search" data-i18n-ph="searchServers" placeholder="Search servers…">
+  <div id="serverList" class="list"></div>
+  <form id="serverForm" class="card form hidden">
+    <h3 id="serverFormTitle" data-i18n="addServer">Add server</h3>
+    <input type="hidden" id="sfId">
+    <label><span data-i18n="name">Name</span><input id="sfName" required placeholder="Frankfurt 1"></label>
+    <label><span data-i18n="endpoint">Endpoint (host:port)</span><input id="sfEndpoint" required placeholder="vpn.example.com:51820"></label>
+    <label><span data-i18n="serverPubKey">Server public key</span><input id="sfPubKey" placeholder="base64 public key"></label>
+    <label><span data-i18n="dns">DNS</span><input id="sfDns" placeholder="1.1.1.1, 1.0.0.1"></label>
+    <label><span data-i18n="subnet">Client subnet</span><input id="sfSubnet" placeholder="10.8.0.0/24"></label>
+    <label><span data-i18n="location">Location / notes</span><input id="sfLocation" placeholder="Germany"></label>
+    <label><span data-i18n="statusNote">Status / ping note (manual placeholder)</span><input id="sfStatus" placeholder="e.g. checked 2026-01-01, ~40 ms"></label>
+    <p class="muted" data-i18n="pingNote">A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.</p>
+    <div class="row"><button class="btn primary" type="submit" data-i18n="save">Save</button><button class="btn ghost" type="button" id="sfCancel" data-i18n="cancel">Cancel</button></div>
+  </form>
+</section>
+
+<section id="tab-clients" class="panel-section">
+  <div class="row space"><h2 data-i18n="clients">Users / Clients</h2><button class="btn primary" id="addClientBtn" data-i18n="addClient">Add user</button></div>
+  <div class="row wrap">
+    <input id="clientSearch" class="search grow" type="search" data-i18n-ph="searchClients" placeholder="Search users…">
+    <select id="clientFilter"><option value="all" data-i18n="allStatuses">All statuses</option><option value="active" data-i18n="active">Active</option><option value="expired" data-i18n="expired">Expired</option><option value="disabled" data-i18n="disabled">Disabled</option></select>
+    <button class="btn" id="bulkExportBtn" data-i18n="bulkExport">Bulk export configs</button>
+  </div>
+  <div id="clientList" class="list"></div>
+  <form id="clientForm" class="card form hidden">
+    <h3 id="clientFormTitle" data-i18n="addClient">Add user</h3>
+    <input type="hidden" id="cfId">
+    <label><span data-i18n="name">Name</span><input id="cfName" required placeholder="Ali — phone"></label>
+    <label><span data-i18n="server">Server</span><select id="cfServer"></select></label>
+    <label><span data-i18n="clientIp">Client IP (inside VPN)</span><input id="cfIp" placeholder="10.8.0.2/32"></label>
+    <label><span data-i18n="privKey">Client private key</span><input id="cfPrivKey" placeholder="base64 private key (keep secret)"></label>
+    <label><span data-i18n="pubKey">Client public key (for server config)</span><input id="cfPubKey" placeholder="base64 public key"></label>
+    <div class="row"><button class="btn" type="button" id="genKeysBtn" data-i18n="genKeys">Generate key pair in browser</button><span class="muted" id="genKeysMsg"></span></div>
+    <label><span data-i18n="expiry">Expiry date</span><input id="cfExpiry" type="date"></label>
+    <label><span data-i18n="trafficLimit">Traffic limit (GB, 0 = unlimited)</span><input id="cfTrafficLimit" type="number" min="0" step="0.1" value="0"></label>
+    <label><span data-i18n="trafficUsed">Traffic used (GB, manual)</span><input id="cfTrafficUsed" type="number" min="0" step="0.1" value="0"></label>
+    <label><span data-i18n="routing">Routing mode</span>
+      <select id="cfRouting"><option value="full" data-i18n="fullTunnel">Full tunnel (all traffic via VPN)</option><option value="split" data-i18n="splitTunnel">Split tunnel (custom AllowedIPs)</option></select></label>
+    <label><span data-i18n="allowedIps">AllowedIPs (split mode)</span><input id="cfAllowedIps" placeholder="0.0.0.0/0"></label>
+    <label class="check"><input id="cfDisabled" type="checkbox"> <span data-i18n="disabled">Disabled</span></label>
+    <label><span data-i18n="notes">Notes</span><textarea id="cfNotes" rows="2"></textarea></label>
+    <p class="muted" data-i18n="enforceNote">Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.</p>
+    <div class="row"><button class="btn primary" type="submit" data-i18n="save">Save</button><button class="btn ghost" type="button" id="cfCancel" data-i18n="cancel">Cancel</button></div>
+  </form>
+</section>
+
+<section id="tab-config" class="panel-section">
+  <h2 data-i18n="config">Config &amp; QR</h2>
+  <div class="row wrap"><label><span data-i18n="client">User</span> <select id="configClient"></select></label>
+  <button class="btn" id="copyConfigBtn" data-i18n="copy">Copy config</button>
+  <button class="btn primary" id="downloadConfigBtn" data-i18n="downloadConf">Download .conf</button></div>
+  <div class="grid2">
+    <pre id="configPreview" class="code" dir="ltr"></pre>
+    <div class="card center"><div id="qrBox"></div><p class="muted" data-i18n="qrNote">QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.</p></div>
+  </div>
+  <h3 data-i18n="serverPeer">Server-side peer block (paste into server wg0.conf)</h3>
+  <pre id="peerPreview" class="code" dir="ltr"></pre>
+  <button class="btn" id="copyPeerBtn" data-i18n="copyPeer">Copy peer block</button>
+</section>
+
+<section id="tab-activity" class="panel-section">
+  <div class="row space"><h2 data-i18n="activity">Activity log</h2><button class="btn ghost" id="clearLogBtn" data-i18n="clearLog">Clear log</button></div>
+  <p class="muted" data-i18n="logNote">Stored locally in this browser only.</p>
+  <ul id="activityList" class="plain"></ul>
+</section>
+
+<section id="tab-settings" class="panel-section">
+  <h2 data-i18n="settings">Settings</h2>
+  <form id="settingsForm" class="card form">
+    <label><span data-i18n="panelName">Panel name</span><input id="setPanelName"></label>
+    <label><span data-i18n="defaultDns">Default DNS</span><input id="setDns"></label>
+    <label><span data-i18n="defaultMtu">Default MTU</span><input id="setMtu" type="number" min="576" max="9000"></label>
+    <label><span data-i18n="defaultPort">Default WireGuard port</span><input id="setPort" type="number" min="1" max="65535"></label>
+    <label><span data-i18n="keepalive">PersistentKeepalive (seconds)</span><input id="setKeepalive" type="number" min="0" max="300"></label>
+    <button class="btn primary" type="submit" data-i18n="save">Save</button>
+  </form>
+  <div class="card">
+    <h3 data-i18n="backupRestore">Backup / restore</h3>
+    <div class="row wrap">
+      <button class="btn" id="exportBtn" data-i18n="exportJson">Export JSON</button>
+      <label class="btn file-btn"><span data-i18n="importJson">Import JSON</span><input id="importFile" type="file" accept="application/json" hidden></label>
+      <button class="btn danger" id="resetBtn" data-i18n="resetAll">Erase all local data</button>
+    </div>
+    <p class="muted" data-i18n="backupWarn">Backups contain private keys. Store them encrypted and never upload them publicly.</p>
+  </div>
+</section>
+
+<section id="tab-help" class="panel-section">
+  <h2 data-i18n="help">Help &amp; docs</h2>
+  <ul class="docs">
+    <li><a href="docs/server-setup.md">Server setup (WireGuard + Docker + install script)</a></li>
+    <li><a href="docs/client-setup.md">Client setup — Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt routers</a></li>
+    <li><a href="docs/security-hardening.md">Security hardening, kill switch, DNS/IPv6 leaks</a></li>
+    <li><a href="docs/split-tunneling-national-network.md">Split tunneling &amp; domestic (national network) routes</a></li>
+    <li><a href="docs/protocols.md">Other protocols — OpenVPN, Xray/VLESS, Shadowsocks, IKEv2</a></li>
+    <li><a href="docs/faq-troubleshooting.md">FAQ &amp; troubleshooting</a></li>
+    <li><a href="README.fa.md">راهنمای فارسی</a></li>
+  </ul>
+</section>
+</main>
+<footer class="muted center"><span data-i18n="footer">Secure VPN Panel — open source (MIT). Your data never leaves this browser.</span></footer>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="assets/qrcode.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
