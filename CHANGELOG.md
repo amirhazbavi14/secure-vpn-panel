@@ -2,6 +2,12 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [1.0.1] - 2026-12-22
+### Changed
+- README redesigned: banner image, panel preview illustration, badges, feature table and prominent language buttons at the top of every README
+- README now available in all 6 panel languages: English (main, `README.md`), Persian (`README.fa.md`), Arabic (`README.ar.md`), Spanish (`README.es.md`), German (`README.de.md`) and Russian (`README.ru.md`), each linking to the others
+- Added `assets/banner.svg` and `assets/panel-preview.svg`
+
 ## [1.0.0] - 2026-12-22
 ### Added
 - Multilingual static panel: English (default), Persian (RTL), Arabic (RTL), Spanish, German, Russian (core strings)

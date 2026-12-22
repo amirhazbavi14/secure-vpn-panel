@@ -1,71 +1,86 @@
-# Secure VPN Panel
+<p align="center">
+  <img src="assets/banner.svg" alt="Secure VPN Panel" width="100%">
+</p>
 
-A multilingual, open-source **management panel for your own VPN server** — build and manage WireGuard users, generate client configs and QR codes, track expiry dates and traffic limits, and follow complete setup tutorials for every major operating system.
+<h1 align="center">Secure VPN Panel</h1>
 
-**Languages:** English (main/default) · فارسی (Persian, RTL) · العربية (Arabic, RTL) · Español · Deutsch · Русский (core UI strings)
+<p align="center"><strong>🔐 Your own VPN, beautifully managed — in 6 languages 🌍</strong></p>
+
+<p align="center">
+  <a href="README.md" style="outline:3px solid #f59e0b;border-radius:6px"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
+  <a href="README.fa.md"><img alt="🇮🇷 فارسی" src="https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-16a34a?style=for-the-badge"></a>
+  <a href="README.ar.md"><img alt="🇸🇦 العربية" src="https://img.shields.io/badge/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0ea5a4?style=for-the-badge"></a>
+  <a href="README.es.md"><img alt="🇪🇸 Español" src="https://img.shields.io/badge/Espa%C3%B1ol-dc2626?style=for-the-badge"></a>
+  <a href="README.de.md"><img alt="🇩🇪 Deutsch" src="https://img.shields.io/badge/Deutsch-334155?style=for-the-badge"></a>
+  <a href="README.ru.md"><img alt="🇷🇺 Русский" src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-7c3aed?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue?style=for-the-badge">
+  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
+  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-orange?style=for-the-badge">
+  <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
+  <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
+</p>
+
+A multilingual, open-source **management panel for your own VPN server**: create WireGuard users, generate client configs and QR codes, track expiry dates and traffic limits, and follow complete setup tutorials for every major operating system.
+
+## ✨ Features
+
+| | | |
+|---|---|---|
+| 📊 | **Dashboard** | Users, active/expired/disabled counts, servers and expiring-soon warnings at a glance |
+| 👥 | **User & server management** | Add, edit, search, filter, notes, status and expiry countdown |
+| 🔑 | **WireGuard config generator** | `.conf` download, copy buttons, server `[Peer]` block and in-browser key generation |
+| 📱 | **QR codes, offline** | Generated locally in your browser — no CDN, no tracking, works offline |
+| 🧭 | **Split tunneling** | Domestic (national-network) routes direct, everything else through the VPN |
+| 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leak prevention, firewall, fail2ban and key rotation |
+| 🌍 | **6 languages** | English (main), Persian, Arabic, Spanish, German and Russian — RTL included |
+| 📲 | **Installable PWA** | Dark mode, mobile layout, keyboard shortcuts and offline cache |
+
+## 🖼️ Panel preview
+
+<p align="center">
+  <img src="assets/panel-preview.svg" alt="Secure VPN Panel dashboard preview" width="100%">
+</p>
+
+## 🚀 Quick start
+
+1. **Get a server** — a small Linux VPS is enough — and install WireGuard with the [server setup tutorial](docs/server-setup.md).
+2. **Open the panel** on the GitHub Pages site for this repo, or download the repo and open `index.html` locally.
+3. Add your server and a user, then download the `.conf` file or scan the QR code with the WireGuard app.
+4. Paste the generated `[Peer]` block into the server `wg0.conf` and restart WireGuard: `sudo systemctl restart wg-quick@wg0`.
+
+## 📚 Documentation
+
+| | |
+|---|---|
+| [Server setup](docs/server-setup.md) | WireGuard on a Linux VPS, Docker, install script, add/remove/renew/revoke users |
+| [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers |
+| [Security hardening](docs/security-hardening.md) | Firewall, fail2ban, kill switch, DNS/IPv6 leaks, backups, panel authentication |
+| [Split tunneling & national network](docs/split-tunneling-national-network.md) | Domestic routes, per-app split tunneling, DNS choices, troubleshooting |
+| [Other protocols](docs/protocols.md) | OpenVPN, Xray/VLESS, Shadowsocks templates and IKEv2 notes |
+| [FAQ & troubleshooting](docs/faq-troubleshooting.md) | Handshake errors, slow speed, MTU and speed-test guidance |
+
+## 💻 Supported platforms & protocols
+
+| 🖥️ Windows | 🍎 macOS | 🐧 Linux | 🤖 Android | 📱 iOS | 🌐 ChromeOS | 📡 OpenWrt |
+|---|---|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+**Protocols:** WireGuard ⭐ · OpenVPN · Xray/VLESS · Shadowsocks · IKEv2
 
 ## ⚠️ Honest scope — read this first
 
-- This panel **does not provide a VPN connection, servers, or accounts by itself**. You need your own server/VPS (see the [server setup tutorial](docs/server-setup.md)).
-- It is a **static web app**: all data (servers, users, keys) is stored only in your browser's `localStorage`. Nothing is sent anywhere.
-- There is **no real login/authentication** in a static page. If you deploy it anywhere reachable, put it behind proper authentication (see [security hardening](docs/security-hardening.md)) and **never publish real private keys** — configs, QR codes and JSON backups all contain them.
-- Expiry dates, traffic limits, disabling users, ping/status and the activity log are **panel records**. Automatically enforcing them (cutting off an expired user, measuring real traffic, real ping/monitoring) requires a backend agent on the server — the docs explain what that involves.
-- No tool can guarantee bypassing filtering, guaranteed access to any national/domestic network, or absolute security. Results depend on your server location, network, and local laws. Use VPNs legally and responsibly.
+- This panel **does not provide a VPN connection, servers, or accounts by itself** — you need your own server/VPS.
+- It is a **static web app**: data stays in your browser (`localStorage`) and is never sent anywhere. There is no real login in a static page, so deploy it behind proper authentication and **never publish real private keys**.
+- Expiry, traffic, disabling and ping are **panel records**; automatically enforcing them needs a backend agent on the server (documented in the guides).
+- No tool can guarantee bypassing filtering, guaranteed national-network access, or absolute security. Use VPNs legally and responsibly. Templates in [`examples/`](examples/) contain placeholders only.
 
-## Features
+## 🗓️ Weekly updates
 
-- 📊 Dashboard: total/active/expired/disabled users, server count, expiring-soon warnings
-- 🖥️ Server management + 👥 user/client management (add/edit/delete, search & filter, notes)
-- ⏳ Expiry dates with countdown, traffic limit/used fields, active/expired/disabled status
-- 🔑 WireGuard config generator: `.conf` download, copy-to-clipboard, server-side `[Peer]` block, **QR code generated locally in the browser** (no CDN, works offline), optional in-browser key-pair generation (where the browser supports X25519)
-- 📦 Bulk export of all configs, JSON backup/restore (import/export), print user card
-- 🌗 Dark mode, 📱 responsive mobile layout, ♿ accessible labels & focus states, ⌨️ keyboard shortcuts (`1`–`7` tabs, `/` search, `d` dark mode)
-- 🧮 Extras: data-usage estimator, CIDR/IP helper, config validation with helpful errors, clearly-labeled demo data
-- ⚙️ Settings: panel name, default DNS, MTU, port, keepalive
-- 📲 PWA manifest + offline cache basics — installable as an app, works offline after first load
-- 🧭 Split-tunneling guidance for domestic (national network) routes
-- 📚 Complete tutorials: server setup (manual, Docker, install script), clients for **Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers**, security hardening, other protocols (OpenVPN, Xray/VLESS, Shadowsocks, IKEv2), FAQ & troubleshooting
+This project ships an update **every week**: new features, languages, guides and security improvements. See the [CHANGELOG](CHANGELOG.md) and roadmap there.
 
-## Quick start
+## 🤝 Contributing & license
 
-1. **Get a server** (a small Linux VPS is enough) and install WireGuard — follow [docs/server-setup.md](docs/server-setup.md).
-2. **Open the panel**: either the GitHub Pages site for this repo, or download the repo and open `index.html` locally.
-3. Add your server (endpoint + server public key), add a user, then download the `.conf` or scan the QR code with the WireGuard app on the user's device.
-4. Paste the generated `[Peer]` block into the server's `wg0.conf` and restart WireGuard (`sudo systemctl restart wg-quick@wg0`).
-
-## Documentation
-
-| Guide | What it covers |
-|---|---|
-| [Server setup](docs/server-setup.md) | WireGuard on a Linux VPS, Docker Compose, one-command install script, adding/removing/renewing/revoking users, updates |
-| [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt routers |
-| [Security hardening](docs/security-hardening.md) | Firewall, fail2ban, kill switch per OS, DNS/IPv6 leak prevention, key rotation, backups, monitoring, panel authentication/MFA |
-| [Split tunneling & national network](docs/split-tunneling-national-network.md) | Domestic routes direct + other traffic via VPN, per-app split tunneling, DNS choices, troubleshooting |
-| [Other protocols](docs/protocols.md) | OpenVPN, Xray/VLESS, Shadowsocks templates, IKEv2 notes |
-| [FAQ & troubleshooting](docs/faq-troubleshooting.md) | Connection fails, handshake errors, slow speed, MTU, speed-test guidance |
-| [README.fa.md](README.fa.md) | راهنمای فارسی |
-
-Templates with placeholders only live in [`examples/`](examples/) — no real keys or addresses.
-
-## What needs a real backend/server
-
-| Capability | Static panel | Needs backend |
-|---|---|---|
-| Manage users/servers, generate configs & QR | ✅ | |
-| Expiry/traffic records & warnings | ✅ (records) | ✅ to auto-enforce/cut off |
-| Real traffic measurement | manual field | ✅ |
-| Real server ping/status/monitoring | manual note | ✅ |
-| Login, MFA, multi-admin | ❌ (deploy behind auth) | ✅ |
-| Actually providing the VPN connection | ❌ | ✅ your VPS |
-
-## Roadmap (weekly updates)
-
-This project is updated weekly. Planned next: more UI languages, traffic charts, server health-check helper, one-click user renewal, template presets for more protocols, and a small optional backend agent design for enforcing expiry/traffic. See [CHANGELOG.md](CHANGELOG.md).
-
-## Contributing & security
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-
-## License
-
-[MIT](LICENSE). The bundled QR generator (`assets/qrcode.js`) is by Kazuhiko Arase, also MIT-licensed (attribution kept in the file).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under [MIT](LICENSE); the bundled QR generator is by Kazuhiko Arase (MIT).

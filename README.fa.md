@@ -1,36 +1,86 @@
-# پنل VPN امن (Secure VPN Panel)
+<p align="center">
+  <img src="assets/banner.svg" alt="Secure VPN Panel" width="100%">
+</p>
 
-پنل مدیریت متن‌باز و چندزبانه برای **سرور VPN خودت** — ساخت و مدیریت کاربران WireGuard، تولید کانفیگ و QR کد، پیگیری تاریخ انقضا و سقف ترافیک، و آموزش کامل راه‌اندازی برای همه سیستم‌عامل‌های اصلی.
+<h1 align="center">پنل VPN امن</h1>
 
-**زبان‌ها:** English (اصلی/پیش‌فرض) · فارسی (راست‌به‌چپ) · العربية · Español · Deutsch · Русский
+<p align="center"><strong>🔐 VPN خودت رو زیبا و راحت مدیریت کن — به ۶ زبان 🌍</strong></p>
+
+<p align="center">
+  <a href="README.md"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
+  <a href="README.fa.md" style="outline:3px solid #f59e0b;border-radius:6px"><img alt="🇮🇷 فارسی" src="https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-16a34a?style=for-the-badge"></a>
+  <a href="README.ar.md"><img alt="🇸🇦 العربية" src="https://img.shields.io/badge/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0ea5a4?style=for-the-badge"></a>
+  <a href="README.es.md"><img alt="🇪🇸 Español" src="https://img.shields.io/badge/Espa%C3%B1ol-dc2626?style=for-the-badge"></a>
+  <a href="README.de.md"><img alt="🇩🇪 Deutsch" src="https://img.shields.io/badge/Deutsch-334155?style=for-the-badge"></a>
+  <a href="README.ru.md"><img alt="🇷🇺 Русский" src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-7c3aed?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue?style=for-the-badge">
+  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
+  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-orange?style=for-the-badge">
+  <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
+  <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
+</p>
+
+پنل مدیریت متن‌باز و چندزبانه برای **سرور VPN خودت**: ساخت کاربران WireGuard، تولید کانفیگ و QR کد، پیگیری تاریخ انقضا و سقف ترافیک و آموزش کامل راه‌اندازی برای همه سیستم‌عامل‌های اصلی.
+
+## ✨ امکانات
+
+| | | |
+|---|---|---|
+| 📊 | **داشبورد** | آمار کاربران فعال/منقضی/غیرفعال، سرورها و هشدار نزدیک شدن انقضا |
+| 👥 | **مدیریت کاربر و سرور** | افزودن، ویرایش، جستجو، فیلتر، یادداشت و شمارش معکوس انقضا |
+| 🔑 | **تولید کانفیگ WireGuard** | دانلود `.conf`، دکمه کپی، بخش `[Peer]` سمت سرور و ساخت کلید در مرورگر |
+| 📱 | **QR کد آفلاین** | داخل مرورگر خودت ساخته می‌شود؛ بدون CDN و بدون ردیابی |
+| 🧭 | **تونل تقسیم‌شده** | مسیرهای داخلی (شبکه ملی) مستقیم و بقیه از VPN |
+| 🛡️ | **راهنمای امنیت** | Kill Switch، جلوگیری از نشت DNS/IPv6، فایروال و تعویض کلید |
+| 🌍 | **۶ زبان** | انگلیسی (اصلی)، فارسی، عربی، اسپانیایی، آلمانی و روسی |
+| 📲 | **قابل نصب مثل اپ** | حالت تیره، چیدمان موبایل، میانبر صفحه‌کلید و کار آفلاین |
+
+## 🖼️ پیش‌نمایش پنل
+
+<p align="center">
+  <img src="assets/panel-preview.svg" alt="Secure VPN Panel dashboard preview" width="100%">
+</p>
+
+## 🚀 شروع سریع
+
+1. یک **سرور** کوچک لینوکسی بگیر و با [آموزش راه‌اندازی سرور](docs/server-setup.md) WireGuard نصب کن.
+2. **پنل را باز کن**: سایت GitHub Pages همین مخزن، یا فایل `index.html` به‌صورت محلی.
+3. سرور و کاربر اضافه کن و کانفیگ را دانلود کن یا QR را با اپ WireGuard اسکن کن.
+4. بخش `[Peer]` را در `wg0.conf` سرور بچسبان و WireGuard را ری‌استارت کن.
+
+## 📚 مستندات
+
+| | |
+|---|---|
+| [راه‌اندازی سرور](docs/server-setup.md) | WireGuard روی VPS، Docker، اسکریپت نصب و مدیریت کاربران |
+| [راه‌اندازی کلاینت](docs/client-setup.md) | ویندوز، مک، لینوکس، اندروید، iOS، ChromeOS و روتر OpenWrt |
+| [امنیت سرور](docs/security-hardening.md) | فایروال، Kill Switch، نشت DNS/IPv6 و احراز هویت پنل |
+| [تونل تقسیم‌شده و شبکه ملی](docs/split-tunneling-national-network.md) | مسیرهای داخلی، تونل هر برنامه و رفع اشکال |
+| [پروتکل‌های دیگر](docs/protocols.md) | قالب‌های OpenVPN، Xray/VLESS و Shadowsocks |
+| [پرسش‌ها و رفع اشکال](docs/faq-troubleshooting.md) | خطای Handshake، سرعت کم و MTU |
+
+## 💻 سیستم‌عامل‌ها و پروتکل‌ها
+
+| 🖥️ Windows | 🍎 macOS | 🐧 Linux | 🤖 Android | 📱 iOS | 🌐 ChromeOS | 📡 OpenWrt |
+|---|---|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+**Protocols:** WireGuard ⭐ · OpenVPN · Xray/VLESS · Shadowsocks · IKEv2
 
 ## ⚠️ شفاف بگیم
 
-- این پنل به‌تنهایی **اتصال VPN، سرور یا اکانت نمی‌دهد**؛ به سرور/VPS خودت نیاز داری ([آموزش راه‌اندازی سرور](docs/server-setup.md)).
-- یک **برنامه وب ثابت** است: همه داده‌ها فقط در مرورگر خودت (`localStorage`) ذخیره می‌شوند و جایی ارسال نمی‌شوند.
-- در صفحه ثابت **ورود واقعی وجود ندارد**. اگر جایی منتشرش می‌کنی، پشت احراز هویت درست بگذار و **کلید خصوصی واقعی را هرگز عمومی منتشر نکن** — کانفیگ، QR و پشتیبان JSON همه کلید خصوصی دارند.
-- انقضا، سقف ترافیک، غیرفعال‌سازی، پینگ/وضعیت و گزارش فعالیت **رکورد پنل** هستند. اجرای خودکارشان (قطع کاربر منقضی، اندازه‌گیری واقعی ترافیک، مانیتورینگ واقعی) به بک‌اند روی سرور نیاز دارد.
-- هیچ ابزاری نمی‌تواند دورزدن فیلترینگ، دسترسی تضمینی به شبکه ملی/داخلی، یا امنیت مطلق را تضمین کند. نتیجه به محل سرور، شبکه و قوانین محل زندگی‌ات بستگی دارد.
+- این پنل به‌تنهایی **اتصال VPN، سرور یا اکانت نمی‌دهد**؛ به سرور/VPS خودت نیاز داری.
+- برنامه‌ای **ثابت** است و داده‌ها فقط در مرورگرت می‌مانند. ورود واقعی ندارد؛ پشت احراز هویت درست منتشرش کن و **کلید خصوصی واقعی را هرگز عمومی نکن**.
+- انقضا و ترافیک و غیرفعال‌سازی **رکورد پنل** هستند؛ اجرای خودکارشان به بک‌اند روی سرور نیاز دارد.
+- هیچ ابزاری دورزدن فیلترینگ، دسترسی تضمینی به شبکه ملی یا امنیت مطلق را تضمین نمی‌کند. قالب‌های [`examples/`](examples/) فقط جای خالی دارند.
 
-## امکانات
+## 🗓️ آپدیت هفتگی
 
-- داشبورد آمار، مدیریت سرور و کاربر (افزودن/ویرایش/حذف، جستجو و فیلتر، یادداشت)
-- تاریخ انقضا با شمارش معکوس، سقف و مصرف ترافیک، وضعیت فعال/منقضی/غیرفعال
-- تولید کانفیگ WireGuard: دانلود `.conf`، کپی، بخش Peer سمت سرور، **QR کد محلی در مرورگر** (بدون CDN)، ساخت جفت‌کلید در مرورگر
-- خروجی گروهی کانفیگ‌ها، پشتیبان/بازیابی JSON، چاپ کارت کاربر
-- حالت تیره، چیدمان موبایل، میانبر صفحه‌کلید، برآورد مصرف داده، راهنمای IP/CIDR، اعتبارسنجی کانفیگ، داده نمایشی مشخص
-- تنظیمات: نام پنل، DNS و MTU و پورت پیش‌فرض
-- قابل نصب به‌صورت اپ (PWA) و کار آفلاین بعد از اولین بارگذاری
-- راهنمای تونل تقسیم‌شده برای مسیرهای داخلی (شبکه ملی)
-- آموزش کامل: سرور (دستی، Docker، اسکریپت نصب)، کلاینت **ویندوز، مک، لینوکس، اندروید، iOS، ChromeOS و روتر OpenWrt**، امنیت، پروتکل‌های دیگر (OpenVPN، Xray/VLESS، Shadowsocks، IKEv2)، پرسش‌ها و رفع اشکال
+این پروژه **هر هفته** آپدیت می‌شود: قابلیت، زبان، آموزش و امنیت بیشتر. تغییرات در [CHANGELOG](CHANGELOG.md) است.
 
-## شروع سریع
+## 🤝 مشارکت و مجوز
 
-۱. یک سرور کوچک لینوکسی بگیر و WireGuard نصب کن — [آموزش سرور](docs/server-setup.md).
-۲. پنل را باز کن (سایت GitHub Pages همین مخزن، یا `index.html` به‌صورت محلی).
-۳. سرور و کاربر اضافه کن، کانفیگ را دانلود کن یا QR را با اپ WireGuard اسکن کن.
-۴. بخش `[Peer]` تولیدشده را در `wg0.conf` سرور بچسبان و WireGuard را ری‌استارت کن.
-
-به‌روزرسانی هفتگی در برنامه است؛ تغییرات در [CHANGELOG.md](CHANGELOG.md).
-
-مجوز: [MIT](LICENSE)
+[CONTRIBUTING.md](CONTRIBUTING.md) و [SECURITY.md](SECURITY.md) را ببین. مجوز [MIT](LICENSE) است.
