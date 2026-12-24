@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Secure VPN Panel v2.5.0 - Node.js CLI (zero dependencies).
+// Secure VPN Panel v2.5.1 - Node.js CLI (zero dependencies).
 // Twin of panel.py CLI; same data file. Default protocol: VLESS.
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"),
   crypto = require("crypto"), { execFileSync } = require("child_process");
-const VERSION = "2.5.0", DEFAULT_SNI = "www.speedtest.net";
+const VERSION = "2.5.1", DEFAULT_SNI = "www.speedtest.net";
 const DATA_DIR = process.env.SVP_DATA_DIR || path.join(os.homedir(), "secure-vpn-panel-data");
 const DATA_FILE = path.join(DATA_DIR, "panel-data.json");
 const LOCATIONS = ["Germany - Frankfurt","Germany - Berlin","Netherlands - Amsterdam","France - Paris","UK - London","Finland - Helsinki","Sweden - Stockholm","Poland - Warsaw","Austria - Vienna","Switzerland - Zurich","Spain - Madrid","Italy - Milan","Norway - Oslo","Denmark - Copenhagen","Ireland - Dublin","Belgium - Brussels","Czechia - Prague","Turkey - Istanbul","UAE - Dubai","Qatar - Doha","Saudi Arabia - Riyadh","Israel - Tel Aviv","Singapore - Singapore","Japan - Tokyo","South Korea - Seoul","Hong Kong - Hong Kong","Taiwan - Taipei","India - Mumbai","Indonesia - Jakarta","Malaysia - Kuala Lumpur","Thailand - Bangkok","Vietnam - Ho Chi Minh","Philippines - Manila","Australia - Sydney","New Zealand - Auckland","USA - New York","USA - Los Angeles","USA - Chicago","USA - Dallas","USA - Seattle","USA - Miami","Canada - Toronto","Canada - Vancouver","Brazil - Sao Paulo","Mexico - Mexico City","Chile - Santiago","South Africa - Johannesburg","Egypt - Cairo","Nigeria - Lagos","Kenya - Nairobi","Iran - Tehran (domestic)"];
@@ -48,6 +48,10 @@ function cf50(host, location) {
 }
 // Offline AI log doctor (rule-based, no API key, no cloud) - twin of panel.py ai-log
 const AI_RULES = [
+  [/python3\d+\.dll|code execution cannot proceed.*dll|dll was not found/i, "پایتون خراب/ناقص است یا میانبر به pythonw اشتباه وصل است (python312.dll)",
+   ["دستور نصب را دوباره بزن تا پایتون تعمیر شود: irm \"https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1?v=4\" | iex",
+    "میانبر قدیمی دسکتاپ را پاک کن و دوباره نصب کن",
+    "دستی: پایتون را از Settings > Apps حذف و از python.org نسخه 3.12 را با tcl/tk نصب کن"]],
   [/Unexpected token|ParserError|Missing '\(' after 'if'/i, "خطای پارس PowerShell (معمولاً BOM یا کش قدیمی فایل نصب)",
    ["پنجره PowerShell را ببند و دوباره باز کن", "دستور نصب را با ?v=3 بزن تا کش دور زده شود: irm \"https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1?v=3\" | iex"]],
   [/git.*(not recognized|not found|No such)/i, "Git نصب نیست یا در PATH نیست",
@@ -94,6 +98,69 @@ async function rest(method, url, token, payload) {
   const t = await r.text();
   try { return JSON.parse(t); } catch { return t; }
 }
+
+// Language manager: ONLY languages the program itself uses (not 40 examples)
+const LANGUAGES = [
+  { name: "Python", role: "GUI + agent (core)", cmds: ["python3", "python", "py"],
+    winget: "Python.Python.3.12", apt: "python3 python3-tk", brew: "python@3.12 python-tk@3.12" },
+  { name: "Node.js / JavaScript", role: "CLI + agent (core)", cmds: ["node"],
+    winget: "OpenJS.NodeJS.LTS", apt: "nodejs", brew: "node" },
+  { name: "Git", role: "download + auto-update (core)", cmds: ["git"],
+    winget: "Git.Git", apt: "git", brew: "git" },
+  { name: "PHP", role: "hosting panel edition", cmds: ["php"],
+    winget: "PHP.PHP.8.3", apt: "php-cli", brew: "php" },
+  { name: "C# / .NET", role: "CLI edition", cmds: ["dotnet"],
+    winget: "Microsoft.DotNet.SDK.8", apt: "dotnet-sdk-8.0", brew: "dotnet" },
+  { name: "C++ compiler", role: "native helper edition", cmds: ["g++", "clang++", "cl"],
+    winget: "MSYS2.MSYS2", apt: "g++", brew: "gcc" },
+];
+function which(cmd) {
+  try {
+    const q = execFileSync(process.platform === "win32" ? "where" : "which",
+      [cmd], { encoding: "utf8", timeout: 10000 });
+    return q.trim().split(/\r?\n/)[0] || null;
+  } catch { return null; }
+}
+function languageStatus() {
+  const rows = LANGUAGES.map(lang => {
+    const found = lang.cmds.map(which).find(Boolean) || null;
+    let version = "";
+    if (found) {
+      try { version = execFileSync(found, ["--version"], { encoding: "utf8", timeout: 10000 })
+        .trim().split(/\r?\n/)[0].slice(0, 60); } catch {}
+    }
+    const install = process.platform === "win32"
+      ? `winget install --id ${lang.winget} -e`
+      : process.platform === "darwin" ? `brew install ${lang.brew}`
+      : `sudo apt install -y ${lang.apt}`;
+    return { name: lang.name, role: lang.role, installed: !!found,
+      path: found || "", version, install_command: install };
+  });
+  return { program_languages_only: true, total: rows.length,
+    installed: rows.filter(r => r.installed).length,
+    missing: rows.filter(r => !r.installed).map(r => r.name), languages: rows,
+    note: "Only languages the program itself uses. The 40 example clients stay in examples/clients/ and are not downloaded." };
+}
+function installMissingLanguages(onlyCore = true) {
+  const todo = languageStatus().languages.filter(r => !r.installed &&
+    (!onlyCore || r.role.includes("core")));
+  if (process.platform !== "win32")
+    return { action: "run these commands", missing: todo.map(r => r.name),
+      commands: todo.map(r => r.install_command) };
+  const results = todo.map(r => {
+    const lang = LANGUAGES.find(x => x.name === r.name);
+    try {
+      const o = execFileSync("winget", ["install", "--id", lang.winget, "-e",
+        "--accept-source-agreements", "--accept-package-agreements"],
+        { encoding: "utf8", timeout: 900000 });
+      return { name: r.name, exit: 0, tail: o.trim().slice(-300) };
+    } catch (e) {
+      return { name: r.name, exit: e.status ?? 1,
+        tail: String(e.stdout || e.message).trim().slice(-300) };
+    }
+  });
+  return { action: "winget install", results, status_after: languageStatus() };
+}
 const HELP = `Secure VPN Panel v${VERSION} (Node.js) - commands:
   node panel-cli.js help | dashboard | version
   node panel-cli.js add-server NAME HOST [LOCATION] | list-servers | remove-server NAME
@@ -105,6 +172,8 @@ const HELP = `Secure VPN Panel v${VERSION} (Node.js) - commands:
   node panel-cli.js vps-health URL | vps-status URL TOKEN | vps-online URL TOKEN
   node panel-cli.js vps-add-user URL TOKEN NAME | vps-config URL TOKEN UUID
   node panel-cli.js ai-log [FILE]   Offline AI log doctor (no key)
+  node panel-cli.js languages       Program languages: installed/missing
+  node panel-cli.js languages install [all]  Download missing (core/all)
   node panel-cli.js check-update | update | install
 Python twin / GUI:  python panel.py help   |   python panel.py`;
 
@@ -150,6 +219,9 @@ async function main() {
       if (!text) { const f = path.join(DATA_DIR, "panel.log");
         text = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : ""; }
       out(aiLog(text)); break; }
+    case "languages":
+      out(a[0] === "install" ? installMissingLanguages(a[1] !== "all") : languageStatus());
+      break;
     case "vps-health": out(await rest("GET", a[0] + "/api/health")); break;
     case "vps-status": out(await rest("GET", a[0] + "/api/status", a[1])); break;
     case "vps-online": out(await rest("GET", a[0] + "/api/online", a[1])); break;

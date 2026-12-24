@@ -2,6 +2,18 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [2.5.1] - 2026-12-25
+### Fixed
+- Windows `python312.dll was not found` popup: install.ps1 now finds the real Python via the `py` launcher, verifies `import tkinter` and the DLL next to python.exe, repairs broken Python with `winget install Python.Python.3.12 --force`, refreshes PATH, and pins Desktop/Start shortcuts to the verified `pythonw.exe` absolute path instead of a bare PATH/Store-stub pythonw. Clear manual-fix guidance printed on failure. Still pure ASCII, no BOM, no block comment.
+- Offline AI log doctor: new python312.dll pattern with Persian fix steps (panel.py + panel-cli.js).
+### Added
+- Language Manager (program languages ONLY, not the 40 examples): GUI Languages tab + `python panel.py languages [install [all]]` / `node panel-cli.js languages` - detects installed/missing Python, Node.js, Git (core, auto-downloaded by installer) and PHP, C#/.NET, C++ compiler editions; Windows winget install, brew/apt/pkg guidance elsewhere.
+- `docs/install-all-os.md` (EN + FA): install tutorials for Windows, macOS, Ubuntu/Debian, Fedora, Arch, Android Termux (CLI), iOS note, ChromeOS, Docker.
+- `install-vps.sh`: one-command VPS installer (Ubuntu/Debian) - Python3+Node+Git, panel in /opt/secure-vpn-panel, svp-agent systemd service with token printed once (env chmod 600), svp-panel CLI, daily auto-update timer, optional SVP_WITH_XRAY=1; idempotent, keeps existing token/settings.
+- README EN/FA v2.5.1 section with Windows rerun command, all-OS tutorial link and VPS one-liner; badges 2.5.1.
+### Honest limits
+- Installer logic verified by byte/syntax checks in Linux env, not on real Windows; VPS script bash -n checked, not run on a real VPS here. Agent must stay behind HTTPS; real VPN still needs your own VPS.
+
 ## [2.5.0] - 2026-12-24
 ### Added
 - Python-first graphical desktop app `panel.py` (Tkinter, stdlib only, no pip): Dashboard, Users, Servers, VLESS (default, SNI www.speedtest.net), WireGuard, Subscription, Sales, VPS Online, Cloudflare 50-users/90-day builder, NetworkHome instant tunnel, 35 tunnel models, national-net split, 51 locations, real Terminal tab, Logs, Help, auto-update check.

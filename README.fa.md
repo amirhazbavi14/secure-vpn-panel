@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.5.0" src="https://img.shields.io/badge/version-2.5.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.5.1" src="https://img.shields.io/badge/version-2.5.1%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
@@ -53,6 +53,38 @@ VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عا
 <p align="center">
   <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.5.0 — داشبورد و تب آنلاین VPS" width="100%">
 </p>
+
+## 🛠️ نسخه 2.5.1 — رفع خطای python312.dll + نصب روی همه سیستم‌عامل‌ها + VPS
+
+**خطای `python312.dll was not found` رفع شد:** نصب‌کننده حالا پایتون واقعی را
+با لانچر `py` پیدا می‌کند، سالم بودنش را با `import tkinter` چک می‌کند،
+پایتون خراب را با `winget --force` تعمیر می‌کند و میانبر دسکتاپ را به مسیر
+کامل `pythonw.exe` واقعی وصل می‌کند. فقط دوباره بزن:
+
+```powershell
+irm "https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1?v=4" | iex
+```
+
+**آموزش نصب برای همه سیستم‌عامل‌ها** — ویندوز، مک، اوبونتو/دبیان، فدورا،
+آرچ، اندروید با Termux، آیفون، کروم‌بوک و Docker:
+**[docs/install-all-os.md](docs/install-all-os.md)**
+
+**نصب روی VPS (اوبونتو/دبیان، یک دستور):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install-vps.sh | bash
+```
+
+پایتون و Node و Git و پنل و ایجنت `svp-agent` نصب می‌شوند؛ توکن یک بار
+نمایش داده می‌شود. ایجنت را پشت HTTPS بگذار و پورت 8787 را باز نکن.
+برای نصب Xray هم `SVP_WITH_XRAY=1` را اضافه کن.
+
+**مدیر زبان‌ها (فقط زبان‌های خود برنامه):** تب **Languages** در برنامه +
+دستور `python panel.py languages` نشان می‌دهد کدام زبان‌های برنامه نصب‌اند:
+اصلی‌ها **Python و Node.js و Git** (نصب‌کننده خودکار دانلودشان می‌کند) و
+نسخه‌های داخل پروژه **PHP و C#/.NET و کامپایلر C++** با دستور
+`python panel.py languages install all`. اون ۴۰ زبان نمونه سر جاشونن و
+دانلود نمی‌شن؛ ۴۰ تا زیاده.
 
 ## 🐍 نسخه 2.5.0 — پایتون‌محور + Node.js (رفع همه خطاها)
 

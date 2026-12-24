@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Secure VPN Panel v2.5.0 - Python-first graphical desktop app + CLI.
+# Secure VPN Panel v2.5.1 - Python-first graphical desktop app + CLI.
 # Stdlib only (Tkinter GUI, no pip installs). Default protocol: VLESS.
 # GUI:  python panel.py            CLI:  python panel.py help
 # Data: ~/secure-vpn-panel-data/panel-data.json (shared with panel.ps1/panel-cli.js)
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 DEFAULT_SNI = "www.speedtest.net"
 DATA_DIR = Path(os.environ.get("SVP_DATA_DIR", Path.home() / "secure-vpn-panel-data"))
 DATA_FILE = DATA_DIR / "panel-data.json"
@@ -229,6 +229,11 @@ def self_update():
 # Rule-based local engine: pattern-matches known errors, explains in Persian,
 # gives exact fix steps. Honestly NOT a cloud LLM; works fully offline.
 AI_RULES = [
+    (r"python3\d+\.dll|code execution cannot proceed.*dll|dll was not found",
+     "پایتون خراب/ناقص است یا میانبر به pythonw اشتباه وصل است (python312.dll)",
+     ["دستور نصب را دوباره بزن تا پایتون تعمیر و میانبرها درست شوند: irm \"https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1?v=4\" | iex",
+      "میانبر قدیمی دسکتاپ را پاک کن و دوباره نصب کن",
+      "دستی: پایتون را از Settings > Apps حذف و از python.org نسخه 3.12 را با tcl/tk نصب کن"]),
     (r"Unexpected token|ParserError|Missing '\(' after 'if'",
      "خطای پارس PowerShell (معمولاً BOM یا کش قدیمی فایل نصب)",
      ["پنجره PowerShell را ببند و دوباره باز کن",
@@ -284,6 +289,77 @@ def ai_log(text):
 def ai_log_text():
     return LOG_FILE.read_text(encoding="utf-8") if LOG_FILE.exists() else ""
 
+
+# ---------------- language manager (program languages only) ----------------
+# Only the languages THIS program uses - not all 40 example languages.
+# Core: Python (GUI/agent), Node.js/JavaScript (CLI/agent), Git (download/
+# update). Editions already in repo: PHP, C#/.NET, C++ compiler.
+LANGUAGES = [
+    {"name": "Python", "role": "GUI + agent (core)", "cmds": ["python3", "python", "py"],
+     "winget": "Python.Python.3.12", "apt": "python3 python3-tk", "brew": "python@3.12 python-tk@3.12", "pkg": "python"},
+    {"name": "Node.js / JavaScript", "role": "CLI + agent (core)", "cmds": ["node"],
+     "winget": "OpenJS.NodeJS.LTS", "apt": "nodejs", "brew": "node", "pkg": "nodejs"},
+    {"name": "Git", "role": "download + auto-update (core)", "cmds": ["git"],
+     "winget": "Git.Git", "apt": "git", "brew": "git", "pkg": "git"},
+    {"name": "PHP", "role": "hosting panel edition", "cmds": ["php"],
+     "winget": "PHP.PHP.8.3", "apt": "php-cli", "brew": "php", "pkg": "php"},
+    {"name": "C# / .NET", "role": "CLI edition", "cmds": ["dotnet"],
+     "winget": "Microsoft.DotNet.SDK.8", "apt": "dotnet-sdk-8.0", "brew": "dotnet", "pkg": ""},
+    {"name": "C++ compiler", "role": "native helper edition", "cmds": ["g++", "clang++", "cl"],
+     "winget": "MSYS2.MSYS2", "apt": "g++", "brew": "gcc", "pkg": "clang"},
+]
+
+def language_status():
+    import shutil, platform
+    rows = []
+    for lang in LANGUAGES:
+        found = next((shutil.which(c) for c in lang["cmds"] if shutil.which(c)), None)
+        version = ""
+        if found:
+            try:
+                q = subprocess.run([found, "--version"], capture_output=True,
+                                   text=True, timeout=10)
+                version = (q.stdout or q.stderr).strip().splitlines()[0][:60]
+            except Exception:
+                version = ""
+        if platform.system() == "Windows":
+            install = "winget install --id %s -e" % lang["winget"]
+        elif platform.system() == "Darwin":
+            install = "brew install %s" % lang["brew"]
+        else:
+            install = "sudo apt install -y %s" % lang["apt"]
+        rows.append({"name": lang["name"], "role": lang["role"],
+                     "installed": bool(found), "path": found or "",
+                     "version": version, "install_command": install})
+    return {"program_languages_only": True, "total": len(rows),
+            "installed": sum(1 for r in rows if r["installed"]),
+            "missing": [r["name"] for r in rows if not r["installed"]],
+            "languages": rows,
+            "note": "Only languages the program itself uses. The 40 example "
+                    "clients stay in examples/clients/ and are not downloaded."}
+
+def install_missing_languages(only_core=True):
+    """Download/install missing program languages. Windows: winget.
+    Other OS: return exact commands (sudo needs the user's password)."""
+    import platform
+    st = language_status()
+    todo = [r for r in st["languages"] if not r["installed"]
+            and (not only_core or "core" in r["role"])]
+    if platform.system() != "Windows":
+        return {"action": "run these commands", "missing": [r["name"] for r in todo],
+                "commands": [r["install_command"] for r in todo]}
+    results = []
+    for r in todo:
+        lang = next(x for x in LANGUAGES if x["name"] == r["name"])
+        q = subprocess.run(["winget", "install", "--id", lang["winget"], "-e",
+                            "--accept-source-agreements",
+                            "--accept-package-agreements"],
+                           capture_output=True, text=True, timeout=900)
+        results.append({"name": r["name"], "exit": q.returncode,
+                        "tail": (q.stdout + q.stderr).strip()[-300:]})
+    return {"action": "winget install", "results": results,
+            "status_after": language_status()}
+
 # ---------------- CLI ----------------
 HELP = """Secure VPN Panel v%s (Python) - commands:
   python panel.py                 Open graphical app
@@ -308,6 +384,8 @@ HELP = """Secure VPN Panel v%s (Python) - commands:
   python panel.py vps-add-user URL TOKEN NAME | vps-config URL TOKEN UUID
   python panel.py logs | check-update | update | install
   python panel.py ai-log [FILE]   Offline AI log doctor, no key (Persian fixes)
+  python panel.py languages       Program languages: installed/missing
+  python panel.py languages install [all]  Download missing (core, or all editions)
 Node.js twin:  node panel-cli.js help   (same commands)""" % (VERSION, DEFAULT_SNI)
 
 def cli(argv):
@@ -390,6 +468,11 @@ def cli(argv):
         if a and Path(a[0]).exists():
             text = Path(a[0]).read_text(encoding="utf-8", errors="replace")
         out(ai_log(text or ai_log_text()))
+    elif cmd == "languages":
+        if a and a[0] == "install":
+            out(install_missing_languages(only_core=not (len(a) > 1 and a[1] == "all")))
+        else:
+            out(language_status())
     elif cmd == "check-update":
         out(check_update())
     elif cmd in ("update", "self-update"):
@@ -609,6 +692,31 @@ def gui():
     for i, q in enumerate(["python panel.py help", "python panel.py dashboard",
                            "python panel.py gen-uuid", "node panel-cli.js help"]):
         ttk.Button(f, text=q, command=lambda q=q: run_cmd(q)).grid(row=2, column=i % 3, pady=3, padx=4)
+
+
+    f = tab("Languages زبان‌های برنامه")
+    t = output(f, 4)
+    def lang_show():
+        st = language_status()
+        lines = ["فقط زبان‌های خود برنامه (%d از %d نصب است)" % (st["installed"], st["total"])]
+        for r in st["languages"]:
+            lines.append("%s %s - %s %s" % ("OK " if r["installed"] else "MISS",
+                         r["name"], r["role"], r["version"]))
+            if not r["installed"]:
+                lines.append("     install: " + r["install_command"])
+        show(t, "\n".join(lines))
+    def lang_install(all_editions=False):
+        show(t, "در حال دانلود/نصب زبان‌های گمشده... (ممکن است چند دقیقه طول بکشد)")
+        def work():
+            res = install_missing_languages(only_core=not all_editions)
+            root.after(0, lambda: (show(t, res), lang_show()))
+        threading.Thread(target=work, daemon=True).start()
+    ttk.Button(f, text="Check بررسی", command=lang_show).grid(row=0, column=1, pady=4)
+    ttk.Button(f, text="Download missing دانلود گمشده‌ها (اصلی)",
+               command=lambda: lang_install(False)).grid(row=1, column=1, pady=4)
+    ttk.Button(f, text="Download all editions دانلود همه نسخه‌ها",
+               command=lambda: lang_install(True)).grid(row=2, column=1, pady=4)
+    lang_show()
 
     f = tab("AI رفع لاگ")
     ain = tk.Text(f, height=9, wrap="word")

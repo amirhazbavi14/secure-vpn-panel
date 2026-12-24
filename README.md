@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.5.0" src="https://img.shields.io/badge/version-2.5.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.5.1" src="https://img.shields.io/badge/version-2.5.1%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
@@ -51,6 +51,42 @@ in both the Python and Node.js agents. Guide (EN + FA):
 subscription links on your domain via Cloudflare, 51-location picker,
 18 languages and 40 programming-language clients in v2.1.0.)
 
+
+## 🛠️ v2.5.1 — python312.dll fix + install on every OS + VPS one-liner
+
+**Windows `python312.dll was not found` fixed:** the installer now finds the
+real Python via the `py` launcher, verifies `import tkinter`, repairs a
+broken Python with `winget --force`, and pins Desktop/Start shortcuts to the
+verified `pythonw.exe` full path (never a bare Store-stub `pythonw`). Rerun:
+
+```powershell
+irm "https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1?v=4" | iex
+```
+
+**Install tutorials for all operating systems** — Windows, macOS, Ubuntu/
+Debian, Fedora, Arch, Android Termux (CLI), iOS note, ChromeOS, Docker:
+**[docs/install-all-os.md](docs/install-all-os.md)**
+
+**Install on your VPS (Ubuntu/Debian, one command):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install-vps.sh | bash
+```
+
+Installs Python3+Node+Git, the panel in `/opt/secure-vpn-panel`, the
+`svp-agent` systemd service (token printed once), `svp-panel` CLI and daily
+auto-update. Put HTTPS in front of the agent; never expose port 8787.
+Add `SVP_WITH_XRAY=1` to also install Xray.
+
+**Language Manager (program languages only):** GUI tab **Languages** +
+`python panel.py languages` / `node panel-cli.js languages` shows which of
+the program's own languages are installed/missing — core **Python, Node.js,
+Git** (installer downloads these automatically) plus repo editions
+**PHP, C#/.NET, C++ compiler** on demand:
+`python panel.py languages install` (core) or `... install all` (editions).
+Windows installs via winget; macOS/Linux/Termux shows exact brew/apt/pkg
+commands. The 40 example clients stay in `examples/clients/` as-is and are
+**not** downloaded/managed.
 
 ## 🐍 v2.5.0 — Python-first + Node.js (all errors fixed)
 
