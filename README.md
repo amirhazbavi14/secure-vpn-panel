@@ -100,21 +100,29 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 Open **PowerShell** and paste this single line. It installs Git if needed
 (via winget, no admin), downloads the panel to
 `%USERPROFILE%\secure-vpn-panel`, creates a **"Secure VPN Panel" shortcut
-on your Desktop** (and Start Menu), and launches the **terminal panel**
-(`panel.ps1`) — **no HTML, no browser**. Run it again any time to update:
+on your Desktop** (and Start Menu), and launches the **graphical Windows
+panel** (`panel-gui.ps1`, native WPF) — **no HTML, no browser, no
+terminal window**. Run it again any time to update:
 
 ```powershell
 irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
 ```
 
-Double-click **Secure VPN Panel** on your Desktop to open the terminal
-menu any time. Local data lives in
-`%USERPROFILE%\secure-vpn-panel-data\panel-data.json`.
+Double-click **Secure VPN Panel** on your Desktop to open the graphical
+panel any time: dashboard, users, servers, VLESS generator (SNI
+`www.speedtest.net`), WireGuard config, subscription links, sales,
+VPS Online (agent URL + token, never saved), locations, logs — plus a
+**real built-in PowerShell terminal tab** (runs actual commands in the
+panel folder, stdout/stderr, history with ↑/↓, quick buttons for
+`panel.ps1` subcommands). Local data lives in
+`%USERPROFILE%\secure-vpn-panel-data\panel-data.json` and is shared
+with the terminal edition.
 
 ### ⌨️ Terminal commands (all of them)
 
-Run from the panel folder (`cd $env:USERPROFILE\secure-vpn-panel`), or
-just open the Desktop shortcut for the interactive menu.
+The terminal edition (`panel.ps1`) stays as an alternative — also
+runnable from the GUI's built-in terminal tab. Run from the panel
+folder (`cd $env:USERPROFILE\secure-vpn-panel`):
 
 | Command | What it does |
 |---|---|
@@ -153,7 +161,7 @@ still needs your own VPS with the agent + Xray/WireGuard
 ([online VPS guide](docs/online-vps.md)).
 
 Optional alternative: the [web panel](https://amirhazbavi14.github.io/secure-vpn-panel/)
-also exists, but the terminal panel above is the main Windows path.
+also exists, but the graphical panel above is the main Windows path.
 Full server setup: [complete installation tutorial](docs/install-complete.md).
 
 ## 📚 Documentation

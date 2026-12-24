@@ -4,6 +4,22 @@ All notable changes to Secure VPN Panel. Updates ship weekly.
 
 ## [Unreleased]
 
+- **🖥️ Graphical Windows panel with a real built-in terminal**
+  (`panel-gui.ps1`, native WPF from PowerShell 5.1, no HTML/browser,
+  Persian RTL dark UI): dashboard, users (add/remove, UUID), servers,
+  VLESS+REALITY generator (SNI `www.speedtest.net`), WireGuard config
+  (honest placeholder keys), subscription links, sales plans/orders,
+  VPS Online (agent health/status/online/create user/get config;
+  token typed in GUI, never saved), locations, logs, help — plus a
+  **real PowerShell terminal tab** (async process in the panel folder,
+  stdout/stderr + exit code, ↑/↓ history, stop/clear, quick buttons
+  for `panel.ps1` subcommands). Shares the local JSON store with the
+  terminal edition. `install.ps1` Desktop/Start Menu shortcut now
+  launches the GUI hidden-console style and the installer opens the
+  GUI; `panel.ps1` stays as the terminal alternative. README EN/FA
+  updated. (No version bump: Windows GUI/installer addition only,
+  panel stays v2.3.0.)
+
 - **⌨️ Terminal panel for Windows** (`panel.ps1`, no HTML/browser):
   interactive menu + CLI subcommands (dashboard, servers, users,
   UUID, VLESS+REALITY link with SNI `www.speedtest.net`, WireGuard

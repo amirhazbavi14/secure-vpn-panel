@@ -13,7 +13,9 @@
          (or updates it with "git pull" if it is already there).
       3. Creates a "Secure VPN Panel" shortcut on your Desktop and in
          the Start Menu.
-      4. Launches the TERMINAL panel (panel.ps1) - no HTML, no browser.
+      4. Launches the GRAPHICAL panel (panel-gui.ps1, native WPF) -
+         no HTML, no browser, no terminal window. The terminal
+         edition (panel.ps1) stays available as an alternative.
 
     Running it again is safe: it just updates the panel and relaunches it.
     A real VPN still needs your own VPS (see docs/vps-connection.md).
@@ -24,6 +26,7 @@ $ErrorActionPreference = 'Stop'
 $RepoUrl   = 'https://github.com/amirhazbavi14/secure-vpn-panel.git'
 $DestDir   = Join-Path $env:USERPROFILE 'secure-vpn-panel'
 $PanelFile = Join-Path $DestDir 'panel.ps1'
+$GuiFile   = Join-Path $DestDir 'panel-gui.ps1'
 
 # Older Windows PowerShell may default to TLS 1.0; GitHub needs TLS 1.2+.
 try {
@@ -115,14 +118,15 @@ try {
         }
     }
 
-    if (-not (Test-Path $PanelFile)) {
-        throw "panel.ps1 was not found in $DestDir after install."
+    if (-not (Test-Path $GuiFile)) {
+        throw "panel-gui.ps1 was not found in $DestDir after install. Run the command again to update."
     }
 
-    # Desktop + Start Menu shortcuts to the terminal panel (no HTML).
+    # Desktop + Start Menu shortcuts to the graphical panel (no HTML,
+    # hidden console so only the GUI window appears).
     $powershellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     if (-not (Test-Path $powershellExe)) { $powershellExe = 'powershell.exe' }
-    $shortcutArgs = "-NoExit -ExecutionPolicy Bypass -File `"$PanelFile`""
+    $shortcutArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$GuiFile`""
     try {
         $shell = New-Object -ComObject WScript.Shell
         $desktop = [Environment]::GetFolderPath('Desktop')
@@ -132,25 +136,25 @@ try {
             $shortcut.TargetPath = $powershellExe
             $shortcut.Arguments = $shortcutArgs
             $shortcut.WorkingDirectory = $DestDir
-            $shortcut.Description = 'Secure VPN Panel (terminal)'
+            $shortcut.Description = 'Secure VPN Panel (graphical)'
             $shortcut.Save()
         }
         Write-Step 'Created "Secure VPN Panel" shortcut on Desktop and Start Menu.'
     } catch {
         Write-Host "Could not create shortcuts: $($_.Exception.Message)" -ForegroundColor Yellow
-        Write-Host "You can still run: powershell -ExecutionPolicy Bypass -File `"$PanelFile`""
+        Write-Host "You can still run: powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$GuiFile`""
     }
 
     Write-Host ''
-    Write-Host 'Done! Secure VPN Panel (terminal) is installed in:' -ForegroundColor Green
+    Write-Host 'Done! Secure VPN Panel (graphical) is installed in:' -ForegroundColor Green
     Write-Host "  $DestDir"
-    Write-Host 'Double-click "Secure VPN Panel" on your Desktop any time.'
+    Write-Host 'Double-click "Secure VPN Panel" on your Desktop to open the graphical panel.'
     Write-Host 'Run the same install command any time to update it.'
-    Write-Host 'All terminal commands are documented in README.md / README.fa.md.'
+    Write-Host 'Terminal alternative: panel.ps1 (all commands in README.md / README.fa.md).'
     Write-Host 'Note: the panel alone does not provide a VPN - connect your own VPS (vps-status).'
     Write-Host ''
 
-    Write-Step 'Launching the terminal panel...'
+    Write-Step 'Launching the graphical panel...'
     Start-Process -FilePath $powershellExe -ArgumentList $shortcutArgs -WorkingDirectory $DestDir
 }
 catch {
