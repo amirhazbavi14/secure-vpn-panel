@@ -23,7 +23,7 @@
  *
  * Endpoints:
  *   GET    /api/health            -> {"ok": true, "version": ...}
- *   GET    /api/status            -> uptime, load, WireGuard interface/peers
+ *   GET    /api/status            -> uptime, load, WireGuard peers, xray {installed, running}
  *   GET    /api/peers             -> list WireGuard peers + traffic counters
  *   POST   /api/peers             -> add peer {public_key, allowed_ips, name?}
  *   DELETE /api/peers/<pubkey>    -> remove peer (URL-encode the key)
@@ -51,7 +51,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFile } = require("node:child_process");
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const TOKEN = process.env.SVP_AGENT_TOKEN || "";
 const HOST = process.env.SVP_AGENT_HOST || "127.0.0.1";
 const PORT = parseInt(process.env.SVP_AGENT_PORT || "8787", 10);
@@ -105,17 +105,46 @@ function run(cmd, timeoutMs = 10000) {
   });
 }
 
-function wgAvailable() {
+function executableInPath(name) {
   const dirs = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
   for (const dir of dirs) {
     try {
-      fs.accessSync(path.join(dir, "wg"), fs.constants.X_OK);
+      fs.accessSync(path.join(dir, name), fs.constants.X_OK);
       return true;
     } catch {
       /* keep looking */
     }
   }
   return false;
+}
+
+function wgAvailable() {
+  return executableInPath("wg");
+}
+
+async function xrayStatus() {
+  // {installed, running} for Xray-core; graceful when absent.
+  // Running is `systemctl is-active xray` (short timeout); installed is
+  // the binary on PATH / in the usual install locations, or implied by
+  // a running service. No systemd / no xray -> both false, never throws.
+  let running = false;
+  if (executableInPath("systemctl")) {
+    const { rc, out } = await run(["systemctl", "is-active", "xray"], 3000);
+    running = rc === 0 && out === "active";
+  }
+  let installed = running || executableInPath("xray");
+  if (!installed) {
+    for (const p of ["/usr/local/bin/xray", "/usr/bin/xray"]) {
+      try {
+        fs.accessSync(p, fs.constants.X_OK);
+        installed = true;
+        break;
+      } catch {
+        /* keep looking */
+      }
+    }
+  }
+  return { installed, running };
 }
 
 async function wgPeers() {
@@ -142,7 +171,7 @@ async function wgPeers() {
 }
 
 async function status() {
-  const { available, peers } = await wgPeers();
+  const [{ available, peers }, xray] = await Promise.all([wgPeers(), xrayStatus()]);
   let load = null;
   try {
     load = os.loadavg();
@@ -160,6 +189,7 @@ async function status() {
       peer_count: peers.length,
       peers,
     },
+    xray,
   };
 }
 

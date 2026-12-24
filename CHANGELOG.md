@@ -2,6 +2,37 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [2.2.0] - 2026-12-24 — Xray (SNI speedtest.net) + sales panel
+
+- **⚡ Xray tab**: VLESS+REALITY link generator with **default SNI
+  `www.speedtest.net`** (editable + presets), browser UUID and X25519
+  REALITY keypair generation (private key only in the server-config
+  output, never stored), shortId, flow `xtls-rprx-vision`, fingerprint
+  choices; VMess-WS, Trojan and Shadowsocks link generators; full Xray
+  server `config.json` generator (VLESS-REALITY dest `www.speedtest.net:443`,
+  VMess-WS, Trojan, SS inbounds; freedom/block outbounds; routing with
+  optional private-IP/ad blocking; stats/API). Copy/download/QR, and
+  one-click add to Subscription — Xray links now flow into base64,
+  Clash/Mihomo and sing-box subscription outputs.
+- **🖥️ Xray on the server**: `examples/install-xray.sh` (official XTLS
+  installer, refuses overwrite, generates keys on the server),
+  `templates/xray-config.example.json`, `docs/xray.md` (EN + FA: SNI
+  guidance, client apps, troubleshooting). Agents report Xray service
+  status when present.
+- **🛒 Sales panel**: full plan management (price/currency/days/traffic/
+  devices), orders (pending/paid/active/expired/cancelled, printable
+  invoice, renew flow that extends the linked user), coupons
+  (%/fixed + expiry + usage), resellers (balance, commission %,
+  per-reseller sales), free-trial generator, revenue dashboard
+  (today/week/month + 7-day chart + top plans), storefront template
+  (`templates/storefront.html`) and customer self-service template
+  (`templates/customer.html`), `docs/sales.md` with honest payment
+  guidance (ZarinPal/Stripe/crypto need merchant account + backend
+  verification; no real keys in repo).
+- Honest scope: sales records are local bookkeeping; real payment
+  verification, automatic activation and enforcement need a backend/VPS.
+  Xray needs your own VPS to actually serve clients.
+
 ## [2.1.0] - 2026-12-24 — Subscription links, domain, Cloudflare, locations, all languages
 
 - **🔗 Subscription links**: new Subscription tab builds base64

@@ -35,7 +35,7 @@ export SVP_AGENT_TOKEN=<agent token>
 
 The **Tested** column is honest about this repo's CI-less
 verification: ✅ means compiled/run against a live agent (or
-sqlite3/Node for artifacts) during the v2.1.0 pass; — means
+sqlite3/Node for artifacts) during the v2.2.0 pass; — means
 no toolchain was available in that environment, so the code
 is written to the language's standard library but uncompiled.
 

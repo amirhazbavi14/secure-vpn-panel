@@ -1,9 +1,9 @@
 "use strict";
-const VERSION="2.1.0"; // Subscription + domain + Cloudflare + locations + languages
+const VERSION="2.2.0"; // Xray (VLESS-REALITY, SNI speedtest.net) + sales panel
 const $=id=>document.getElementById(id);
 const I18N={
-en:{subs:"🔗 Subscription",stacks:"🧩 Stacks",tunnels:"🚇 Tunnels",vps:"🖥️ VPS",tagline:"Manage your own VPN server",warnTitle:"Honest scope:",warnBody:"This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.",dashboard:"Dashboard",servers:"Servers",clients:"Users / Clients",config:"Config & QR",activity:"Logs & errors",settings:"Settings",help:"Help & docs",expiringSoon:"Expiring within 7 days",quickActions:"Quick actions",addServer:"Add server",addClient:"Add user",bulkExport:"Bulk export configs",backup:"Backup (JSON)",localNote:"Everything you enter is stored only in this browser. Export a backup before clearing browser data.",searchServers:"Search servers…",name:"Name",endpoint:"Endpoint (host:port)",serverPubKey:"Server public key",dns:"DNS",subnet:"Client subnet",location:"Location / notes",statusNote:"Status / ping note (manual placeholder)",pingNote:"A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.",save:"Save",cancel:"Cancel",searchClients:"Search users…",allStatuses:"All statuses",active:"Active",expired:"Expired",disabled:"Disabled",server:"Server",clientIp:"Client IP (inside VPN)",privKey:"Client private key",pubKey:"Client public key (for server config)",genKeys:"Generate key pair in browser",expiry:"Expiry date",trafficLimit:"Traffic limit (GB, 0 = unlimited)",trafficUsed:"Traffic used (GB, manual)",routing:"Routing mode",fullTunnel:"Full tunnel (all traffic via VPN)",splitTunnel:"Split tunnel (custom AllowedIPs)",allowedIps:"AllowedIPs (split mode)",notes:"Notes",enforceNote:"Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.",client:"User",copy:"Copy config",downloadConf:"Download .conf",qrNote:"QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.",serverPeer:"Server-side peer block (paste into server wg0.conf)",copyPeer:"Copy peer block",clearLog:"Clear log",logNote:"Stored locally in this browser only.",panelName:"Panel name",defaultDns:"Default DNS",defaultMtu:"Default MTU",defaultPort:"Default WireGuard port",keepalive:"PersistentKeepalive (seconds)",backupRestore:"Backup / restore",exportJson:"Export JSON",importJson:"Import JSON",resetAll:"Erase all local data",backupWarn:"Backups contain private keys. Store them encrypted and never upload them publicly.",footer:"Secure VPN Panel — open source (MIT). Your data never leaves this browser.",totalUsers:"Total users",totalServers:"Servers",edit:"Edit",del:"Delete",showConfig:"Config",none:"None",copied:"Copied!",saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this item?",daysLeft:"days left",expiredAgo:"expired",unlimited:"unlimited",usedOf:"used of",noServer:"Add a server first",demo:"Load demo data",printCard:"Print user card",validate:"Validate",validOk:"Config looks valid",shortcuts:"Shortcuts: 1–9 tabs, s stacks, / search, d dark, l logs, b backup, ? help",estimator:"Data estimator",speedGuide:"Speed-test guidance"},
-fa:{subs:"🔗 لینک ساب",stacks:"🧩 نسخه‌ها",tunnels:"🚇 تانل‌ها",vps:"🖥️ VPS",tagline:"سرور VPN خودت رو مدیریت کن",warnTitle:"شفاف بگیم:",warnBody:"این پنل به‌تنهایی اتصال VPN یا سرور نمی‌ده؛ به سرور/VPS خودت نیاز داری. همه داده‌ها فقط در همین مرورگر می‌مانند (localStorage)؛ اینجا ورود واقعی وجود ندارد، پس آن را پشت احراز هویت درست بگذار و کلید خصوصی واقعی را هرگز عمومی منتشر نکن.",dashboard:"داشبورد",servers:"سرورها",clients:"کاربران",config:"کانفیگ و QR",activity:"لاگ و خطاها",settings:"تنظیمات",help:"راهنما",expiringSoon:"انقضا تا ۷ روز آینده",quickActions:"کارهای سریع",addServer:"افزودن سرور",addClient:"افزودن کاربر",bulkExport:"خروجی همه کانفیگ‌ها",backup:"پشتیبان (JSON)",localNote:"همه‌چیز فقط در همین مرورگر ذخیره می‌شود. قبل از پاک‌کردن داده مرورگر پشتیبان بگیر.",searchServers:"جستجوی سرور…",name:"نام",endpoint:"آدرس سرور (host:port)",serverPubKey:"کلید عمومی سرور",dns:"DNS",subnet:"زیرشبکه کاربران",location:"موقعیت / یادداشت",statusNote:"وضعیت / پینگ (یادداشت دستی)",pingNote:"صفحه ثابت نمی‌تواند واقعاً سرور را پینگ کند؛ این فیلد یادداشت دستی است. مانیتورینگ واقعی به بک‌اند نیاز دارد.",save:"ذخیره",cancel:"لغو",searchClients:"جستجوی کاربر…",allStatuses:"همه وضعیت‌ها",active:"فعال",expired:"منقضی",disabled:"غیرفعال",server:"سرور",clientIp:"IP کاربر داخل VPN",privKey:"کلید خصوصی کاربر",pubKey:"کلید عمومی کاربر (برای سرور)",genKeys:"ساخت جفت‌کلید در مرورگر",expiry:"تاریخ انقضا",trafficLimit:"سقف ترافیک (گیگ، ۰ = نامحدود)",trafficUsed:"ترافیک مصرف‌شده (گیگ، دستی)",routing:"حالت مسیریابی",fullTunnel:"تونل کامل (همه ترافیک از VPN)",splitTunnel:"تونل تقسیم‌شده (AllowedIPs دستی)",allowedIps:"AllowedIPs (حالت تقسیم‌شده)",notes:"یادداشت",enforceNote:"انقضا، سقف ترافیک و غیرفعال‌سازی فقط رکورد این پنل‌اند. اجرای خودکارشان به بک‌اند روی سرور نیاز دارد.",client:"کاربر",copy:"کپی کانفیگ",downloadConf:"دانلود .conf",qrNote:"QR همین‌جا در مرورگر ساخته می‌شود. با اپ WireGuard اسکن کن. هرگز عمومی منتشرش نکن — کلید خصوصی داخلش است.",serverPeer:"بخش Peer سمت سرور (در wg0.conf سرور بچسبان)",copyPeer:"کپی Peer",clearLog:"پاک‌کردن گزارش",logNote:"فقط در همین مرورگر ذخیره می‌شود.",panelName:"نام پنل",defaultDns:"DNS پیش‌فرض",defaultMtu:"MTU پیش‌فرض",defaultPort:"پورت پیش‌فرض WireGuard",keepalive:"PersistentKeepalive (ثانیه)",backupRestore:"پشتیبان / بازیابی",exportJson:"خروجی JSON",importJson:"ورود JSON",resetAll:"پاک‌کردن همه داده‌ها",backupWarn:"پشتیبان‌ها کلید خصوصی دارند. رمزنگاری‌شده نگهشان دار و هرگز عمومی آپلود نکن.",footer:"پنل VPN امن — متن‌باز (MIT). داده‌ات از این مرورگر بیرون نمی‌رود.",totalUsers:"کل کاربران",totalServers:"سرورها",edit:"ویرایش",del:"حذف",showConfig:"کانفیگ",none:"هیچ‌کدام",copied:"کپی شد!",saved:"ذخیره شد",deleted:"حذف شد",confirmDelete:"حذف شود؟",daysLeft:"روز مانده",expiredAgo:"منقضی شده",unlimited:"نامحدود",usedOf:"مصرف از",noServer:"اول یک سرور اضافه کن",demo:"بارگذاری داده نمایشی",printCard:"چاپ کارت کاربر",validate:"اعتبارسنجی",validOk:"کانفیگ درست به نظر می‌رسد",shortcuts:"میانبرها: ۱ تا ۸ تب‌ها، / جستجو، d تیره، l لاگ، b پشتیبان، ? راهنما",estimator:"برآورد مصرف داده",speedGuide:"راهنمای تست سرعت"},
+en:{xray:"⚡ Xray",sales:"🛒 Sales",subs:"🔗 Subscription",stacks:"🧩 Stacks",tunnels:"🚇 Tunnels",vps:"🖥️ VPS",tagline:"Manage your own VPN server",warnTitle:"Honest scope:",warnBody:"This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.",dashboard:"Dashboard",servers:"Servers",clients:"Users / Clients",config:"Config & QR",activity:"Logs & errors",settings:"Settings",help:"Help & docs",expiringSoon:"Expiring within 7 days",quickActions:"Quick actions",addServer:"Add server",addClient:"Add user",bulkExport:"Bulk export configs",backup:"Backup (JSON)",localNote:"Everything you enter is stored only in this browser. Export a backup before clearing browser data.",searchServers:"Search servers…",name:"Name",endpoint:"Endpoint (host:port)",serverPubKey:"Server public key",dns:"DNS",subnet:"Client subnet",location:"Location / notes",statusNote:"Status / ping note (manual placeholder)",pingNote:"A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.",save:"Save",cancel:"Cancel",searchClients:"Search users…",allStatuses:"All statuses",active:"Active",expired:"Expired",disabled:"Disabled",server:"Server",clientIp:"Client IP (inside VPN)",privKey:"Client private key",pubKey:"Client public key (for server config)",genKeys:"Generate key pair in browser",expiry:"Expiry date",trafficLimit:"Traffic limit (GB, 0 = unlimited)",trafficUsed:"Traffic used (GB, manual)",routing:"Routing mode",fullTunnel:"Full tunnel (all traffic via VPN)",splitTunnel:"Split tunnel (custom AllowedIPs)",allowedIps:"AllowedIPs (split mode)",notes:"Notes",enforceNote:"Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.",client:"User",copy:"Copy config",downloadConf:"Download .conf",qrNote:"QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.",serverPeer:"Server-side peer block (paste into server wg0.conf)",copyPeer:"Copy peer block",clearLog:"Clear log",logNote:"Stored locally in this browser only.",panelName:"Panel name",defaultDns:"Default DNS",defaultMtu:"Default MTU",defaultPort:"Default WireGuard port",keepalive:"PersistentKeepalive (seconds)",backupRestore:"Backup / restore",exportJson:"Export JSON",importJson:"Import JSON",resetAll:"Erase all local data",backupWarn:"Backups contain private keys. Store them encrypted and never upload them publicly.",footer:"Secure VPN Panel — open source (MIT). Your data never leaves this browser.",totalUsers:"Total users",totalServers:"Servers",edit:"Edit",del:"Delete",showConfig:"Config",none:"None",copied:"Copied!",saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this item?",daysLeft:"days left",expiredAgo:"expired",unlimited:"unlimited",usedOf:"used of",noServer:"Add a server first",demo:"Load demo data",printCard:"Print user card",validate:"Validate",validOk:"Config looks valid",shortcuts:"Shortcuts: 1–9 tabs, s stacks, / search, d dark, l logs, b backup, ? help",estimator:"Data estimator",speedGuide:"Speed-test guidance"},
+fa:{xray:"⚡ ایکس‌ری",sales:"🛒 فروش",subs:"🔗 لینک ساب",stacks:"🧩 نسخه‌ها",tunnels:"🚇 تانل‌ها",vps:"🖥️ VPS",tagline:"سرور VPN خودت رو مدیریت کن",warnTitle:"شفاف بگیم:",warnBody:"این پنل به‌تنهایی اتصال VPN یا سرور نمی‌ده؛ به سرور/VPS خودت نیاز داری. همه داده‌ها فقط در همین مرورگر می‌مانند (localStorage)؛ اینجا ورود واقعی وجود ندارد، پس آن را پشت احراز هویت درست بگذار و کلید خصوصی واقعی را هرگز عمومی منتشر نکن.",dashboard:"داشبورد",servers:"سرورها",clients:"کاربران",config:"کانفیگ و QR",activity:"لاگ و خطاها",settings:"تنظیمات",help:"راهنما",expiringSoon:"انقضا تا ۷ روز آینده",quickActions:"کارهای سریع",addServer:"افزودن سرور",addClient:"افزودن کاربر",bulkExport:"خروجی همه کانفیگ‌ها",backup:"پشتیبان (JSON)",localNote:"همه‌چیز فقط در همین مرورگر ذخیره می‌شود. قبل از پاک‌کردن داده مرورگر پشتیبان بگیر.",searchServers:"جستجوی سرور…",name:"نام",endpoint:"آدرس سرور (host:port)",serverPubKey:"کلید عمومی سرور",dns:"DNS",subnet:"زیرشبکه کاربران",location:"موقعیت / یادداشت",statusNote:"وضعیت / پینگ (یادداشت دستی)",pingNote:"صفحه ثابت نمی‌تواند واقعاً سرور را پینگ کند؛ این فیلد یادداشت دستی است. مانیتورینگ واقعی به بک‌اند نیاز دارد.",save:"ذخیره",cancel:"لغو",searchClients:"جستجوی کاربر…",allStatuses:"همه وضعیت‌ها",active:"فعال",expired:"منقضی",disabled:"غیرفعال",server:"سرور",clientIp:"IP کاربر داخل VPN",privKey:"کلید خصوصی کاربر",pubKey:"کلید عمومی کاربر (برای سرور)",genKeys:"ساخت جفت‌کلید در مرورگر",expiry:"تاریخ انقضا",trafficLimit:"سقف ترافیک (گیگ، ۰ = نامحدود)",trafficUsed:"ترافیک مصرف‌شده (گیگ، دستی)",routing:"حالت مسیریابی",fullTunnel:"تونل کامل (همه ترافیک از VPN)",splitTunnel:"تونل تقسیم‌شده (AllowedIPs دستی)",allowedIps:"AllowedIPs (حالت تقسیم‌شده)",notes:"یادداشت",enforceNote:"انقضا، سقف ترافیک و غیرفعال‌سازی فقط رکورد این پنل‌اند. اجرای خودکارشان به بک‌اند روی سرور نیاز دارد.",client:"کاربر",copy:"کپی کانفیگ",downloadConf:"دانلود .conf",qrNote:"QR همین‌جا در مرورگر ساخته می‌شود. با اپ WireGuard اسکن کن. هرگز عمومی منتشرش نکن — کلید خصوصی داخلش است.",serverPeer:"بخش Peer سمت سرور (در wg0.conf سرور بچسبان)",copyPeer:"کپی Peer",clearLog:"پاک‌کردن گزارش",logNote:"فقط در همین مرورگر ذخیره می‌شود.",panelName:"نام پنل",defaultDns:"DNS پیش‌فرض",defaultMtu:"MTU پیش‌فرض",defaultPort:"پورت پیش‌فرض WireGuard",keepalive:"PersistentKeepalive (ثانیه)",backupRestore:"پشتیبان / بازیابی",exportJson:"خروجی JSON",importJson:"ورود JSON",resetAll:"پاک‌کردن همه داده‌ها",backupWarn:"پشتیبان‌ها کلید خصوصی دارند. رمزنگاری‌شده نگهشان دار و هرگز عمومی آپلود نکن.",footer:"پنل VPN امن — متن‌باز (MIT). داده‌ات از این مرورگر بیرون نمی‌رود.",totalUsers:"کل کاربران",totalServers:"سرورها",edit:"ویرایش",del:"حذف",showConfig:"کانفیگ",none:"هیچ‌کدام",copied:"کپی شد!",saved:"ذخیره شد",deleted:"حذف شد",confirmDelete:"حذف شود؟",daysLeft:"روز مانده",expiredAgo:"منقضی شده",unlimited:"نامحدود",usedOf:"مصرف از",noServer:"اول یک سرور اضافه کن",demo:"بارگذاری داده نمایشی",printCard:"چاپ کارت کاربر",validate:"اعتبارسنجی",validOk:"کانفیگ درست به نظر می‌رسد",shortcuts:"میانبرها: ۱ تا ۸ تب‌ها، / جستجو، d تیره، l لاگ، b پشتیبان، ? راهنما",estimator:"برآورد مصرف داده",speedGuide:"راهنمای تست سرعت"},
 ar:{tagline:"إدارة خادم VPN الخاص بك",warnTitle:"بصراحة:",warnBody:"هذه اللوحة لا توفر اتصال VPN أو خوادم بنفسها — تحتاج إلى خادم/VPS خاص بك. كل البيانات تبقى في هذا المتصفح؛ لا يوجد تسجيل دخول حقيقي هنا، فانشرها خلف مصادقة مناسبة ولا تنشر المفاتيح الخاصة أبداً.",dashboard:"لوحة المعلومات",servers:"الخوادم",clients:"المستخدمون",config:"الإعداد و QR",activity:"سجل النشاط",settings:"الإعدادات",help:"المساعدة",expiringSoon:"تنتهي خلال ٧ أيام",quickActions:"إجراءات سريعة",addServer:"إضافة خادم",addClient:"إضافة مستخدم",bulkExport:"تصدير كل الإعدادات",backup:"نسخة احتياطية (JSON)",localNote:"كل شيء يُحفظ في هذا المتصفح فقط. صدّر نسخة احتياطية قبل مسح بيانات المتصفح.",searchServers:"بحث الخوادم…",name:"الاسم",endpoint:"العنوان (host:port)",serverPubKey:"المفتاح العام للخادم",dns:"DNS",subnet:"الشبكة الفرعية",location:"الموقع / ملاحظات",statusNote:"الحالة / ping (ملاحظة يدوية)",pingNote:"الصفحة الثابتة لا تستطيع عمل ping حقيقي؛ هذا حقل يدوي. المراقبة الحقيقية تحتاج خادماً خلفياً.",save:"حفظ",cancel:"إلغاء",searchClients:"بحث المستخدمين…",allStatuses:"كل الحالات",active:"نشط",expired:"منتهي",disabled:"معطّل",server:"الخادم",clientIp:"IP المستخدم داخل VPN",privKey:"المفتاح الخاص للمستخدم",pubKey:"المفتاح العام للمستخدم",genKeys:"إنشاء زوج مفاتيح في المتصفح",expiry:"تاريخ الانتهاء",trafficLimit:"حد البيانات (GB، ٠ = غير محدود)",trafficUsed:"البيانات المستخدمة (GB، يدوي)",routing:"وضع التوجيه",fullTunnel:"نفق كامل",splitTunnel:"نفق مقسم (AllowedIPs يدوي)",allowedIps:"AllowedIPs",notes:"ملاحظات",enforceNote:"الانتهاء وحدود البيانات سجلات في اللوحة فقط. فرضها تلقائياً يحتاج خادماً خلفياً.",client:"المستخدم",copy:"نسخ الإعداد",downloadConf:"تنزيل .conf",qrNote:"يُنشأ QR محلياً في متصفحك. لا تشاركه علناً — يحتوي المفتاح الخاص.",serverPeer:"كتلة Peer للخادم",copyPeer:"نسخ Peer",clearLog:"مسح السجل",logNote:"يُحفظ محلياً في هذا المتصفح فقط.",panelName:"اسم اللوحة",defaultDns:"DNS الافتراضي",defaultMtu:"MTU الافتراضي",defaultPort:"منفذ WireGuard الافتراضي",keepalive:"PersistentKeepalive (ثواني)",backupRestore:"نسخ / استعادة",exportJson:"تصدير JSON",importJson:"استيراد JSON",resetAll:"مسح كل البيانات",backupWarn:"النسخ الاحتياطية تحتوي مفاتيح خاصة. احفظها مشفرة ولا ترفعها علناً.",footer:"لوحة VPN الآمنة — مفتوحة المصدر (MIT). بياناتك لا تغادر هذا المتصفح.",totalUsers:"كل المستخدمين",totalServers:"الخوادم",edit:"تعديل",del:"حذف",showConfig:"الإعداد",none:"لا شيء",copied:"تم النسخ!",saved:"تم الحفظ",deleted:"تم الحذف",confirmDelete:"حذف هذا العنصر؟",daysLeft:"يوم متبقٍ",expiredAgo:"منتهي",unlimited:"غير محدود",usedOf:"مستخدم من",noServer:"أضف خادماً أولاً",demo:"تحميل بيانات تجريبية",printCard:"طباعة بطاقة المستخدم",validate:"تحقق",validOk:"الإعداد يبدو صحيحاً",shortcuts:"اختصارات: ١–٧ للتبويبات",estimator:"تقدير البيانات",speedGuide:"دليل اختبار السرعة"},
 es:{tagline:"Administra tu propio servidor VPN",dashboard:"Panel",servers:"Servidores",clients:"Usuarios",config:"Config y QR",activity:"Actividad",settings:"Ajustes",help:"Ayuda",addServer:"Añadir servidor",addClient:"Añadir usuario",save:"Guardar",cancel:"Cancelar",active:"Activo",expired:"Caducado",disabled:"Desactivado",name:"Nombre",copy:"Copiar config",downloadConf:"Descargar .conf",edit:"Editar",del:"Eliminar",totalUsers:"Usuarios totales",totalServers:"Servidores"},
 de:{tagline:"Verwalte deinen eigenen VPN-Server",dashboard:"Übersicht",servers:"Server",clients:"Benutzer",config:"Config & QR",activity:"Aktivität",settings:"Einstellungen",help:"Hilfe",addServer:"Server hinzufügen",addClient:"Benutzer hinzufügen",save:"Speichern",cancel:"Abbrechen",active:"Aktiv",expired:"Abgelaufen",disabled:"Deaktiviert",name:"Name",copy:"Config kopieren",downloadConf:".conf herunterladen",edit:"Bearbeiten",del:"Löschen",totalUsers:"Benutzer gesamt",totalServers:"Server"},
@@ -26,7 +26,7 @@ let lang=localStorage.getItem("svp-lang")||"en";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
 const uid=()=>Math.random().toString(36).slice(2,10);
 let state,recoveredCorrupt=false;const LOG_CAP=500;let _saveWarned=false;const _pendingLogs=[];
-function defaultState(){return{servers:[],clients:[],settings:{panelName:"Secure VPN Panel",dns:"1.1.1.1, 1.0.0.1",mtu:1420,port:51820,keepalive:25,theme:"#2563eb",logo:"🛡️",themeMode:"auto",domain:"",subDomain:"",subPath:"/sub",cfZone:""},log:[]};}
+function defaultState(){return{servers:[],clients:[],plans:defaultPlans(),orders:[],coupons:[],resellers:[],settings:{panelName:"Secure VPN Panel",dns:"1.1.1.1, 1.0.0.1",mtu:1420,port:51820,keepalive:25,theme:"#2563eb",logo:"🛡️",themeMode:"auto",domain:"",subDomain:"",subPath:"/sub",cfZone:""},log:[]};}
 function redact(txt){return String(txt??"")
   .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi,"Bearer [redacted]")
   .replace(/(token|private_?key|privkey|password)\s*[:=]\s*\S+/gi,"$1=[redacted]")
@@ -36,6 +36,10 @@ function sanitizeState(d){
   if(!Array.isArray(d.servers)||!Array.isArray(d.clients))return null;
   const obj=a=>a.filter(x=>x&&typeof x==="object"&&!Array.isArray(x));
   base.servers=obj(d.servers);base.clients=obj(d.clients);
+  if(Array.isArray(d.plans))base.plans=obj(d.plans);
+  base.orders=Array.isArray(d.orders)?obj(d.orders):[];
+  base.coupons=Array.isArray(d.coupons)?obj(d.coupons):[];
+  base.resellers=Array.isArray(d.resellers)?obj(d.resellers):[];
   if(d.settings&&typeof d.settings==="object"&&!Array.isArray(d.settings))
     base.settings={...base.settings,...d.settings};
   base.log=Array.isArray(d.log)?obj(d.log).map(e=>({at:String(e.at||new Date().toISOString()),
@@ -81,7 +85,7 @@ function render(){
   .map(([l,n])=>`<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
  const soon=cs.filter(c=>{const d=daysLeft(c);return d!==null&&d>=0&&d<=7&&!c.disabled;});
  $("expiringList").innerHTML=soon.length?soon.map(c=>`<li>${esc(c.name)} — <span class="badge soon">${daysLeft(c)} ${t("daysLeft")}</span> (${esc(c.expiry)})</li>`).join(""):`<li class="muted">${t("none")}</li>`;
- renderServers();renderClients();renderConfigOptions();renderLog();renderSettings();if(typeof renderSubOptions==="function")renderSubOptions();
+ renderServers();renderClients();renderConfigOptions();renderLog();renderSettings();if(typeof renderSubOptions==="function")renderSubOptions();if(typeof renderSales==="function")renderSales();
 }
 function renderServers(){
  const q=($("serverSearch").value||"").toLowerCase();
@@ -696,7 +700,7 @@ function initTunnels(){
 document.addEventListener("DOMContentLoaded",initTunnels);
 
 
-/* ===== v2.1.0: server locations + subscription links + domain/Cloudflare ===== */
+/* ===== v2.2.0: server locations + subscription links + domain/Cloudflare ===== */
 const LOCATIONS=[
 ["DE-FRA","🇩🇪","Germany","Frankfurt","Europe"],["DE-BER","🇩🇪","Germany","Berlin","Europe"],
 ["NL-AMS","🇳🇱","Netherlands","Amsterdam","Europe"],["FI-HEL","🇫🇮","Finland","Helsinki","Europe"],
@@ -742,7 +746,7 @@ function wgUri(c,s){const e=parseEndpoint(s.endpoint);
  return "wireguard://"+encodeURIComponent(c.privKey||"REPLACE_WITH_CLIENT_PRIVATE_KEY")+"@"+e.host+":"+e.port+"?"+q.toString()+"#"+encodeURIComponent(subRemark(c,s));}
 function subPlain(c,servers,extra){const lines=servers.map(s=>wgUri(c,s));
  (extra||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>lines.push(x));return lines.join("\n")+"\n";}
-function subClash(c,servers){const yq=v=>'"'+String(v??"").replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';
+function subClash(c,servers,extra){const yq=v=>'"'+String(v??"").replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';
  const proxies=servers.map(s=>{const e=parseEndpoint(s.endpoint);return [
   "  - name: "+yq(subRemark(c,s)),"    type: wireguard","    server: "+yq(e.host),
   "    port: "+e.port,"    ip: "+yq((c.ip||"10.8.0.2/32").split("/")[0]),
@@ -750,13 +754,14 @@ function subClash(c,servers){const yq=v=>'"'+String(v??"").replace(/\\/g,"\\\\")
   "    public-key: "+yq(s.pubKey||"REPLACE_WITH_SERVER_PUBLIC_KEY"),
   "    allowed-ips: ["+(c.routing==="split"&&c.allowedIps?c.allowedIps.split(",").map(x=>yq(x.trim())).join(", "):"'0.0.0.0/0'")+"]",
   "    udp: true","    mtu: "+(state.settings.mtu||1420)].join("\n");}).join("\n");
- const names=servers.map(s=>"      - "+yq(subRemark(c,s))).join("\n");
- return "# Secure VPN Panel subscription for "+c.name+" — Clash/Mihomo\nmixed-port: 7890\nallow-lan: false\nmode: rule\nlog-level: info\nproxies:\n"+proxies+
-  "\nproxy-groups:\n  - name: PROXY\n    type: select\n    proxies:\n"+names+"\nrules:\n  - MATCH,PROXY\n";}
-function subSingbox(c,servers){return JSON.stringify({log:{level:"info"},
+ const extraP=parseExtraLinks(extra);const extraYaml=extraP.map(clashProxyYaml).filter(Boolean).join("\n");
+ const names=servers.map(s=>"      - "+yq(subRemark(c,s))).concat(extraP.map(x=>"      - "+yq(x.name))).join("\n");
+ return "# Secure VPN Panel subscription for "+c.name+" — Clash/Mihomo\nmixed-port: 7890\nallow-lan: false\nmode: rule\nlog-level: info\nproxies:\n"+proxies+((extraYaml?"\n"+extraYaml:""))+"\nproxy-groups:\n  - name: PROXY\n    type: select\n    proxies:\n"+names+"\nrules:\n  - MATCH,PROXY\n";}
+function subSingbox(c,servers,extra){return JSON.stringify({log:{level:"info"},
  dns:{servers:[{tag:"dns-remote",address:(state.settings.dns||"1.1.1.1").split(",")[0].trim(),detour:"proxy"}]},
  inbounds:[{type:"tun",tag:"tun-in",address:["172.19.0.1/30"],auto_route:true,strict_route:true}],
- outbounds:[{type:"selector",tag:"proxy",outbounds:servers.map(s=>subRemark(c,s))},
+ outbounds:[{type:"selector",tag:"proxy",outbounds:servers.map(s=>subRemark(c,s)).concat(parseExtraLinks(extra).map(x=>x.name))},
+  ...parseExtraLinks(extra).map(singboxOutbound).filter(Boolean),
   ...servers.map(s=>{const e=parseEndpoint(s.endpoint);return{type:"wireguard",tag:subRemark(c,s),
    server:e.host,server_port:e.port,local_address:[c.ip||"10.8.0.2/32"],
    private_key:c.privKey||"REPLACE_WITH_CLIENT_PRIVATE_KEY",
@@ -764,8 +769,8 @@ function subSingbox(c,servers){return JSON.stringify({log:{level:"info"},
   {type:"direct",tag:"direct"}],
  route:{final:"proxy",auto_detect_interface:true}},null,2)+"\n";}
 function buildSubscription(c,servers,extra,format){
- if(format==="clash")return subClash(c,servers);
- if(format==="singbox")return subSingbox(c,servers);
+ if(format==="clash")return subClash(c,servers,extra);
+ if(format==="singbox")return subSingbox(c,servers,extra);
  const plain=subPlain(c,servers,extra);
  return format==="base64"?b64utf8(plain)+"\n":plain;}
 function subTokenNew(){const a=new Uint8Array(24);
@@ -826,3 +831,339 @@ function initSubs(){const form=$("subForm");if(!form)return;
  const old=$("subLinkBtn");if(old)old.onclick=()=>{switchTab("subs");
   if($("configClient").value)$("subClient").value=$("configClient").value;generateSub();};}
 document.addEventListener("DOMContentLoaded",initSubs);
+
+/* ===== v2.2.0: Xray + Sales panel ===== */
+const XR_DEFAULT_SNI="www.speedtest.net";
+function b64urlBytes(a){return btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function randBytes(n){const a=new Uint8Array(n);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);return a;}
+function xrayUuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+ const a=randBytes(16);a[6]=(a[6]&0x0f)|0x40;a[8]=(a[8]&0x3f)|0x80;
+ const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
+ return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
+function xrayShortId(){return [...randBytes(4)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function xrayPassword(){return b64urlBytes(randBytes(18));}
+async function genRealityKeys(){ /* X25519 keypair, base64url — REALITY format */
+ const kp=await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);
+ const pub=new Uint8Array(await crypto.subtle.exportKey("raw",kp.publicKey));
+ const pkcs8=new Uint8Array(await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+ return{publicKey:b64urlBytes(pub),privateKey:b64urlBytes(pkcs8.slice(-32))};}
+function xrCleanHost(h){return String(h||"vpn.example.com").trim().replace(/^https?:\/\//,"").split("/")[0].split(":")[0]||"vpn.example.com";}
+function buildVlessLink(o){const q=new URLSearchParams({encryption:"none",security:"reality",
+  sni:o.sni||XR_DEFAULT_SNI,fp:o.fp||"chrome",pbk:o.pbk||"REPLACE_WITH_REALITY_PUBLIC_KEY",
+  sid:o.sid||"",type:"tcp",headerType:"none"});
+ if(o.flow)q.set("flow",o.flow);
+ return "vless://"+o.uuid+"@"+xrCleanHost(o.host)+":"+(o.port||443)+"?"+q.toString()+"#"+encodeURIComponent(o.remark||"Xray-VLESS");}
+function buildVmessLink(o){const j={v:"2",ps:o.remark||"Xray-VMess",add:xrCleanHost(o.host),
+  port:String(o.port||443),id:o.uuid,aid:"0",scy:"auto",net:"ws",type:"none",
+  host:o.sni||XR_DEFAULT_SNI,path:o.wsPath||"/ws",tls:"tls",sni:o.sni||XR_DEFAULT_SNI,fp:o.fp||"chrome"};
+ return "vmess://"+b64utf8(JSON.stringify(j));}
+function buildTrojanLink(o){const q=new URLSearchParams({security:"tls",sni:o.sni||XR_DEFAULT_SNI,
+  fp:o.fp||"chrome",type:"tcp",headerType:"none"});
+ return "trojan://"+encodeURIComponent(o.password||"REPLACE_WITH_PASSWORD")+"@"+xrCleanHost(o.host)+":"+(o.port||443)+"?"+q.toString()+"#"+encodeURIComponent(o.remark||"Xray-Trojan");}
+function buildSsLink(o){const user=b64urlBytes(new TextEncoder().encode((o.ssMethod||"2022-blake3-aes-128-gcm")+":"+(o.password||"REPLACE_WITH_PASSWORD")));
+ return "ss://"+user+"@"+xrCleanHost(o.host)+":"+(o.port||8388)+"#"+encodeURIComponent(o.remark||"Xray-SS");}
+function buildXrayLink(o){return o.protocol==="vmess"?buildVmessLink(o):o.protocol==="trojan"?buildTrojanLink(o):
+ o.protocol==="ss"?buildSsLink(o):buildVlessLink(o);}
+function buildXrayServerConfig(o){const sni=o.sni||XR_DEFAULT_SNI;
+ const inbounds=[{tag:"vless-reality",listen:"0.0.0.0",port:+(o.port||443),protocol:"vless",
+  settings:{clients:[{id:o.uuid,email:o.remark||"user",flow:o.flow||"xtls-rprx-vision"}],decryption:"none"},
+  streamSettings:{network:"tcp",security:"reality",realitySettings:{show:false,dest:sni+":443",xver:0,
+   serverNames:[sni],privateKey:o.privateKey||"REPLACE_WITH_REALITY_PRIVATE_KEY",shortIds:[o.sid||""]}},
+  sniffing:{enabled:true,destOverride:["http","tls","quic"]}}];
+ if(o.allInbounds){
+  inbounds.push({tag:"vmess-ws",listen:"127.0.0.1",port:10001,protocol:"vmess",
+   settings:{clients:[{id:o.uuid,alterId:0,email:o.remark||"user"}]},
+   streamSettings:{network:"ws",wsSettings:{path:o.wsPath||"/ws"}},sniffing:{enabled:true,destOverride:["http","tls"]}});
+  inbounds.push({tag:"trojan",listen:"0.0.0.0",port:8443,protocol:"trojan",
+   settings:{clients:[{password:o.password||"REPLACE_WITH_PASSWORD",email:o.remark||"user"}]},
+   streamSettings:{network:"tcp",security:"tls",tlsSettings:{serverName:sni,
+    certificates:[{certificateFile:"/usr/local/etc/xray/fullchain.pem",keyFile:"/usr/local/etc/xray/privkey.pem"}]}}});
+  inbounds.push({tag:"shadowsocks",listen:"0.0.0.0",port:8388,protocol:"shadowsocks",
+   settings:{method:o.ssMethod||"2022-blake3-aes-128-gcm",password:o.password||"REPLACE_WITH_PASSWORD",network:"tcp,udp"}});}
+ const rules=[];
+ if(o.blockPrivate)rules.push({type:"field",ip:["geoip:private"],outboundTag:"block"});
+ if(o.blockAds)rules.push({type:"field",domain:["geosite:category-ads-all"],outboundTag:"block"});
+ rules.push({type:"field",protocol:["bittorrent"],outboundTag:"block"});
+ const cfg={log:{loglevel:"warning"},
+  inbounds,outbounds:[{tag:"direct",protocol:"freedom",settings:{domainStrategy:"UseIPv4"}},
+   {tag:"block",protocol:"blackhole",settings:{}},{tag:"dns-out",protocol:"dns",settings:{}}],
+  routing:{domainStrategy:"IPIfNonMatch",rules}};
+ if(o.stats){cfg.api={tag:"api",services:["StatsService","HandlerService","LoggerService"]};
+  cfg.stats={};cfg.policy={levels:{"0":{statsUserUplink:true,statsUserDownlink:true}},
+   system:{statsInboundUplink:true,statsInboundDownlink:true,statsOutboundUplink:true,statsOutboundDownlink:true}};
+  cfg.inbounds.unshift({tag:"api",listen:"127.0.0.1",port:10085,protocol:"dokodemo-door",
+   settings:{address:"127.0.0.1"}});
+  cfg.routing.rules.unshift({type:"field",inboundTag:["api"],outboundTag:"api"});}
+ return JSON.stringify(cfg,null,2)+"\n";}
+/* parse extra subscription links (vless/vmess/trojan/ss) for Clash/sing-box */
+function parseExtraLinks(extra){const out=[];
+ String(extra||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,i)=>{
+  try{
+   if(line.startsWith("vmess://")){const j=JSON.parse(decodeURIComponent(escape(atob(line.slice(8)))));
+    out.push({kind:"vmess",name:j.ps||("VMess "+(i+1)),server:j.add,port:+j.port||443,uuid:j.id,
+     wsPath:j.path||"/ws",sni:j.sni||j.host||"",tls:j.tls==="tls"});return;}
+   const u=new URL(line);const name=decodeURIComponent(u.hash.slice(1))||(u.protocol.replace(":","").toUpperCase()+" "+(i+1));
+   if(u.protocol==="vless:")out.push({kind:"vless",name,server:u.hostname,port:+u.port||443,uuid:u.username,
+    sni:u.searchParams.get("sni")||"",pbk:u.searchParams.get("pbk")||"",sid:u.searchParams.get("sid")||"",
+    fp:u.searchParams.get("fp")||"chrome",flow:u.searchParams.get("flow")||""});
+   else if(u.protocol==="trojan:")out.push({kind:"trojan",name,server:u.hostname,port:+u.port||443,
+    password:decodeURIComponent(u.username),sni:u.searchParams.get("sni")||""});
+   else if(u.protocol==="ss:"){let user=decodeURIComponent(u.username);
+    try{user=atob(user.replace(/-/g,"+").replace(/_/g,"/"));}catch(_){}
+    const k=user.indexOf(":");
+    out.push({kind:"ss",name,server:u.hostname,port:+u.port||8388,
+     method:k>0?user.slice(0,k):"aes-256-gcm",password:k>0?user.slice(k+1):user});}
+  }catch(_){/* skip unparseable line */}});
+ return out;}
+function clashProxyYaml(x){const yq=v=>'"'+String(v??"").replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';
+ if(x.kind==="vless")return["  - name: "+yq(x.name),"    type: vless","    server: "+yq(x.server),
+  "    port: "+x.port,"    uuid: "+yq(x.uuid),"    network: tcp","    tls: true","    udp: true",
+  x.flow?"    flow: "+yq(x.flow):null,"    servername: "+yq(x.sni),
+  "    client-fingerprint: "+yq(x.fp||"chrome"),
+  "    reality-opts:","      public-key: "+yq(x.pbk),"      short-id: "+yq(x.sid)].filter(Boolean).join("\n");
+ if(x.kind==="vmess")return["  - name: "+yq(x.name),"    type: vmess","    server: "+yq(x.server),
+  "    port: "+x.port,"    uuid: "+yq(x.uuid),"    alterId: 0","    cipher: auto","    network: ws",
+  "    tls: "+(!!x.tls),"    servername: "+yq(x.sni),"    ws-opts:","      path: "+yq(x.wsPath||"/ws")].join("\n");
+ if(x.kind==="trojan")return["  - name: "+yq(x.name),"    type: trojan","    server: "+yq(x.server),
+  "    port: "+x.port,"    password: "+yq(x.password),"    sni: "+yq(x.sni),"    udp: true"].join("\n");
+ if(x.kind==="ss")return["  - name: "+yq(x.name),"    type: ss","    server: "+yq(x.server),
+  "    port: "+x.port,"    cipher: "+yq(x.method),"    password: "+yq(x.password),"    udp: true"].join("\n");
+ return"";}
+function singboxOutbound(x){
+ if(x.kind==="vless")return{type:"vless",tag:x.name,server:x.server,server_port:x.port,uuid:x.uuid,
+  flow:x.flow||undefined,tls:{enabled:true,server_name:x.sni,utls:{enabled:true,fingerprint:x.fp||"chrome"},
+  reality:{enabled:true,public_key:x.pbk,short_id:x.sid}}};
+ if(x.kind==="vmess")return{type:"vmess",tag:x.name,server:x.server,server_port:x.port,uuid:x.uuid,
+  security:"auto",transport:{type:"ws",path:x.wsPath||"/ws"},
+  tls:x.tls?{enabled:true,server_name:x.sni}:undefined};
+ if(x.kind==="trojan")return{type:"trojan",tag:x.name,server:x.server,server_port:x.port,password:x.password,
+  tls:{enabled:true,server_name:x.sni}};
+ if(x.kind==="ss")return{type:"shadowsocks",tag:x.name,server:x.server,server_port:x.port,
+  method:x.method,password:x.password};
+ return null;}
+let _xrPrivateKey=""; /* memory only, never saved to localStorage */
+function xrOptions(){return{protocol:$("xrProtocol").value,remark:$("xrRemark").value.trim()||"Amir-Xray",
+ host:$("xrHost").value,port:+$("xrPort").value||443,sni:$("xrSni").value.trim()||XR_DEFAULT_SNI,
+ fp:$("xrFp").value,flow:$("xrFlow").value,uuid:$("xrUuid").value.trim(),
+ pbk:$("xrPbk").value.trim(),sid:$("xrSid").value.trim(),password:$("xrPass").value.trim(),
+ ssMethod:$("xrSsMethod").value,wsPath:$("xrWsPath").value.trim()||"/ws",
+ privateKey:_xrPrivateKey,stats:$("xrOptStats").checked,blockPrivate:$("xrOptBlockPrivate").checked,
+ blockAds:$("xrOptBlockAds").checked,allInbounds:$("xrOptAllInbounds").checked};}
+async function xrGenerate(){
+ if(!$("xrUuid").value.trim())$("xrUuid").value=xrayUuid();
+ if(!$("xrSid").value.trim())$("xrSid").value=xrayShortId();
+ if(!$("xrPass").value.trim())$("xrPass").value=xrayPassword();
+ if(!$("xrPbk").value.trim()){try{const k=await genRealityKeys();
+   $("xrPbk").value=k.publicKey;_xrPrivateKey=k.privateKey;}
+  catch(e){$("xrMsg").textContent="⚠️ X25519 not supported in this browser — run `xray x25519` on the server and paste the public key.";}}
+ const o=xrOptions();const link=buildXrayLink(o);const server=buildXrayServerConfig(o);
+ $("xrLinkOut").textContent=link;$("xrServerOut").textContent=server;
+ $("xrQrBox").innerHTML="";
+ try{const qr=qrcode(0,"M");qr.addData(link);qr.make();
+  $("xrQrBox").innerHTML=qr.createTableTag({cellSize:4,margin:8});}catch(e){}
+ $("xrMsg").textContent="✅ "+o.protocol.toUpperCase()+" link generated (SNI "+o.sni+"). Server config ready for your VPS.";
+ log("Xray link generated: "+o.protocol+" SNI "+o.sni);
+ return{link,server,o};}
+function initXray(){const form=$("xrayForm");if(!form)return;
+ if(!$("xrUuid").value)$("xrUuid").value=xrayUuid();
+ if(!$("xrSid").value)$("xrSid").value=xrayShortId();
+ form.onsubmit=async e=>{e.preventDefault();await xrGenerate();};
+ $("xrUuidBtn").onclick=()=>{$("xrUuid").value=xrayUuid();};
+ $("xrKeysBtn").onclick=async()=>{try{const k=await genRealityKeys();
+   $("xrPbk").value=k.publicKey;_xrPrivateKey=k.privateKey;
+   $("xrMsg").textContent="🔑 REALITY keys generated in browser. Private key is only in the server config below — never share it.";
+   await xrGenerate();}
+  catch(e){$("xrMsg").textContent="⚠️ X25519 unsupported here — use `xray x25519` on the server.";}};
+ $("xrCopyLinkBtn").onclick=async()=>copyText((await xrGenerate()).link);
+ $("xrDlLinkBtn").onclick=async()=>{const r=await xrGenerate();download("xray-link.txt",r.link+"\n");};
+ $("xrCopyServerBtn").onclick=async()=>copyText((await xrGenerate()).server);
+ $("xrDlServerBtn").onclick=async()=>{const r=await xrGenerate();download("xray-config.json",r.server,"application/json");};
+ $("xrToSubBtn").onclick=async()=>{const r=await xrGenerate();const box=$("subExtra");
+  if(box){box.value=(box.value.trim()?box.value.trim()+"\n":"")+r.link;}
+  switchTab("subs");toast("➕ Xray link added to Subscription extra links");log("Xray link added to subscription");};
+ $("xrProtocol").onchange=()=>{const p=$("xrProtocol").value;
+  $("xrPort").value=p==="ss"?8388:443;};}
+document.addEventListener("DOMContentLoaded",initXray);
+
+/* ----- Sales ----- */
+function defaultPlans(){return[
+ {id:"plan-basic",name:"Basic — 1 month",price:99000,currency:"تومان",days:30,traffic:50,devices:1,features:"همه سرورها\nپشتیبانی",active:true},
+ {id:"plan-pro",name:"Pro — 1 month",price:149000,currency:"تومان",days:30,traffic:150,devices:2,features:"همه سرورها\nسرور VIP\nپشتیبانی اولویت‌دار",active:true},
+ {id:"plan-vip",name:"VIP — 3 months",price:399000,currency:"تومان",days:90,traffic:0,devices:4,features:"حجم نامحدود\nهمه سرورها + VIP\nپشتیبانی ۲۴ ساعته",active:true}];}
+function ensureSales(){if(!Array.isArray(state.plans))state.plans=defaultPlans();
+ if(!Array.isArray(state.orders))state.orders=[];
+ if(!Array.isArray(state.coupons))state.coupons=[];
+ if(!Array.isArray(state.resellers))state.resellers=[];}
+function couponValid(cp,now){if(!cp)return false;
+ if(cp.expiry&&new Date(cp.expiry)<(now||new Date()))return false;
+ if(cp.maxUses&&(+cp.used||0)>=+cp.maxUses)return false;return true;}
+function orderTotal(plan,coupon){const price=+((plan&&plan.price)||0);
+ let discount=0;
+ if(coupon&&couponValid(coupon))discount=coupon.type==="percent"?price*(+coupon.value||0)/100:(+coupon.value||0);
+ discount=Math.min(discount,price);
+ return{price,discount,total:Math.max(0,price-discount)};}
+function paidOrders(){return (state.orders||[]).filter(o=>o.status==="paid"||o.status==="active");}
+function revenueStats(now){now=now||new Date();const day=864e5;
+ const sum=ms=>paidOrders().filter(o=>now-new Date(o.createdAt)<ms)
+  .reduce((a,o)=>a+(+o.total||0),0);
+ return{today:sum(day),week:sum(7*day),month:sum(30*day),
+  orders:paidOrders().length,pending:(state.orders||[]).filter(o=>o.status==="pending").length};}
+function trialExpiry(days,now){return new Date((now||new Date()).getTime()+(+days||1)*864e5).toISOString().slice(0,10);}
+function fmtMoney(n,cur){return (+n||0).toLocaleString("en-US")+" "+(cur||"");}
+function renderSales(){const cards=$("salesCards");if(!cards||!state)return;ensureSales();
+ const r=revenueStats();const cur=(state.plans[0]&&state.plans[0].currency)||"تومان";
+ cards.innerHTML=[["💰 Today",fmtMoney(r.today,cur)],["📅 This week",fmtMoney(r.week,cur)],
+  ["🗓️ This month",fmtMoney(r.month,cur)],["🧾 Paid/active orders",r.orders],
+  ["⏳ Pending",r.pending],["📦 Plans",state.plans.length],["🤝 Resellers",state.resellers.length]]
+  .map(([l,n])=>`<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
+ /* chart: last 7 days */
+ const cv=$("salesChart");if(cv&&cv.getContext){const ctx=cv.getContext("2d");
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));
+   const key=d.toISOString().slice(0,10);
+   return{label:key.slice(5),sum:paidOrders().filter(o=>String(o.createdAt).slice(0,10)===key)
+    .reduce((a,o)=>a+(+o.total||0),0)};});
+  const max=Math.max(1,...days.map(d=>d.sum));ctx.clearRect(0,0,cv.width,cv.height);
+  const dark=document.body.classList.contains("dark");
+  ctx.fillStyle=dark?"#e5e7eb":"#111827";ctx.font="12px sans-serif";
+  days.forEach((d,i)=>{const bw=cv.width/7,h=(cv.height-40)*d.sum/max;
+   ctx.fillStyle="#2563eb";ctx.fillRect(i*bw+12,cv.height-24-h,bw-24,h);
+   ctx.fillStyle=dark?"#e5e7eb":"#111827";
+   ctx.fillText(d.label,i*bw+14,cv.height-8);
+   if(d.sum)ctx.fillText(String(d.sum),i*bw+14,cv.height-30-h);});}
+ const top={};paidOrders().forEach(o=>{top[o.planName]=(top[o.planName]||0)+(+o.total||0);});
+ const topList=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $("salesTopPlans").textContent=topList.length?"🏆 Top plans: "+topList.map(([n,v])=>n+" ("+fmtMoney(v,cur)+")").join(" · "):"No paid orders yet.";
+ /* plans */
+ $("planList").innerHTML=state.plans.length?state.plans.map(pl=>`<div class="item">
+  <h3>${esc(pl.name)} ${pl.active?"":"<span class='badge disabled'>inactive</span>"}</h3>
+  <div class="meta">${fmtMoney(pl.price,pl.currency)} · ${pl.days} days · ${+pl.traffic?pl.traffic+" GB":"∞ GB"} · ${pl.devices||0} device(s)</div>
+  <div class="meta">${esc(pl.features||"").replace(/\n/g," · ")}</div>
+  <div class="row"><button class="btn small" data-edit-plan="${pl.id}">Edit</button>
+  <button class="btn small danger" data-del-plan="${pl.id}">Delete</button></div></div>`).join("")
+  :'<p class="muted">No plans yet.</p>';
+ document.querySelectorAll("[data-edit-plan]").forEach(b=>b.onclick=()=>{const pl=state.plans.find(x=>x.id===b.dataset.editPlan);if(!pl)return;
+  $("plId").value=pl.id;$("plName").value=pl.name;$("plPrice").value=pl.price;$("plCurrency").value=pl.currency;
+  $("plDays").value=pl.days;$("plTraffic").value=pl.traffic;$("plDevices").value=pl.devices;
+  $("plFeatures").value=pl.features||"";$("plActive").checked=!!pl.active;});
+ document.querySelectorAll("[data-del-plan]").forEach(b=>b.onclick=()=>{if(confirm("Delete plan?")){
+  state.plans=state.plans.filter(x=>x.id!==b.dataset.delPlan);save();renderSales();}});
+ /* order form selects */
+ const fill=(id,items,empty)=>{const el=$(id);if(!el)return;const cur2=el.value;
+  el.innerHTML=(empty?`<option value="">${empty}</option>`:"")+items;
+  if(cur2)el.value=cur2;};
+ fill("orPlan",state.plans.map(pl=>`<option value="${pl.id}">${esc(pl.name)} — ${fmtMoney(pl.price,pl.currency)}</option>`).join(""));
+ fill("orClient",state.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""),"— none —");
+ fill("orCoupon",state.coupons.filter(cp=>couponValid(cp)).map(cp=>`<option value="${cp.id}">${esc(cp.code)} (${cp.type==="percent"?cp.value+"%":cp.value})</option>`).join(""),"— no coupon —");
+ fill("orReseller",state.resellers.map(rs=>`<option value="${rs.id}">${esc(rs.name)} (${rs.commission}%)</option>`).join(""),"— direct —");
+ updateOrderPreview();
+ /* orders */
+ const f=$("orderFilter")?$("orderFilter").value:"all";
+ const orders=state.orders.filter(o=>f==="all"||o.status===f);
+ $("orderList").innerHTML=orders.length?orders.slice().reverse().map(o=>`<div class="item">
+  <h3>#${esc(o.id.slice(0,6))} ${esc(o.customer)} <span class="badge ${o.status==="active"||o.status==="paid"?"active":o.status==="pending"?"soon":"disabled"}">${esc(o.status)}</span></h3>
+  <div class="meta">${esc(o.planName)} · ${fmtMoney(o.total,o.currency)}${o.discount?" (−"+fmtMoney(o.discount,o.currency)+")":""} · ${esc(o.payment)} · ${esc(String(o.createdAt).slice(0,10))}${o.resellerName?" · 🤝 "+esc(o.resellerName):""}</div>
+  <div class="row wrap"><button class="btn small" data-invoice="${o.id}">🧾 Invoice</button>
+  <button class="btn small" data-renew="${o.id}">🔄 Renew</button>
+  <select data-order-status="${o.id}">${["pending","paid","active","expired","cancelled"].map(st=>`<option ${st===o.status?"selected":""}>${st}</option>`).join("")}</select>
+  <button class="btn small danger" data-del-order="${o.id}">Delete</button></div></div>`).join("")
+  :'<p class="muted">No orders yet.</p>';
+ document.querySelectorAll("[data-order-status]").forEach(sel=>sel.onchange=()=>{
+  const o=state.orders.find(x=>x.id===sel.dataset.orderStatus);if(!o)return;
+  o.status=sel.value;log("Order "+o.id.slice(0,6)+" → "+o.status);save();renderSales();});
+ document.querySelectorAll("[data-del-order]").forEach(b=>b.onclick=()=>{if(confirm("Delete order?")){
+  state.orders=state.orders.filter(x=>x.id!==b.dataset.delOrder);save();renderSales();}});
+ document.querySelectorAll("[data-invoice]").forEach(b=>b.onclick=()=>printInvoice(b.dataset.invoice));
+ document.querySelectorAll("[data-renew]").forEach(b=>b.onclick=()=>renewOrder(b.dataset.renew));
+ /* coupons + resellers */
+ $("couponList").innerHTML=state.coupons.map(cp=>`<div class="item"><h3>🎟️ ${esc(cp.code)}</h3>
+  <div class="meta">${cp.type==="percent"?cp.value+"%":cp.value} · used ${cp.used||0}${cp.maxUses?"/"+cp.maxUses:""}${cp.expiry?" · until "+esc(cp.expiry):""} ${couponValid(cp)?"":"· ⛔ invalid/expired"}</div>
+  <button class="btn small danger" data-del-coupon="${cp.id}">Delete</button></div>`).join("");
+ document.querySelectorAll("[data-del-coupon]").forEach(b=>b.onclick=()=>{
+  state.coupons=state.coupons.filter(x=>x.id!==b.dataset.delCoupon);save();renderSales();});
+ $("resellerList").innerHTML=state.resellers.map(rs=>{const mine=state.orders.filter(o=>o.resellerId===rs.id);
+  const sales=mine.filter(o=>o.status==="paid"||o.status==="active").reduce((a,o)=>a+(+o.total||0),0);
+  return `<div class="item"><h3>🤝 ${esc(rs.name)}</h3>
+  <div class="meta">Commission ${rs.commission}% · balance ${fmtMoney(rs.balance,cur)} · ${mine.length} order(s) · sales ${fmtMoney(sales,cur)} · earned ${fmtMoney(sales*(+rs.commission||0)/100,cur)}</div>
+  <button class="btn small danger" data-del-reseller="${rs.id}">Delete</button></div>`;}).join("");
+ document.querySelectorAll("[data-del-reseller]").forEach(b=>b.onclick=()=>{
+  state.resellers=state.resellers.filter(x=>x.id!==b.dataset.delReseller);save();renderSales();});}
+function updateOrderPreview(){const el=$("orTotalPreview");if(!el||!state)return;ensureSales();
+ const plan=state.plans.find(pl=>pl.id===$("orPlan").value);
+ const cp=state.coupons.find(c=>c.id===$("orCoupon").value);
+ if(!plan){el.textContent="Add a plan first.";return;}
+ const t=orderTotal(plan,cp);
+ el.textContent="Total: "+fmtMoney(t.total,plan.currency)+(t.discount?" (was "+fmtMoney(t.price,plan.currency)+", −"+fmtMoney(t.discount,plan.currency)+")":"");}
+function createOrder(customer,plan,coupon,reseller,status,payment,clientId){
+ const t=orderTotal(plan,coupon);
+ const o={id:uid()+uid(),customer,planId:plan.id,planName:plan.name,price:t.price,
+  discount:t.discount,total:t.total,currency:plan.currency,couponCode:coupon?coupon.code:"",
+  resellerId:reseller?reseller.id:"",resellerName:reseller?reseller.name:"",
+  status:status||"pending",payment:payment||"manual",clientId:clientId||"",
+  createdAt:new Date().toISOString()};
+ state.orders.push(o);
+ if(coupon){coupon.used=(+coupon.used||0)+1;}
+ if(reseller&&(o.status==="paid"||o.status==="active"))
+  reseller.balance=(+reseller.balance||0)+t.total*(+reseller.commission||0)/100;
+ return o;}
+function renewOrder(id){const o=state.orders.find(x=>x.id===id);if(!o)return;
+ const plan=state.plans.find(pl=>pl.id===o.planId)||{id:o.planId,name:o.planName,price:o.price,currency:o.currency,days:30};
+ const rs=state.resellers.find(x=>x.id===o.resellerId)||null;
+ const no=createOrder(o.customer,plan,null,rs,"paid",o.payment,o.clientId);
+ const c=state.clients.find(x=>x.id===o.clientId);
+ if(c){const base=c.expiry&&new Date(c.expiry)>new Date()?new Date(c.expiry):new Date();
+  c.expiry=new Date(base.getTime()+(+plan.days||30)*864e5).toISOString().slice(0,10);
+  c.disabled=false;}
+ log("Order renewed: "+o.customer+" ("+plan.name+")");save();render();toast("🔄 Renewed: "+o.customer);}
+function printInvoice(id){const o=state.orders.find(x=>x.id===id);if(!o)return;
+ const w=window.open("","_blank");if(!w){toast("Popup blocked — allow popups to print");return;}
+ w.document.write(`<title>Invoice ${esc(o.id.slice(0,6))}</title>
+ <style>body{font-family:sans-serif;max-width:520px;margin:2rem auto}table{width:100%;border-collapse:collapse}td{padding:.4rem;border-bottom:1px solid #ddd}</style>
+ <h1>🧾 ${esc(state.settings.panelName||"Secure VPN Panel")}</h1>
+ <p>Invoice #${esc(o.id.slice(0,6))} · ${esc(String(o.createdAt).slice(0,10))}</p>
+ <table><tr><td>Customer</td><td>${esc(o.customer)}</td></tr>
+ <tr><td>Plan</td><td>${esc(o.planName)}</td></tr>
+ <tr><td>Price</td><td>${fmtMoney(o.price,o.currency)}</td></tr>
+ ${o.discount?`<tr><td>Discount ${esc(o.couponCode)}</td><td>−${fmtMoney(o.discount,o.currency)}</td></tr>`:""}
+ <tr><td><b>Total</b></td><td><b>${fmtMoney(o.total,o.currency)}</b></td></tr>
+ <tr><td>Status / payment</td><td>${esc(o.status)} / ${esc(o.payment)}</td></tr></table>
+ <p>Thank you! / ممنون از خریدت 🙏</p>`);
+ w.document.close();w.print();log("Invoice printed: "+o.id.slice(0,6));}
+function initSales(){if(!$("planForm"))return;ensureSales();
+ $("planForm").onsubmit=e=>{e.preventDefault();ensureSales();
+  const data={id:$("plId").value||uid(),name:$("plName").value.trim(),price:+$("plPrice").value||0,
+   currency:$("plCurrency").value,days:+$("plDays").value||30,traffic:+$("plTraffic").value||0,
+   devices:+$("plDevices").value||0,features:$("plFeatures").value,active:$("plActive").checked};
+  const i=state.plans.findIndex(pl=>pl.id===data.id);
+  if(i>=0)state.plans[i]=data;else state.plans.push(data);
+  log("Plan saved: "+data.name);save();renderSales();toast("📦 Plan saved");e.target.reset();$("plId").value="";};
+ $("plCancel").onclick=()=>{$("planForm").reset();$("plId").value="";};
+ ["orPlan","orCoupon"].forEach(id=>{if($(id))$(id).onchange=updateOrderPreview;});
+ $("orderForm").onsubmit=e=>{e.preventDefault();ensureSales();
+  const plan=state.plans.find(pl=>pl.id===$("orPlan").value);
+  if(!plan){toast("Add a plan first");return;}
+  const cp=state.coupons.find(c=>c.id===$("orCoupon").value)||null;
+  const rs=state.resellers.find(x=>x.id===$("orReseller").value)||null;
+  const o=createOrder($("orCustomer").value.trim(),plan,cp,rs,$("orStatus").value,$("orPay").value,$("orClient").value);
+  log("Order created: "+o.customer+" "+o.planName+" "+fmtMoney(o.total,o.currency));
+  save();renderSales();toast("🧾 Order created");};
+ if($("orderFilter"))$("orderFilter").onchange=renderSales;
+ $("couponForm").onsubmit=e=>{e.preventDefault();ensureSales();
+  state.coupons.push({id:uid(),code:$("cpCode").value.trim().toUpperCase(),type:$("cpType").value,
+   value:+$("cpValue").value||0,expiry:$("cpExpiry").value,maxUses:+$("cpMax").value||0,used:0});
+  log("Coupon saved: "+$("cpCode").value.trim().toUpperCase());save();renderSales();e.target.reset();};
+ $("resellerForm").onsubmit=e=>{e.preventDefault();ensureSales();
+  state.resellers.push({id:uid(),name:$("rsName").value.trim(),
+   commission:+$("rsCommission").value||0,balance:+$("rsBalance").value||0});
+  log("Reseller saved: "+$("rsName").value.trim());save();renderSales();e.target.reset();};
+ $("trialBtn").onclick=()=>{ensureSales();
+  const name=$("trialName").value.trim()||("Trial "+new Date().toISOString().slice(5,10));
+  const srv=state.servers[0];
+  state.clients.push({id:uid(),name:"🎁 "+name,serverId:srv?srv.id:"",ip:nextIp(),privKey:"",pubKey:"",
+   expiry:trialExpiry($("trialDays").value),trafficLimit:+$("trialTraffic").value||1,trafficUsed:0,
+   routing:"full",allowedIps:"",disabled:false,plan:"trial",notes:"Free trial"});
+  log("Free trial created: "+name+" ("+$("trialDays").value+"d)");
+  save();render();toast("🎁 Trial user created — generate its config in Config/Xray tab");};
+ renderSales();}
+document.addEventListener("DOMContentLoaded",initSales);

@@ -20,7 +20,7 @@ not 40 full panels, and the table says which is which.
 | ✅ | Full edition implemented in this repo (plus its client) |
 | 🟢 | Complete client or artifact in `examples/clients/<language>/` |
 
-**Tested** is honest about verification during the v2.1.0 pass:
+**Tested** is honest about verification during the v2.2.0 pass:
 ✅ = compiled/run against a live agent (or sqlite3/Node for
 artifacts) in that environment; ◐ = syntax-checked only;
 — = no toolchain was available there, so the code is written to

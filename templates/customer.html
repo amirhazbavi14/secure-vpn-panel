@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!--
+  Secure VPN Panel — Customer self-service page template (v2.2.0 sales)
+  Standalone: no external CDN, no external fonts/images. Inline CSS/JS only.
+
+  HONEST LIMIT / HOW REAL DATA WORKS
+  - Everything shown after "login" below is DEMO data (clearly marked in the UI).
+    Typing any token shows the same demo account. This static page cannot check
+    a real subscription, usage, or expiry.
+  - For real data you need a backend/agent endpoint on your VPS, e.g.
+      GET https://YOUR_DOMAIN/api/customer?token=SUBSCRIPTION_TOKEN
+    returning JSON like:
+      { "plan":"3 months", "usedBytes":123, "totalBytes":456,
+        "expiresAt":"2027-01-01T00:00:00Z", "subUrl":"https://…/sub/TOKEN",
+        "status":"active" }
+    Then replace loadDemo() with a fetch() to that endpoint. Never put admin
+    credentials or server secrets in this page — only the customer's own token.
+  - Renewal buttons below are placeholders (Telegram / mailto). Real renewal
+    with automatic extension needs payment verification on the backend
+    (see docs/sales.md).
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراک من | Secure VPN Panel</title>
+<meta name="description" content="مشاهده مصرف، انقضا و لینک اشتراک VPN. View VPN usage, expiry and subscription link.">
+<style>
+  :root{--bg:#0b1220;--card:#131c30;--card2:#182440;--text:#eef2ff;--muted:#9fb0d0;--accent:#38bdf8;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:#243356;--radius:18px}
+  @media (prefers-color-scheme:light){:root{--bg:#f4f7ff;--card:#ffffff;--card2:#eef3ff;--text:#0f1b33;--muted:#52658a;--border:#d5def2}}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,rgba(56,189,248,.25),transparent 60%),var(--bg);color:var(--text);line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 18px 56px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:20px}.brand span{color:var(--accent)}
+  .lang{display:flex;gap:6px}.lang button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:#06202f;border-color:transparent;font-weight:700}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:22px}
+  h1{font-size:26px;margin:26px 0 6px}.sub{color:var(--muted);margin:0}
+  label{display:block;margin:14px 0 6px;font-weight:700}
+  input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;direction:ltr;text-align:left}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:12px;font-weight:700;margin-top:12px;cursor:pointer;font:inherit}
+  .btn-main{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#08131f}
+  .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--border)}
+  .demo{display:inline-block;background:var(--warn);color:#3a2a00;font-size:12px;font-weight:800;border-radius:999px;padding:2px 12px}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)}
+  .row:last-child{border-bottom:0}.row span{color:var(--muted)}
+  .bar{height:14px;background:var(--bg);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));border-radius:999px;transition:width .5s}
+  .bar>i.hot{background:linear-gradient(90deg,var(--warn),var(--bad))}
+  .count{font-size:22px;font-weight:800}.count small{font-size:13px;color:var(--muted);font-weight:500}
+  .linkbox{display:flex;gap:8px;margin-top:8px}.linkbox input{flex:1;font-size:13px}
+  .linkbox button{white-space:nowrap;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--accent);padding:0 18px;cursor:pointer;font:inherit;font-weight:700}
+  .note{font-size:13px;color:var(--muted);margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px}
+  .hidden{display:none}.ok{color:var(--ok);font-weight:700}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">🔐 Secure <span>VPN</span> Panel</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="btn-fa" aria-pressed="true" onclick="setLang('fa')">فارسی</button>
+      <button id="btn-en" aria-pressed="false" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <h1 id="t-title"></h1>
+  <p class="sub" id="t-sub"></p>
+
+  <section class="card" id="login-card">
+    <label for="token" id="t-token-label"></label>
+    <input id="token" type="text" placeholder="sub_xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+    <button class="btn btn-main" id="t-view" onclick="showAccount()"></button>
+    <button class="btn btn-ghost" id="t-demo" onclick="document.getElementById('token').value='demo-token';showAccount()"></button>
+  </section>
+
+  <section class="card hidden" id="account-card" aria-live="polite">
+    <span class="demo" id="t-demo-badge"></span>
+    <div class="row"><span id="t-plan-k"></span><b id="v-plan"></b></div>
+    <div class="row"><span id="t-status-k"></span><b class="ok" id="v-status"></b></div>
+    <div class="row"><span id="t-devices-k"></span><b id="v-devices"></b></div>
+
+    <label id="t-usage-k"></label>
+    <div class="bar"><i id="usage-fill"></i></div>
+    <div class="row"><span id="v-usage"></span><b id="v-usage-pct"></b></div>
+
+    <label id="t-expiry-k"></label>
+    <div class="count" id="v-countdown"></div>
+    <div class="row"><span id="t-expires-k"></span><b id="v-expires"></b></div>
+
+    <label for="suburl" id="t-sub-k"></label>
+    <div class="linkbox">
+      <input id="suburl" type="text" readonly>
+      <button id="t-copy" onclick="copySub()"></button>
+    </div>
+    <div class="row"><span id="t-config-k"></span><b dir="ltr">vless://… (demo)</b></div>
+
+    <a class="btn btn-main" id="renew-tg" href="https://t.me/REPLACE_WITH_ADMIN" rel="noopener"></a>
+    <a class="btn btn-ghost" id="renew-mail" href="mailto:REPLACE_WITH_ADMIN_EMAIL@example.com?subject=VPN%20renewal"></a>
+    <button class="btn btn-ghost" id="t-logout" onclick="logout()"></button>
+  </section>
+
+  <div class="note" id="t-note"></div>
+
+  <footer><span id="t-footer"></span> <a href="https://t.me/REPLACE_WITH_ADMIN" rel="noopener">https://t.me/REPLACE_WITH_ADMIN</a></footer>
+</div>
+
+<script>
+/* ================= EDIT ME ================= */
+const CONFIG = {
+  adminUrl: "https://t.me/REPLACE_WITH_ADMIN",                 // TODO: real admin/support
+  adminEmail: "REPLACE_WITH_ADMIN_EMAIL@example.com",          // TODO: real support email
+  // TODO (real data): backend endpoint, e.g. "https://YOUR_DOMAIN/api/customer"
+  apiBase: ""                                                  // empty = demo mode
+};
+/* DEMO account — shown for any token until apiBase is wired to a backend. */
+const DEMO = {
+  plan: {fa:"سه ماهه", en:"3 months"},
+  status: {fa:"فعال ✅", en:"Active ✅"},
+  devices: "2 / 3",
+  usedGB: 137.4, totalGB: 200,
+  expiresInDays: 42,                     // demo expiry = today + 42 days
+  subUrl: "https://YOUR_DOMAIN/sub/demo-token-REPLACE_ME"
+};
+/* =============== END EDIT ME =============== */
+
+const I18N = {
+  fa:{title:"اشتراک من 👤",sub:"توکن اشتراکت رو وارد کن تا مصرف، تاریخ انقضا و لینک ساب رو ببینی.",
+    tokenLabel:"توکن اشتراک",view:"مشاهده اشتراک",demoBtn:"دیدن نمونه (دمو)",
+    demoBadge:"⚠️ داده نمایشی (دمو) — واقعی نیست",
+    planK:"پلن",statusK:"وضعیت",devicesK:"دستگاه‌ها",usageK:"مصرف حجم",expiryK:"زمان باقی‌مانده",
+    expiresK:"تاریخ انقضا",subK:"لینک اشتراک (ساب)",copy:"کپی 📋",copied:"کپی شد ✅",configK:"کانفیگ نمونه",
+    renewTg:"درخواست تمدید در تلگرام 💬",renewMail:"درخواست تمدید با ایمیل ✉️",logout:"خروج",
+    days:"روز",hours:"ساعت",expired:"منقضی شده ⛔",of:"از",gb:"گیگ",
+    note:"ℹ️ این صفحه قالب نمایشی است: هر توکنی وارد کنی، همین حساب دمو نشان داده می‌شود. برای نمایش مصرف و انقضای واقعی، فروشنده باید بک‌اند/ایجنت روی سرور خودش وصل کند (توضیح در کامنت بالای فایل و docs/sales.md). تمدید فعلاً با پیام به ادمین انجام می‌شود.",
+    footer:"پشتیبانی:"},
+  en:{title:"My subscription 👤",sub:"Enter your subscription token to see usage, expiry date and your subscription link.",
+    tokenLabel:"Subscription token",view:"View subscription",demoBtn:"See a demo account",
+    demoBadge:"⚠️ DEMO data — not a real account",
+    planK:"Plan",statusK:"Status",devicesK:"Devices",usageK:"Traffic usage",expiryK:"Time remaining",
+    expiresK:"Expiry date",subK:"Subscription link",copy:"Copy 📋",copied:"Copied ✅",configK:"Sample config",
+    renewTg:"Request renewal on Telegram 💬",renewMail:"Request renewal by email ✉️",logout:"Log out",
+    days:"days",hours:"hours",expired:"Expired ⛔",of:"of",gb:"GB",
+    note:"ℹ️ This page is a template: any token you enter shows the same demo account. Real usage/expiry needs the seller's backend/agent on their server (see the comment at the top of this file and docs/sales.md). Renewal is currently done by messaging the admin.",
+    footer:"Support:"}
+};
+let lang = "fa", timer = null;
+const $ = id => document.getElementById(id);
+const expiryDate = () => new Date(Date.now() + DEMO.expiresInDays*864e5);
+
+function render(){
+  const t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="fa" ? "rtl" : "ltr";
+  $("btn-fa").setAttribute("aria-pressed", lang==="fa");
+  $("btn-en").setAttribute("aria-pressed", lang==="en");
+  $("t-title").textContent=t.title; $("t-sub").textContent=t.sub;
+  $("t-token-label").textContent=t.tokenLabel; $("t-view").textContent=t.view;
+  $("t-demo").textContent=t.demoBtn; $("t-demo-badge").textContent=t.demoBadge;
+  $("t-plan-k").textContent=t.planK; $("t-status-k").textContent=t.statusK;
+  $("t-devices-k").textContent=t.devicesK; $("t-usage-k").textContent=t.usageK;
+  $("t-expiry-k").textContent=t.expiryK; $("t-expires-k").textContent=t.expiresK;
+  $("t-sub-k").textContent=t.subK; $("t-copy").textContent=t.copy;
+  $("t-config-k").textContent=t.configK;
+  $("renew-tg").textContent=t.renewTg; $("renew-tg").href=CONFIG.adminUrl;
+  $("renew-mail").textContent=t.renewMail;
+  $("renew-mail").href="mailto:"+CONFIG.adminEmail+"?subject="+encodeURIComponent("VPN renewal");
+  $("t-logout").textContent=t.logout; $("t-note").textContent=t.note;
+  $("t-footer").textContent=t.footer;
+  if(!$("account-card").classList.contains("hidden")) fillAccount();
+}
+function fillAccount(){
+  const t = I18N[lang], pct = Math.min(100, DEMO.usedGB/DEMO.totalGB*100);
+  $("v-plan").textContent = DEMO.plan[lang];
+  $("v-status").textContent = DEMO.status[lang];
+  $("v-devices").textContent = DEMO.devices;
+  const fill = $("usage-fill");
+  fill.style.width = pct.toFixed(1)+"%";
+  fill.className = pct>=85 ? "hot" : "";
+  $("v-usage").textContent = DEMO.usedGB+" "+t.gb+" "+t.of+" "+DEMO.totalGB+" "+t.gb;
+  $("v-usage-pct").textContent = pct.toFixed(0)+"%";
+  $("v-expires").textContent = expiryDate().toLocaleDateString(lang==="fa"?"fa-IR":"en-US");
+  $("suburl").value = DEMO.subUrl;
+  tick();
+}
+function tick(){
+  const t = I18N[lang], ms = expiryDate() - Date.now();
+  if(ms<=0){ $("v-countdown").textContent=t.expired; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5);
+  $("v-countdown").innerHTML = d+" <small>"+t.days+"</small> · "+h+" <small>"+t.hours+"</small>";
+}
+function showAccount(){
+  /* TODO (real data): if CONFIG.apiBase, fetch(apiBase+"?token="+encodeURIComponent(token))
+     and fill the card from the JSON response instead of DEMO. Handle 404/expired. */
+  $("login-card").classList.add("hidden");
+  $("account-card").classList.remove("hidden");
+  fillAccount();
+  clearInterval(timer); timer = setInterval(tick, 60000);
+}
+function logout(){
+  clearInterval(timer);
+  $("account-card").classList.add("hidden");
+  $("login-card").classList.remove("hidden");
+  $("token").value = "";
+}
+async function copySub(){
+  const t = I18N[lang];
+  try{ await navigator.clipboard.writeText($("suburl").value); }
+  catch(e){ $("suburl").select(); document.execCommand("copy"); }
+  $("t-copy").textContent = t.copied;
+  setTimeout(()=>{ $("t-copy").textContent = t.copy; }, 1800);
+}
+function setLang(l){ lang = l; render(); }
+render();
+</script>
+</body>
+</html>

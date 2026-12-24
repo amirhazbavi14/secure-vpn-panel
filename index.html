@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Free open-source panel to manage your own WireGuard VPN server: users, configs, QR codes, VPS connection, split tunneling, 8 languages.">
 <meta name="twitter:image" content="https://amirhazbavi14.github.io/secure-vpn-panel/assets/banner.svg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"2.1.0"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"2.2.0"}
 </script>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -57,6 +57,8 @@
   <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
   <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
   <button class="tab" data-tab="subs" data-i18n="subs">🔗 Subscription / لینک ساب</button>
+  <button class="tab" data-tab="xray">⚡ Xray</button>
+  <button class="tab" data-tab="sales">🛒 Sales / فروش</button>
   <button class="tab" data-tab="tunnels" data-i18n="tunnels">🚇 Tunnels</button>
   <button class="tab" data-tab="stacks" data-i18n="stacks">🧩 Stacks / نسخه‌ها</button>
   <button class="tab" data-tab="activity" data-i18n="activity">Logs &amp; errors</button>
@@ -232,6 +234,137 @@
   <pre id="subOut" class="code" dir="ltr">Pick a user and servers, then Generate.</pre>
 </section>
 
+<section id="tab-xray" class="panel-section">
+  <h2>⚡ Xray — VLESS + REALITY / VMess / Trojan / Shadowsocks</h2>
+  <p class="muted">Generate Xray client links and a full server <span dir="ltr">config.json</span> in your browser.
+  Default SNI is <b dir="ltr">www.speedtest.net</b>. Keys are generated locally and never sent anywhere;
+  the REALITY private key appears only in the server config output — keep it on your VPS only.
+  Guide: <a href="docs/xray.md">docs/xray.md</a> · Install script: <a href="examples/install-xray.sh">examples/install-xray.sh</a>.
+  <span lang="fa" dir="rtl">لینک VLESS با SNI پیش‌فرض speedtest.net؛ کلیدها فقط در مرورگر تو ساخته می‌شن.</span></p>
+  <form id="xrayForm" class="card form">
+    <div class="row wrap">
+      <label>Protocol <select id="xrProtocol">
+        <option value="vless">VLESS + REALITY</option><option value="vmess">VMess + WS</option>
+        <option value="trojan">Trojan + TLS</option><option value="ss">Shadowsocks</option></select></label>
+      <label>Remark / name <input id="xrRemark" value="Amir-Xray" dir="ltr"></label>
+      <label>Server address <input id="xrHost" value="vpn.example.com" dir="ltr"></label>
+      <label>Port <input id="xrPort" type="number" min="1" max="65535" value="443" style="width:7rem"></label>
+    </div>
+    <div class="row wrap">
+      <label>SNI (REALITY dest) <input id="xrSni" value="www.speedtest.net" dir="ltr" list="sniPresets" style="width:16rem">
+        <datalist id="sniPresets"><option value="www.speedtest.net"></option><option value="speedtest.net"></option>
+        <option value="www.microsoft.com"></option><option value="www.apple.com"></option>
+        <option value="dl.google.com"></option><option value="www.yahoo.com"></option></datalist></label>
+      <label>Fingerprint <select id="xrFp"><option>chrome</option><option>firefox</option><option>safari</option><option>ios</option><option>android</option><option>random</option></select></label>
+      <label>Flow <select id="xrFlow"><option>xtls-rprx-vision</option><option value="">none</option></select></label>
+    </div>
+    <label>UUID <span class="row"><input id="xrUuid" dir="ltr" class="grow" placeholder="auto-generated">
+      <button class="btn small" type="button" id="xrUuidBtn">🎲 New UUID</button></span></label>
+    <div class="row wrap">
+      <label>REALITY public key (pbk) <input id="xrPbk" dir="ltr" placeholder="auto-generated" style="width:20rem"></label>
+      <label>Short ID (sid) <input id="xrSid" dir="ltr" placeholder="auto" style="width:10rem"></label>
+      <button class="btn" type="button" id="xrKeysBtn">🔑 Generate REALITY keys</button>
+    </div>
+    <div class="row wrap">
+      <label>Password (Trojan/SS) <input id="xrPass" dir="ltr" placeholder="auto-generated" style="width:16rem"></label>
+      <label>SS method <select id="xrSsMethod"><option>2022-blake3-aes-128-gcm</option><option>aes-256-gcm</option><option>chacha20-ietf-poly1305</option></select></label>
+      <label>WS path (VMess) <input id="xrWsPath" value="/ws" dir="ltr" style="width:8rem"></label>
+    </div>
+    <fieldset><legend>Server config options</legend><div class="row wrap">
+      <label class="check"><input type="checkbox" id="xrOptStats" checked> Stats/API</label>
+      <label class="check"><input type="checkbox" id="xrOptBlockPrivate" checked> Block private IPs</label>
+      <label class="check"><input type="checkbox" id="xrOptBlockAds"> Block ads (geosite)</label>
+      <label class="check"><input type="checkbox" id="xrOptAllInbounds" checked> All inbounds (VLESS+VMess+Trojan+SS)</label>
+    </div></fieldset>
+    <div class="row wrap">
+      <button class="btn primary" type="submit" id="xrGenBtn">⚡ Generate link + server config</button>
+      <button class="btn" type="button" id="xrCopyLinkBtn">Copy link</button>
+      <button class="btn" type="button" id="xrDlLinkBtn">Download link</button>
+      <button class="btn" type="button" id="xrCopyServerBtn">Copy server config.json</button>
+      <button class="btn" type="button" id="xrDlServerBtn">Download config.json</button>
+      <button class="btn" type="button" id="xrToSubBtn">➕ Add link to Subscription</button>
+    </div>
+    <p id="xrMsg" class="muted" role="status"></p>
+  </form>
+  <div class="grid2">
+    <div><h3>Client link</h3><pre id="xrLinkOut" class="code" dir="ltr">Press Generate.</pre></div>
+    <div class="card center"><div id="xrQrBox"></div><p class="muted">Scan with v2rayNG / Hiddify / Streisand. Contains credentials — share privately.</p></div>
+  </div>
+  <h3>Server config.json (put on your VPS: /usr/local/etc/xray/config.json)</h3>
+  <pre id="xrServerOut" class="code" dir="ltr">Press Generate.</pre>
+  <p class="muted">⚠️ Replace <span dir="ltr">vpn.example.com</span> with your real VPS domain/IP. The REALITY private key in the server config must never be shared or committed.</p>
+</section>
+
+<section id="tab-sales" class="panel-section">
+  <h2>🛒 Sales panel / پنل فروش</h2>
+  <p class="muted">Sell VPN plans: plans, orders, coupons, resellers, free trials, renewals and a revenue dashboard.
+  Records live in this browser; real payment verification and automatic activation need a backend + your merchant
+  account (ZarinPal/Stripe/crypto) — see <a href="docs/sales.md">docs/sales.md</a>.
+  Storefront template: <a href="templates/storefront.html">templates/storefront.html</a> ·
+  Customer page: <a href="templates/customer.html">templates/customer.html</a>.
+  <span lang="fa" dir="rtl">پلن، سفارش، کد تخفیف، نماینده، تست رایگان و گزارش درآمد.</span></p>
+  <div class="cards" id="salesCards"></div>
+  <div class="card"><h3>📈 Revenue — last 7 days (paid/active orders)</h3>
+    <canvas id="salesChart" width="720" height="180" style="max-width:100%"></canvas>
+    <p class="muted" id="salesTopPlans"></p></div>
+
+  <div class="grid2">
+  <form id="planForm" class="card form"><h3>📦 Plan</h3><input type="hidden" id="plId">
+    <label>Name <input id="plName" required placeholder="Pro 1 month"></label>
+    <div class="row wrap"><label>Price <input id="plPrice" type="number" min="0" step="any" value="99000" style="width:9rem"></label>
+    <label>Currency <select id="plCurrency"><option>تومان</option><option>USD</option><option>EUR</option><option>USDT</option></select></label></div>
+    <div class="row wrap"><label>Days <input id="plDays" type="number" min="1" value="30" style="width:7rem"></label>
+    <label>Traffic GB (0=∞) <input id="plTraffic" type="number" min="0" step="any" value="100" style="width:8rem"></label>
+    <label>Devices <input id="plDevices" type="number" min="0" value="2" style="width:7rem"></label></div>
+    <label>Features (one per line) <textarea id="plFeatures" rows="3">همه سرورها&#10;پشتیبانی تلگرام</textarea></label>
+    <label class="check"><input type="checkbox" id="plActive" checked> Active / visible in storefront</label>
+    <div class="row"><button class="btn primary" type="submit">Save plan</button>
+    <button class="btn ghost" type="button" id="plCancel">Clear</button></div></form>
+  <div class="card"><h3>📦 Plans</h3><div id="planList" class="list"></div></div>
+  </div>
+
+  <div class="grid2">
+  <form id="orderForm" class="card form"><h3>🧾 New order</h3>
+    <label>Customer name <input id="orCustomer" required placeholder="Ali"></label>
+    <label>Plan <select id="orPlan"></select></label>
+    <label>Linked user (optional) <select id="orClient"></select></label>
+    <div class="row wrap"><label>Coupon <select id="orCoupon"></select></label>
+    <label>Reseller <select id="orReseller"></select></label></div>
+    <div class="row wrap"><label>Status <select id="orStatus">
+      <option>pending</option><option>paid</option><option>active</option><option>expired</option><option>cancelled</option></select></label>
+    <label>Payment <select id="orPay"><option>manual</option><option>zarinpal</option><option>stripe</option><option>crypto</option><option>card-to-card</option></select></label></div>
+    <p class="muted" id="orTotalPreview"></p>
+    <button class="btn primary" type="submit">Create order</button></form>
+  <div class="card"><h3>🧾 Orders</h3>
+    <select id="orderFilter"><option value="all">All statuses</option><option>pending</option><option>paid</option><option>active</option><option>expired</option><option>cancelled</option></select>
+    <div id="orderList" class="list"></div></div>
+  </div>
+
+  <div class="grid2">
+  <form id="couponForm" class="card form"><h3>🎟️ Coupon</h3>
+    <div class="row wrap"><label>Code <input id="cpCode" required dir="ltr" placeholder="WELCOME10"></label>
+    <label>Type <select id="cpType"><option value="percent">% percent</option><option value="fixed">fixed amount</option></select></label>
+    <label>Value <input id="cpValue" type="number" min="0" step="any" value="10" style="width:7rem"></label></div>
+    <div class="row wrap"><label>Expiry <input id="cpExpiry" type="date"></label>
+    <label>Max uses (0=∞) <input id="cpMax" type="number" min="0" value="0" style="width:7rem"></label></div>
+    <button class="btn primary" type="submit">Save coupon</button>
+    <div id="couponList" class="list"></div></form>
+  <form id="resellerForm" class="card form"><h3>🤝 Reseller</h3>
+    <div class="row wrap"><label>Name <input id="rsName" required placeholder="Reza"></label>
+    <label>Commission % <input id="rsCommission" type="number" min="0" max="100" value="20" style="width:7rem"></label>
+    <label>Balance <input id="rsBalance" type="number" step="any" value="0" style="width:9rem"></label></div>
+    <button class="btn primary" type="submit">Save reseller</button>
+    <div id="resellerList" class="list"></div></form>
+  </div>
+
+  <div class="card"><h3>🎁 Free trial / تست رایگان</h3>
+    <div class="row wrap"><label>Name <input id="trialName" placeholder="Trial user"></label>
+    <label>Days <input id="trialDays" type="number" min="1" value="1" style="width:6rem"></label>
+    <label>Traffic GB <input id="trialTraffic" type="number" min="0" step="any" value="1" style="width:7rem"></label>
+    <button class="btn primary" type="button" id="trialBtn">Create trial user</button></div>
+    <p class="muted">Creates a panel user with short expiry + small traffic. Generate its WireGuard/Xray config from the Config / Xray tabs.</p></div>
+</section>
+
 <section id="tab-tunnels" class="panel-section">
   <h2>🚇 Tunnel builder</h2>
   <p class="muted">Generate ready-to-run tunnel commands/configs for <b>your own</b> servers.
@@ -278,7 +411,7 @@
 </section>
 
 <section id="tab-stacks" class="panel-section">
-  <h2>🧩 Stacks / نسخه‌ها — v2.1.0</h2>
+  <h2>🧩 Stacks / نسخه‌ها — v2.2.0</h2>
   <p>One panel, five editions. Pick the stack that fits your server — they all speak the same agent API where it applies. <span lang="fa" dir="rtl">یک پنل، پنج نسخه؛ هرکدام برای یک نوع سرور.</span></p>
   <div class="card"><h3>🌐 Web panel (this page)</h3><p>Zero-install management in your browser: users, WireGuard configs + QR, tunnels, logs &amp; self-check, VPS tab. Best for: everyone, start here.</p><p><a href="https://amirhazbavi14.github.io/secure-vpn-panel/">Open live panel</a></p></div>
   <div class="card"><h3>🐍 Python agent — <code>backend/</code></h3><p>Token-authenticated VPS backend (stdlib only): live status, peers, traffic, logs. Best for: a Linux VPS with Python 3.</p><p><a href="backend/README.md">backend/README.md</a> · <a href="docs/vps-connection.md">VPS connection guide</a></p></div>
@@ -347,6 +480,7 @@
     <li><a href="docs/programming-languages.md">💻 40 programming languages</a> · <a href="docs/api.md">🔌 Agent API</a></li>
     <li><a href="docs/vps-connection.md">🖥️ Connect the panel to your VPS (backend agent)</a></li>
     <li><a href="backend-node/README.md">🟢 Node.js agent</a> · <a href="php/README.md">🐘 PHP edition</a> · <a href="csharp/README.md">🟣 C# CLI</a> · <a href="cpp/README.md">⚙️ C++ helper</a></li>
+    <li><a href="docs/xray.md">⚡ Xray — VLESS+REALITY (SNI www.speedtest.net), VMess, Trojan, Shadowsocks</a> · <a href="docs/sales.md">🛒 Sales panel guide (پنل فروش)</a></li>
     <li><a href="docs/tunnels.md">🚇 Tunnels — SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel</a></li>
     <li><a href="docs/domain-cloudflare.md">🌐 Custom domain + Cloudflare + subscription links (دامنه و کلافلر)</a> · <a href="cloudflare/README.md">☁️ Cloudflare Worker</a></li>
     <li><a href="ROADMAP.md">🗺️ Roadmap — all 200 features &amp; their status</a></li>

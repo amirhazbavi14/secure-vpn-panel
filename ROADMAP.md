@@ -10,12 +10,12 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v2.1.0 Subscription + domain + Cloudflare + locations + languages)
+## 📊 Status summary (v2.2.0 Xray + sales panel)
 
-- ✅ Done: **29**
-- 🟡 Partial / local-only / template: **80**
-- 🖥️ Needs backend/VPS: **39**
-- 📅 Planned: **52**
+- ✅ Done: **34**
+- 🟡 Partial / local-only / template: **82**
+- 🖥️ Needs backend/VPS: **34**
+- 📅 Planned: **50**
 - **Total: 200**
 
 Not all 200 are fully working yet — that is exactly what this roadmap tracks, and the weekly update keeps moving items to ✅.
@@ -27,11 +27,11 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 2. ✅ Import users from file (CSV)
 3. 🟡 Export users (CSV, opens in Excel)
 4. 🖥️ Automatic subscription renewal
-5. 🟡 Discount / gift codes (local field)
-6. 🟡 Sales plans (local)
+5. ✅ Discount / gift codes (coupons: %/fixed, expiry, usage count, applied to orders)
+6. ✅ Sales plans (full plan management: price/currency/days/traffic/devices)
 7. 📅 User wallet
 8. 🖥️ Online payment
-9. 📅 Invoices & receipts
+9. 🟡 Invoices & receipts (printable invoice per order; official tax invoice needs backend)
 10. 🖥️ Message users in panel
 
 ## 11–20 · Servers & protocols
@@ -181,7 +181,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 121. 🟡 WireGuard over TCP (guide/template level) (WireGuard روی TCP)
 122. 🟡 OpenVPN on port 443 (template) (OpenVPN روی 443)
-123. 🟡 Xray with REALITY (template) (Xray با REALITY)
+123. 🟡 Xray with REALITY (panel link+server-config generator, default SNI www.speedtest.net, install script; running it needs your VPS) (Xray با REALITY)
 124. 🟡 Shadowsocks with plugin (template) (Shadowsocks با پلاگین)
 125. 🟡 AmneziaWG (template) (AmneziaWG)
 126. 🟡 IKEv2 with certificate (docs/template) (IKEv2 با گواهی)
@@ -192,10 +192,10 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 131–140 · Business (کسب‌وکار)
 
-131. 🖥️ Reseller system (نمایندگی فروش)
-132. 🖥️ Reseller commission (کمیسیون نماینده)
-133. 🖥️ Revenue report (گزارش درآمد)
-134. 📅 Monthly sales chart (نمودار فروش ماهانه)
+131. 🟡 Reseller system (local resellers, balance, per-reseller orders/sales; real accounts need backend) (نمایندگی فروش)
+132. 🟡 Reseller commission (% per reseller, auto-credited on paid orders, local) (کمیسیون نماینده)
+133. ✅ Revenue report (today/week/month, top plans — from recorded orders) (گزارش درآمد)
+134. ✅ Sales chart (last-7-days revenue chart drawn locally) (نمودار فروش)
 135. 📅 Referral code (کد معرف)
 136. 📅 Invite-a-friend gift (هدیه دعوت دوست)
 137. 🟡 Family subscription (local plans today) (اشتراک خانوادگی)
@@ -205,13 +205,13 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 141–150 · User experience (تجربه کاربر)
 
-141. 🖥️ User page with personal link (صفحه کاربر با لینک شخصی)
+141. 🟡 User page with personal link (templates/customer.html + subscription token; live data needs backend) (صفحه کاربر با لینک شخصی)
 142. 🟡 User usage view (agent counters / subscription today) (مشاهده مصرف توسط کاربر)
-143. 🖥️ Self-service renewal by the user (تمدید توسط خود کاربر)
+143. 🟡 Self-service renewal by the user (customer template renewal request + panel renew flow; auto-activation needs payment backend) (تمدید توسط خود کاربر)
 144. 🖥️ Support tickets (تیکت پشتیبانی)
 145. 📅 In-app notifications (اعلان داخل اپ)
 146. 🟡 Guest trial mode (demo data today) (حالت مهمان آزمایشی)
-147. 🟡 Limited free trial (plans/demo today) (تست رایگان محدود)
+147. ✅ Limited free trial (trial generator: short expiry + small traffic) (تست رایگان محدود)
 148. 🟡 Interactive quick-start guide (docs/help today) (راهنمای شروع سریع تعاملی)
 149. ✅ Global panel search (Ctrl+K) (جستجوی سراسری پنل)
 150. ✅ More keyboard shortcuts (میانبرهای بیشتر کیبورد)

@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
@@ -40,12 +40,14 @@
 A multilingual, open-source **management panel for your own VPN server**:
 create WireGuard users, generate configs and QR codes, connect the panel to
 your VPS, build tunnels, and follow complete tutorials for every OS.
-**New in v2.1.0:** 🔗 **subscription links** (base64 / Clash-Mihomo YAML /
-sing-box JSON) on your **own domain via Cloudflare** (Worker + KV, or the
-VPS agent / PHP endpoint), 📍 a **51-location server picker** (country —
-city, flag, region), 🌍 **18 panel languages**, and complete clients in
-**all 40 programming languages**. Guide:
-[domain + Cloudflare + subscriptions](docs/domain-cloudflare.md).
+**New in v2.2.0:** ⚡ **Xray built in** — VLESS+REALITY links with default
+SNI **`www.speedtest.net`**, VMess/Trojan/Shadowsocks generators and a full
+Xray server `config.json` generator (+ install script), and a 🛒 **sales
+panel**: plans, orders with printable invoices, coupons, resellers,
+free trials, renewals, revenue dashboard/chart, storefront and customer
+page templates. Guides: [Xray](docs/xray.md) · [sales](docs/sales.md).
+(Subscription links on your domain via Cloudflare, 51-location picker,
+18 languages and 40 programming-language clients arrived in v2.1.0.)
 
 ## 🧩 Choose your stack
 
@@ -70,6 +72,8 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 | 👥 | **User & server management** | Bulk create, CSV import/export, plans, search/filter, expiry countdown |
 | 🖥️ | **VPS connection** | Live status, peers, traffic; push users to the server (Python or Node agent) |
 | 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR |
+| ⚡ | **Xray** | VLESS+REALITY (default SNI `www.speedtest.net`), VMess, Trojan, Shadowsocks links + full server config generator, install script |
+| 🛒 | **Sales panel** | Plans, orders/invoices, coupons, resellers + commission, free trials, renewals, revenue dashboard, storefront/customer templates |
 | 🔗 | **Subscription links + domain + Cloudflare** | base64/Clash/sing-box subs, secret token + QR, Worker/agent/PHP hosting on your domain |
 | 📍 | **Server locations** | 51 country—city locations with flags/regions, filter/sort, location in config remarks |
 | 🚇 | **Tunnel builder** | SSH, WireGuard site-to-site, Cloudflare Tunnel, FRP, wstunnel |
@@ -97,12 +101,14 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 |---|---|
 | [📦 Complete installation](docs/install-complete.md) | From zero: panel, agents, PHP/C#/C++, Docker, HTTPS, tunnels, clients, troubleshooting |
 | [💻 40 programming languages](docs/programming-languages.md) | Every language, its role here, honest status |
+| [⚡ Xray](docs/xray.md) | VLESS+REALITY with SNI speedtest.net, install, client apps, troubleshooting |
+| [🛒 Sales panel](docs/sales.md) | Plans/orders/coupons/resellers, storefront, ZarinPal/Stripe/crypto payment honesty |
 | [🌐 Domain + Cloudflare + subscriptions](docs/domain-cloudflare.md) | Custom domain, DNS, Worker, subscription URL, SSL, cache/WAF |
 | [☁️ Cloudflare Worker](cloudflare/README.md) | Serve `/sub/<token>` from KV on your domain |
 | [🖥️ VPS connection](docs/vps-connection.md) | Install the agent, HTTPS proxy, connect the panel |
 | [🔌 Agent API](docs/api.md) | Endpoints, auth, examples |
 | [🚇 Tunnels](docs/tunnels.md) | SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel |
-| [🗺️ Roadmap](ROADMAP.md) | All 200 features: ✅ 29 done · 🟡 80 partial · 🖥️ 39 backend · 📅 52 planned |
+| [🗺️ Roadmap](ROADMAP.md) | All 200 features: ✅ 34 done · 🟡 82 partial · 🖥️ 34 backend · 📅 50 planned |
 | [Server setup](docs/server-setup.md) | WireGuard on a VPS, Docker, install script |
 | [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt |
 | [Security hardening](docs/security-hardening.md) | Firewall, kill switch, DNS/IPv6 leaks, backups |

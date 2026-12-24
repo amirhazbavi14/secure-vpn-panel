@@ -18,7 +18,7 @@ Security model (read docs/vps-connection.md):
 
 Endpoints:
   GET    /api/health            -> {"ok": true, "version": ...}
-  GET    /api/status            -> uptime, load, WireGuard interface/peers
+  GET    /api/status            -> uptime, load, WireGuard peers, xray {installed, running}
   GET    /api/peers             -> list WireGuard peers + traffic counters
   POST   /api/peers             -> add peer {public_key, allowed_ips, name?}
   DELETE /api/peers/<pubkey>    -> remove peer (URL-encode the key)
@@ -52,7 +52,7 @@ from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))
@@ -119,6 +119,23 @@ def wg_peers():
     return True, peers
 
 
+def xray_status():
+    """{"installed", "running"} for Xray-core; graceful when absent.
+
+    Running is `systemctl is-active xray` (short timeout); installed is
+    the binary on PATH / in the usual install locations, or implied by
+    a running service. No systemd / no xray -> both False, never raises.
+    """
+    running = False
+    if shutil.which("systemctl"):
+        rc, out, _ = run(["systemctl", "is-active", "xray"], timeout=3)
+        running = rc == 0 and out == "active"
+    installed = running or shutil.which("xray") is not None or any(
+        os.access(p, os.X_OK) for p in ("/usr/local/bin/xray", "/usr/bin/xray")
+    )
+    return {"installed": bool(installed), "running": bool(running)}
+
+
 def status():
     avail, peers = wg_peers()
     load = None
@@ -137,6 +154,7 @@ def status():
             "peer_count": len(peers),
             "peers": peers,
         },
+        "xray": xray_status(),
     }
 
 

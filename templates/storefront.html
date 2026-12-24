@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<!--
+  Secure VPN Panel — Storefront / pricing page template (v2.2.0 sales)
+  Standalone: no external CDN, no external fonts/images. Inline CSS/JS only.
+
+  HOW TO USE
+  1. Edit the PLANS array + CONFIG object in the <script> below (prices, names, links).
+  2. Replace https://t.me/REPLACE_WITH_ADMIN with your real admin contact.
+  3. Replace PAYMENT_PLACEHOLDER with your real payment link ONLY after a backend
+     verifies payment callbacks (see docs/sales.md). Until then activation is manual.
+  4. Host this single file anywhere static (GitHub Pages, your domain, Cloudflare Pages).
+
+  HONEST LIMIT: this page does not take payment, create accounts, or activate
+  subscriptions by itself. A static page cannot verify payment or provision a
+  user on a VPN server. That needs a backend + agent on your VPS.
+-->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خرید اشتراک VPN | Secure VPN Panel</title>
+<meta name="description" content="پلن‌های اشتراک VPN — انتخاب پلن و خرید از ادمین. VPN subscription plans.">
+<style>
+  :root{--bg:#0b1220;--card:#131c30;--card2:#182440;--text:#eef2ff;--muted:#9fb0d0;--accent:#38bdf8;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--border:#243356;--radius:18px}
+  @media (prefers-color-scheme:light){:root{--bg:#f4f7ff;--card:#ffffff;--card2:#eef3ff;--text:#0f1b33;--muted:#52658a;--border:#d5def2}}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 80% -10%,rgba(56,189,248,.25),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(129,140,248,.22),transparent 55%),var(--bg);color:var(--text);line-height:1.7}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 18px 56px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:20px}.brand span{color:var(--accent)}
+  .lang{display:flex;gap:6px}.lang button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:#06202f;border-color:transparent;font-weight:700}
+  .hero{text-align:center;padding:44px 10px 8px}.hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px;line-height:1.3}
+  .hero p{color:var(--muted);max-width:680px;margin:0 auto}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+  .badge{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:30px}
+  .plan{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;display:flex;flex-direction:column}
+  .plan.pop{border-color:var(--accent);box-shadow:0 12px 40px rgba(56,189,248,.18)}
+  .tag{position:absolute;top:-12px;inset-inline-start:18px;background:var(--accent);color:#06202f;font-size:12px;font-weight:800;border-radius:999px;padding:2px 12px}
+  .plan h2{margin:4px 0 2px;font-size:20px}.dur{color:var(--muted);font-size:14px}
+  .price{font-size:30px;font-weight:800;margin:14px 0 0}.price small{font-size:14px;color:var(--muted);font-weight:500}
+  .price-usd{color:var(--muted);font-size:14px;margin-bottom:8px}
+  ul{list-style:none;padding:0;margin:12px 0 20px;flex:1}li{padding:5px 0;color:var(--muted)}li::before{content:"✓ ";color:var(--ok);font-weight:700}
+  .btn{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font-weight:700;margin-top:8px}
+  .btn-buy{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#08131f}
+  .btn-pay{background:transparent;color:var(--accent);border:1px solid var(--border)}
+  .note{background:var(--card);border:1px solid var(--warn);border-radius:var(--radius);padding:16px 20px;margin-top:28px;font-size:14px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}.step b{color:var(--accent)}
+  .step p{color:var(--muted);margin:6px 0 0;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">🔐 Secure <span>VPN</span> Panel</div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="btn-fa" aria-pressed="true" onclick="setLang('fa')">فارسی</button>
+      <button id="btn-en" aria-pressed="false" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="t-title"></h1>
+    <p id="t-sub"></p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <main class="grid" id="plans" aria-live="polite"></main>
+
+  <div class="note" id="t-note"></div>
+
+  <section class="steps" id="steps"></section>
+
+  <footer>
+    <span id="t-footer"></span><br>
+    <a id="admin-link" href="https://t.me/REPLACE_WITH_ADMIN" rel="noopener">https://t.me/REPLACE_WITH_ADMIN</a>
+  </footer>
+</div>
+
+<script>
+/* ================= EDIT ME ================= */
+const CONFIG = {
+  adminUrl: "https://t.me/REPLACE_WITH_ADMIN",   // TODO: your real admin/support contact
+  paymentUrl: "PAYMENT_PLACEHOLDER",              // TODO: real payment link (needs backend callback verification — docs/sales.md)
+  brand: "Secure VPN Panel"
+};
+/* Placeholder prices — edit freely. priceToman / priceUsd are display-only. */
+const PLANS = [
+  { id:"trial", popular:false, days:1,   priceToman:0,       priceUsd:0,
+    name:{fa:"تست رایگان",en:"Free trial"},
+    features:{fa:["۱ روز تست","۱ گیگ حجم","۱ دستگاه","پروتکل VLESS / Trojan"],en:["1-day trial","1 GB traffic","1 device","VLESS / Trojan"]}},
+  { id:"m1", popular:false, days:30,  priceToman:99000,   priceUsd:2,
+    name:{fa:"یک ماهه",en:"1 month"},
+    features:{fa:["۳۰ روز","۵۰ گیگ حجم","۲ دستگاه همزمان","لوکیشن‌های اروپا","پشتیبانی تلگرام"],en:["30 days","50 GB traffic","2 devices","EU locations","Telegram support"]}},
+  { id:"m3", popular:true,  days:90,  priceToman:249000,  priceUsd:5,
+    name:{fa:"سه ماهه",en:"3 months"},
+    features:{fa:["۹۰ روز","۲۰۰ گیگ حجم","۳ دستگاه همزمان","همه لوکیشن‌ها","پشتیبانی اولویت‌دار"],en:["90 days","200 GB traffic","3 devices","All locations","Priority support"]}},
+  { id:"m12", popular:false, days:365, priceToman:799000, priceUsd:15,
+    name:{fa:"یک ساله",en:"1 year"},
+    features:{fa:["۳۶۵ روز","حجم نامحدود منصفانه*","۵ دستگاه همزمان","همه لوکیشن‌ها","پشتیبانی اولویت‌دار"],en:["365 days","Fair-use unlimited*","5 devices","All locations","Priority support"]}}
+];
+/* =============== END EDIT ME =============== */
+
+const I18N = {
+  fa:{title:"اشتراک VPN سریع و امن",sub:"پلنت رو انتخاب کن، به ادمین پیام بده و لینک اشتراکت رو بگیر. روی موبایل و کامپیوتر کار می‌کنه.",
+    badges:["⚡ سرعت بالا","📱 موبایل + کامپیوتر","🌍 چند لوکیشن","🛡️ VLESS / Trojan / Reality"],
+    popular:"پیشنهاد ما",days:d=>d+" روزه",free:"رایگان",toman:"تومان",buy:"خرید از ادمین 💬",pay:"پرداخت آنلاین (به‌زودی)",
+    note:"⚠️ <b>فعال‌سازی فعلاً دستی است:</b> بعد از پرداخت، رسید رو برای ادمین بفرست تا اشتراکت فعال بشه. پرداخت و فعال‌سازی خودکار وقتی ممکنه که بک‌اند و درگاه پرداخت وصل شده باشن (راهنما: docs/sales.md). قیمت‌ها نمونه‌ان و توسط فروشنده قابل تغییرن. *نامحدود یعنی مصرف منصفانه؛ محدودیت دستگاه سمت سرور اعمال می‌شه.",
+    steps:[["۱) پلن رو انتخاب کن","پلن مناسب رو از بالا انتخاب کن."],["۲) به ادمین پیام بده","روی «خرید از ادمین» بزن و اسم پلن رو بفرست."],["۳) پرداخت کن","کارت‌به‌کارت یا روش اعلام‌شده توسط ادمین؛ رسید رو بفرست."],["۴) لینک اشتراک بگیر","لینک ساب رو در اپ (v2rayNG / Streisand و…) وارد کن و وصل شو."]],
+    footer:"پشتیبانی و خرید:"},
+  en:{title:"Fast, secure VPN subscription",sub:"Pick a plan, message the admin, get your subscription link. Works on phone and computer.",
+    badges:["⚡ High speed","📱 Phone + computer","🌍 Multiple locations","🛡️ VLESS / Trojan / Reality"],
+    popular:"Most popular",days:d=>d+" days",free:"Free",toman:"Toman",buy:"Buy via admin 💬",pay:"Pay online (coming soon)",
+    note:"⚠️ <b>Activation is manual for now:</b> after paying, send your receipt to the admin to get activated. Automatic payment + activation requires a connected backend and payment gateway (guide: docs/sales.md). Prices are placeholders the seller can edit. *Unlimited means fair use; device limits are enforced server-side.",
+    steps:[["1) Pick a plan","Choose a plan above."],["2) Message the admin","Tap “Buy via admin” and send the plan name."],["3) Pay","Card-to-card or the method the admin gives you; send the receipt."],["4) Get your link","Import the subscription link into your app (v2rayNG / Streisand…) and connect."]],
+    footer:"Support & orders:"}
+};
+let lang = "fa";
+const fmt = n => n.toLocaleString(lang==="fa" ? "fa-IR" : "en-US");
+function render(){
+  const t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="fa" ? "rtl" : "ltr";
+  document.getElementById("btn-fa").setAttribute("aria-pressed", lang==="fa");
+  document.getElementById("btn-en").setAttribute("aria-pressed", lang==="en");
+  document.getElementById("t-title").textContent = t.title;
+  document.getElementById("t-sub").textContent = t.sub;
+  document.getElementById("badges").innerHTML = t.badges.map(b=>`<span class="badge">${b}</span>`).join("");
+  document.getElementById("plans").innerHTML = PLANS.map(p=>`
+    <article class="plan${p.popular?" pop":""}">
+      ${p.popular?`<span class="tag">${t.popular}</span>`:""}
+      <h2>${p.name[lang]}</h2><div class="dur">${t.days(p.days)}</div>
+      <div class="price">${p.priceToman===0 ? t.free : fmt(p.priceToman)+" <small>"+t.toman+"</small>"}</div>
+      <div class="price-usd">${p.priceUsd===0 ? "" : "≈ $"+p.priceUsd+" USD"}</div>
+      <ul>${p.features[lang].map(f=>`<li>${f}</li>`).join("")}</ul>
+      <a class="btn btn-buy" href="${CONFIG.adminUrl}" rel="noopener">${t.buy}</a>
+      <a class="btn btn-pay" href="${CONFIG.paymentUrl}">${t.pay}</a>
+    </article>`).join("");
+  document.getElementById("t-note").innerHTML = t.note;
+  document.getElementById("steps").innerHTML = t.steps.map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join("");
+  document.getElementById("t-footer").textContent = t.footer;
+  const a = document.getElementById("admin-link");
+  a.href = CONFIG.adminUrl; a.textContent = CONFIG.adminUrl;
+}
+function setLang(l){ lang = l; render(); }
+render();
+</script>
+</body>
+</html>
