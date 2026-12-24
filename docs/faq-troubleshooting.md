@@ -37,3 +37,19 @@ See [split tunneling](split-tunneling-national-network.md): route domestic traff
 
 ## Updating the panel
 Pull the latest release / refresh the GitHub Pages site; your browser data stays. Export a backup before big updates. Changes are listed in [CHANGELOG.md](../CHANGELOG.md) — updates ship weekly.
+
+## Panel shows an error / something looks broken (v1.2.0 Stable)
+- Open the **Logs & errors** tab: every error, warning, VPS attempt and
+  import/export is recorded there (tokens/keys are redacted). Filter by
+  level, search, then **Export log** if you need to share it for support.
+- Run **🩺 Self-check** in the same tab: it verifies local storage, crypto /
+  X25519 support, service worker, network and counts logged errors.
+- If saved data was corrupt, the panel keeps a backup copy in the browser
+  (`localStorage` key starting `svp-state-corrupt-`), starts clean and tells
+  you in the log instead of crashing. Restore from your JSON backup.
+- "Could not save (storage full/blocked)": export a JSON backup, then erase
+  old data or allow site storage for this page.
+
+## How do I make a tunnel (SSH / FRP / Cloudflare / site-to-site)?
+Use the **🚇 Tunnels** tab to generate ready-to-run commands/configs, then
+follow [tunnels.md](tunnels.md) for setup, security and troubleshooting.

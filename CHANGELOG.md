@@ -1,6 +1,31 @@
 # Changelog
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
+## [1.2.0] - 2026-12-24 — Stable
+
+- **Logs & errors tab**: captures uncaught errors, unhandled rejections, VPS
+  attempts/results, config/import/export and user/server actions with
+  time + level (info/warn/error), level filter, search, export, copy and
+  clear. Last 500 entries kept locally; tokens/private keys are redacted and
+  never logged.
+- **Self-check / health panel**: local storage, crypto/X25519, service
+  worker, network, data size and logged-error count with pass/fail.
+- **Stability hardening**: corrupt stored data is backed up and recovered
+  with a notice instead of crashing; import/CSV validation (shape, 5 MB cap,
+  sanitized fields); storage-full, clipboard, download, popup-blocker and
+  QR/validation failures now surface as friendly errors written to the log;
+  VPS fetch timeout (15 s).
+- **🚇 Tunnel builder**: generate SSH tunnels (SOCKS, local/remote forward,
+  autossh), WireGuard site-to-site config pair, Cloudflare Tunnel config,
+  FRP frps/frpc configs and wstunnel commands, with input validation,
+  copy/download and logging. New guide: `docs/tunnels.md` (EN + FA summary).
+- **More features**: auto light/dark theme (follow system), more keyboard
+  shortcuts (1–9, l, b, ?), one-time config flag, per-device profile,
+  scheduled on/off reminder fields, travel bundle export, glossary
+  (`docs/glossary.md`), expanded FAQ.
+- Backend agent: `GET /api/logs` (token required), per-request error guard so
+  one bad request cannot crash the agent, stricter JSON body validation.
+- Google Search Console verification meta tag added.
 
 ## [1.1.2] - 2026-12-24
 ### Added

@@ -7,6 +7,7 @@
 <meta name="description" content="Secure VPN Panel: a free, open-source, multilingual (English, Persian/فارسی, Arabic, Spanish, German, Russian, Turkish, French) management panel for your own WireGuard VPN server. Create users, generate configs and QR codes, connect to your VPS, split-tunneling for domestic (national network) routes, tutorials for Windows, macOS, Linux, Android, iOS and routers. پنل مدیریت فیلترشکن چندزبانه برای سرور و VPS خودتان.">
 <meta name="keywords" content="VPN panel, WireGuard panel, VPN management panel, VPS VPN, multilingual VPN panel, split tunneling, national network, QR code VPN config, open source VPN panel, پنل VPN, پنل مدیریت فیلترشکن, وایرگارد, نت ملی">
 <meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="sGQt3mYqYYEQ12P0P-fGA7DHvqOtDOhZPKbexq5BQQE" />
 <meta name="author" content="amirhazbavi14">
 <link rel="canonical" href="https://amirhazbavi14.github.io/secure-vpn-panel/">
 <link rel="alternate" hreflang="en" href="https://amirhazbavi14.github.io/secure-vpn-panel/">
@@ -23,7 +24,7 @@
 <meta name="twitter:description" content="Free open-source panel to manage your own WireGuard VPN server: users, configs, QR codes, VPS connection, split tunneling, 8 languages.">
 <meta name="twitter:image" content="https://amirhazbavi14.github.io/secure-vpn-panel/assets/banner.svg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"1.1.2"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"1.2.0"}
 </script>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -54,7 +55,8 @@
   <button class="tab" data-tab="vps" data-i18n="vps">🖥️ VPS</button>
   <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
   <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
-  <button class="tab" data-tab="activity" data-i18n="activity">Activity log</button>
+  <button class="tab" data-tab="tunnels" data-i18n="tunnels">🚇 Tunnels</button>
+  <button class="tab" data-tab="activity" data-i18n="activity">Logs &amp; errors</button>
   <button class="tab" data-tab="settings" data-i18n="settings">Settings</button>
   <button class="tab" data-tab="help" data-i18n="help">Help &amp; docs</button>
 </nav>
@@ -151,6 +153,10 @@
     <label>Device limit (0 = unlimited) <input id="cfDeviceLimit" type="number" min="0" value="0"></label>
     <label>Speed limit (Mbps, 0 = unlimited; enforced on server) <input id="cfSpeedLimit" type="number" min="0" value="0"></label>
     <label>Preset <select id="cfPreset"><option value="">Normal</option><option value="gaming">🎮 Gaming (low ping)</option><option value="night">🌙 Night download</option></select></label>
+    <label>Device profile (e.g. phone / laptop / router) <input id="cfDevice" placeholder="phone"></label>
+    <label class="check"><input id="cfOneTime" type="checkbox"> One-time config (delete after first use; note only — revoke on server after use)</label>
+    <div class="row wrap"><label>Scheduled on (reminder note) <input id="cfSchedOn" type="time"></label>
+    <label>Scheduled off (reminder note) <input id="cfSchedOff" type="time"></label></div>
     <label><span data-i18n="notes">Notes</span><textarea id="cfNotes" rows="2"></textarea></label>
     <p class="muted" data-i18n="enforceNote">Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.</p>
     <div class="row"><button class="btn primary" type="submit" data-i18n="save">Save</button><button class="btn ghost" type="button" id="cfCancel" data-i18n="cancel">Cancel</button></div>
@@ -163,7 +169,7 @@
   <button class="btn" id="copyConfigBtn" data-i18n="copy">Copy config</button>
   <button class="btn primary" id="downloadConfigBtn" data-i18n="downloadConf">Download .conf</button>
   <button class="btn" id="subLinkBtn">Subscription link</button>
-  <button class="btn" id="bundleBtn">Export all-server bundle</button></div>
+  <button class="btn" id="bundleBtn">✈️ Travel bundle (all servers)</button></div>
   <p class="muted" id="subLinkOut" dir="ltr" style="word-break:break-all"></p>
   <div class="grid2">
     <pre id="configPreview" class="code" dir="ltr"></pre>
@@ -174,10 +180,70 @@
   <button class="btn" id="copyPeerBtn" data-i18n="copyPeer">Copy peer block</button>
 </section>
 
+<section id="tab-tunnels" class="panel-section">
+  <h2>🚇 Tunnel builder</h2>
+  <p class="muted">Generate ready-to-run tunnel commands/configs for <b>your own</b> servers.
+  Nothing is sent anywhere — generation happens in this browser. Replace every
+  <span dir="ltr">REPLACE_WITH_…</span> placeholder and never share real keys/tokens.
+  Full guide: <a href="docs/tunnels.md">docs/tunnels.md</a>.</p>
+  <form id="tunnelForm" class="card form">
+    <label>Tunnel type
+      <select id="tunType">
+        <option value="ssh-socks">SSH tunnel — local SOCKS proxy</option>
+        <option value="ssh-local">SSH tunnel — local port forward</option>
+        <option value="ssh-remote">SSH tunnel — remote port forward (expose local service)</option>
+        <option value="wg-s2s">WireGuard site-to-site (server ↔ server)</option>
+        <option value="cloudflare">Cloudflare Tunnel (cloudflared)</option>
+        <option value="frp">FRP reverse tunnel (frps + frpc)</option>
+        <option value="wstunnel">wstunnel — TCP/UDP over WebSocket</option>
+      </select></label>
+    <label>Server address (host/IP) <input id="tunServer" dir="ltr" placeholder="vps.example.com"></label>
+    <div class="row wrap">
+      <label>SSH user <input id="tunUser" dir="ltr" placeholder="root" style="width:8rem"></label>
+      <label>SSH port <input id="tunSshPort" type="number" min="1" max="65535" value="22" style="width:7rem"></label>
+      <label>Local port <input id="tunLocalPort" type="number" min="1" max="65535" value="1080" style="width:7rem"></label>
+    </div>
+    <div class="row wrap">
+      <label>Remote/internal host <input id="tunRemoteHost" dir="ltr" placeholder="127.0.0.1" style="width:10rem"></label>
+      <label>Remote port <input id="tunRemotePort" type="number" min="1" max="65535" value="8080" style="width:7rem"></label>
+      <label>Public hostname (Cloudflare) <input id="tunHostname" dir="ltr" placeholder="panel.example.com" style="width:13rem"></label>
+    </div>
+    <label>Local service URL (Cloudflare/FRP) <input id="tunService" dir="ltr" placeholder="http://localhost:8080"></label>
+    <div class="row wrap">
+      <label>Site A subnet (WireGuard) <input id="tunNetA" dir="ltr" placeholder="10.10.0.0/24" style="width:11rem"></label>
+      <label>Site B subnet (WireGuard) <input id="tunNetB" dir="ltr" placeholder="10.20.0.0/24" style="width:11rem"></label>
+    </div>
+    <label>Site A public key <input id="tunPubA" dir="ltr" placeholder="base64 public key of server A"></label>
+    <label>Site B public key <input id="tunPubB" dir="ltr" placeholder="base64 public key of server B"></label>
+    <div class="row wrap">
+      <button class="btn primary" type="submit" id="tunGenBtn">Generate tunnel</button>
+      <button class="btn" type="button" id="tunCopyBtn">Copy</button>
+      <button class="btn" type="button" id="tunDownloadBtn">Download</button>
+    </div>
+    <p id="tunMsg" class="muted" role="status"></p>
+  </form>
+  <pre id="tunOut" class="code" dir="ltr">Pick a tunnel type, fill the fields, then Generate.</pre>
+</section>
+
 <section id="tab-activity" class="panel-section">
-  <div class="row space"><h2 data-i18n="activity">Activity log</h2><button class="btn ghost" id="clearLogBtn" data-i18n="clearLog">Clear log</button></div>
-  <p class="muted" data-i18n="logNote">Stored locally in this browser only.</p>
+  <div class="row space"><h2 data-i18n="activity">Logs &amp; errors</h2>
+    <div class="row wrap"><button class="btn" id="exportLogBtn" type="button">Export log</button>
+    <button class="btn" id="copyLogBtn" type="button">Copy log</button>
+    <button class="btn ghost" id="clearLogBtn" data-i18n="clearLog" type="button">Clear log</button></div></div>
+  <p class="muted" data-i18n="logNote">Stored locally in this browser only. Tokens and private keys are never logged (redacted).</p>
+  <div class="row wrap">
+    <select id="logLevelFilter" aria-label="Log level filter">
+      <option value="all">All levels</option><option value="info">ℹ️ Info</option>
+      <option value="warn">⚠️ Warnings</option><option value="error">⛔ Errors</option>
+    </select>
+    <input id="logSearch" class="search grow" type="search" placeholder="Search logs…" aria-label="Search logs">
+    <span class="muted" id="logCount"></span>
+  </div>
   <ul id="activityList" class="plain"></ul>
+  <div class="card"><div class="row space"><h3>🩺 Self-check / health</h3>
+    <button class="btn" id="healthBtn" type="button">Run self-check</button></div>
+    <ul id="healthList" class="plain"></ul>
+  </div>
 </section>
 
 <section id="tab-settings" class="panel-section">
@@ -188,6 +254,7 @@
     <label><span data-i18n="defaultMtu">Default MTU</span><input id="setMtu" type="number" min="576" max="9000"></label>
     <label><span data-i18n="defaultPort">Default WireGuard port</span><input id="setPort" type="number" min="1" max="65535"></label>
     <label><span data-i18n="keepalive">PersistentKeepalive (seconds)</span><input id="setKeepalive" type="number" min="0" max="300"></label>
+    <label>Light/dark mode <select id="setThemeMode"><option value="auto">Auto (follow system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
     <label>Theme color <select id="setTheme"><option value="#2563eb">Blue</option><option value="#16a34a">Green</option><option value="#7c3aed">Purple</option><option value="#dc2626">Red</option><option value="#0ea5a4">Teal</option></select></label>
     <label>Logo emoji <input id="setLogo" maxlength="4" placeholder="🛡️"></label>
     <button class="btn primary" type="submit" data-i18n="save">Save</button>
@@ -207,6 +274,7 @@
   <h2 data-i18n="help">Help &amp; docs</h2>
   <ul class="docs">
     <li><a href="docs/vps-connection.md">🖥️ Connect the panel to your VPS (backend agent)</a></li>
+    <li><a href="docs/tunnels.md">🚇 Tunnels — SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel</a></li>
     <li><a href="ROADMAP.md">🗺️ Roadmap — all 200 features &amp; their status</a></li>
     <li><a href="docs/server-setup.md">Server setup (WireGuard + Docker + install script)</a></li>
     <li><a href="docs/client-setup.md">Client setup — Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt routers</a></li>
@@ -214,6 +282,7 @@
     <li><a href="docs/split-tunneling-national-network.md">Split tunneling &amp; domestic (national network) routes</a></li>
     <li><a href="docs/protocols.md">Other protocols — OpenVPN, Xray/VLESS, Shadowsocks, IKEv2</a></li>
     <li><a href="docs/faq-troubleshooting.md">FAQ &amp; troubleshooting</a></li>
+    <li><a href="docs/glossary.md">📖 Glossary of terms (واژه‌نامه)</a></li>
     <li><a href="README.fa.md">راهنمای فارسی</a></li>
   </ul>
 </section>

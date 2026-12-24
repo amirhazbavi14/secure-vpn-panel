@@ -68,3 +68,5 @@ When WireGuard/`wg` is unavailable the agent still answers, with
 - The agent can change your WireGuard peers — treat the token like a
   server password, rotate it if it leaks, and restrict CORS to your
   panel's origin only.
+
+- `GET /api/logs` — recent audit-log entries (token required, last 200).

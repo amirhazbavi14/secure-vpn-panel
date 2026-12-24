@@ -19,6 +19,7 @@ Endpoints:
   GET    /api/peers             -> list WireGuard peers + traffic counters
   POST   /api/peers             -> add peer {public_key, allowed_ips, name?}
   DELETE /api/peers/<pubkey>    -> remove peer (URL-encode the key)
+  GET    /api/logs              -> recent audit-log entries (token required)
 
 WireGuard is driven through the `wg` CLI when available; when it is not
 (e.g. local testing), status/peers degrade gracefully with
@@ -38,7 +39,7 @@ from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))
@@ -50,12 +51,14 @@ RATE_LIMIT = int(os.environ.get("SVP_RATE_LIMIT", "60"))  # requests / minute / 
 STARTED = time.time()
 
 _hits = defaultdict(deque)
+_recent_audit = deque(maxlen=200)  # in-memory ring for /api/logs
 KEY_RE = re.compile(r"^[A-Za-z0-9+/]{43}=$")
 CIDR_RE = re.compile(r"^[0-9a-fA-F:./, ]+$")
 
 
 def audit(action, detail=""):
     line = f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {action} {detail}".strip()
+    _recent_audit.append(line)
     print(line, flush=True)
     if AUDIT_LOG:
         try:
@@ -194,6 +197,18 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     # -- routes ----------------------------------------------------------
+    def _safe(self, fn):
+        try:
+            fn()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as exc:  # never crash the agent on one bad request
+            audit("error", f"{self.command} {self.path}: {type(exc).__name__}: {exc}")
+            try:
+                self.send_json(500, {"ok": False, "error": "internal agent error (see /api/logs)"})
+            except Exception:
+                pass
+
     def do_OPTIONS(self):
         origin = self.headers.get("Origin", "")
         self.send_response(204)
@@ -206,6 +221,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        self._safe(self._do_GET)
+
+    def _do_GET(self):
         path = urlparse(self.path).path.rstrip("/") or "/"
         if path in ("/", "/api/health"):
             # Health is intentionally public and reveals nothing sensitive.
@@ -218,10 +236,22 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/peers":
             avail, peers = wg_peers()
             self.send_json(200, {"ok": True, "wireguard_available": avail, "peers": peers})
+        elif path == "/api/logs":
+            entries = list(_recent_audit)
+            if AUDIT_LOG and os.path.exists(AUDIT_LOG):
+                try:
+                    with open(AUDIT_LOG, encoding="utf-8", errors="replace") as fh:
+                        entries = fh.read().splitlines()[-200:]
+                except OSError:
+                    pass
+            self.send_json(200, {"ok": True, "count": len(entries), "logs": entries})
         else:
             self.send_json(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
+        self._safe(self._do_POST)
+
+    def _do_POST(self):
         path = urlparse(self.path).path.rstrip("/")
         if not self.guard():
             return
@@ -229,8 +259,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {"ok": False, "error": "not found"})
             return
         try:
-            length = min(int(self.headers.get("Content-Length", "0")), 65536)
+            length = max(0, min(int(self.headers.get("Content-Length", "0")), 65536))
             data = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(data, dict):
+                raise ValueError("JSON body must be an object")
         except (ValueError, json.JSONDecodeError):
             self.send_json(400, {"ok": False, "error": "invalid JSON body"})
             return
@@ -248,11 +280,16 @@ class Handler(BaseHTTPRequestHandler):
             rc, _, err = run(["wg", "set", WG_IFACE, "peer", pub, "allowed-ips", allowed])
             applied = "live" if rc == 0 else f"error: {err}"
         persisted = persist_peer(pub, allowed, name)
+        if applied.startswith("error") or str(persisted).startswith("error"):
+            audit("peer-add-error", f"{name or '-'} applied={applied} persisted={persisted}")
         audit("peer-add", f"{name or '-'} {allowed} applied={applied} persisted={persisted}")
         self.send_json(200, {"ok": True, "applied": applied, "persisted": persisted,
                              "public_key": pub, "allowed_ips": allowed})
 
     def do_DELETE(self):
+        self._safe(self._do_DELETE)
+
+    def _do_DELETE(self):
         path = urlparse(self.path).path
         if not self.guard():
             return

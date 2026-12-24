@@ -1,9 +1,9 @@
 "use strict";
-const VERSION="1.1.2";
+const VERSION="1.2.0"; // Stable
 const $=id=>document.getElementById(id);
 const I18N={
-en:{vps:"🖥️ VPS",tagline:"Manage your own VPN server",warnTitle:"Honest scope:",warnBody:"This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.",dashboard:"Dashboard",servers:"Servers",clients:"Users / Clients",config:"Config & QR",activity:"Activity log",settings:"Settings",help:"Help & docs",expiringSoon:"Expiring within 7 days",quickActions:"Quick actions",addServer:"Add server",addClient:"Add user",bulkExport:"Bulk export configs",backup:"Backup (JSON)",localNote:"Everything you enter is stored only in this browser. Export a backup before clearing browser data.",searchServers:"Search servers…",name:"Name",endpoint:"Endpoint (host:port)",serverPubKey:"Server public key",dns:"DNS",subnet:"Client subnet",location:"Location / notes",statusNote:"Status / ping note (manual placeholder)",pingNote:"A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.",save:"Save",cancel:"Cancel",searchClients:"Search users…",allStatuses:"All statuses",active:"Active",expired:"Expired",disabled:"Disabled",server:"Server",clientIp:"Client IP (inside VPN)",privKey:"Client private key",pubKey:"Client public key (for server config)",genKeys:"Generate key pair in browser",expiry:"Expiry date",trafficLimit:"Traffic limit (GB, 0 = unlimited)",trafficUsed:"Traffic used (GB, manual)",routing:"Routing mode",fullTunnel:"Full tunnel (all traffic via VPN)",splitTunnel:"Split tunnel (custom AllowedIPs)",allowedIps:"AllowedIPs (split mode)",notes:"Notes",enforceNote:"Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.",client:"User",copy:"Copy config",downloadConf:"Download .conf",qrNote:"QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.",serverPeer:"Server-side peer block (paste into server wg0.conf)",copyPeer:"Copy peer block",clearLog:"Clear log",logNote:"Stored locally in this browser only.",panelName:"Panel name",defaultDns:"Default DNS",defaultMtu:"Default MTU",defaultPort:"Default WireGuard port",keepalive:"PersistentKeepalive (seconds)",backupRestore:"Backup / restore",exportJson:"Export JSON",importJson:"Import JSON",resetAll:"Erase all local data",backupWarn:"Backups contain private keys. Store them encrypted and never upload them publicly.",footer:"Secure VPN Panel — open source (MIT). Your data never leaves this browser.",totalUsers:"Total users",totalServers:"Servers",edit:"Edit",del:"Delete",showConfig:"Config",none:"None",copied:"Copied!",saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this item?",daysLeft:"days left",expiredAgo:"expired",unlimited:"unlimited",usedOf:"used of",noServer:"Add a server first",demo:"Load demo data",printCard:"Print user card",validate:"Validate",validOk:"Config looks valid",shortcuts:"Shortcuts: 1–7 switch tabs, / focuses search, d toggles dark mode",estimator:"Data estimator",speedGuide:"Speed-test guidance"},
-fa:{vps:"🖥️ VPS",tagline:"سرور VPN خودت رو مدیریت کن",warnTitle:"شفاف بگیم:",warnBody:"این پنل به‌تنهایی اتصال VPN یا سرور نمی‌ده؛ به سرور/VPS خودت نیاز داری. همه داده‌ها فقط در همین مرورگر می‌مانند (localStorage)؛ اینجا ورود واقعی وجود ندارد، پس آن را پشت احراز هویت درست بگذار و کلید خصوصی واقعی را هرگز عمومی منتشر نکن.",dashboard:"داشبورد",servers:"سرورها",clients:"کاربران",config:"کانفیگ و QR",activity:"گزارش فعالیت",settings:"تنظیمات",help:"راهنما",expiringSoon:"انقضا تا ۷ روز آینده",quickActions:"کارهای سریع",addServer:"افزودن سرور",addClient:"افزودن کاربر",bulkExport:"خروجی همه کانفیگ‌ها",backup:"پشتیبان (JSON)",localNote:"همه‌چیز فقط در همین مرورگر ذخیره می‌شود. قبل از پاک‌کردن داده مرورگر پشتیبان بگیر.",searchServers:"جستجوی سرور…",name:"نام",endpoint:"آدرس سرور (host:port)",serverPubKey:"کلید عمومی سرور",dns:"DNS",subnet:"زیرشبکه کاربران",location:"موقعیت / یادداشت",statusNote:"وضعیت / پینگ (یادداشت دستی)",pingNote:"صفحه ثابت نمی‌تواند واقعاً سرور را پینگ کند؛ این فیلد یادداشت دستی است. مانیتورینگ واقعی به بک‌اند نیاز دارد.",save:"ذخیره",cancel:"لغو",searchClients:"جستجوی کاربر…",allStatuses:"همه وضعیت‌ها",active:"فعال",expired:"منقضی",disabled:"غیرفعال",server:"سرور",clientIp:"IP کاربر داخل VPN",privKey:"کلید خصوصی کاربر",pubKey:"کلید عمومی کاربر (برای سرور)",genKeys:"ساخت جفت‌کلید در مرورگر",expiry:"تاریخ انقضا",trafficLimit:"سقف ترافیک (گیگ، ۰ = نامحدود)",trafficUsed:"ترافیک مصرف‌شده (گیگ، دستی)",routing:"حالت مسیریابی",fullTunnel:"تونل کامل (همه ترافیک از VPN)",splitTunnel:"تونل تقسیم‌شده (AllowedIPs دستی)",allowedIps:"AllowedIPs (حالت تقسیم‌شده)",notes:"یادداشت",enforceNote:"انقضا، سقف ترافیک و غیرفعال‌سازی فقط رکورد این پنل‌اند. اجرای خودکارشان به بک‌اند روی سرور نیاز دارد.",client:"کاربر",copy:"کپی کانفیگ",downloadConf:"دانلود .conf",qrNote:"QR همین‌جا در مرورگر ساخته می‌شود. با اپ WireGuard اسکن کن. هرگز عمومی منتشرش نکن — کلید خصوصی داخلش است.",serverPeer:"بخش Peer سمت سرور (در wg0.conf سرور بچسبان)",copyPeer:"کپی Peer",clearLog:"پاک‌کردن گزارش",logNote:"فقط در همین مرورگر ذخیره می‌شود.",panelName:"نام پنل",defaultDns:"DNS پیش‌فرض",defaultMtu:"MTU پیش‌فرض",defaultPort:"پورت پیش‌فرض WireGuard",keepalive:"PersistentKeepalive (ثانیه)",backupRestore:"پشتیبان / بازیابی",exportJson:"خروجی JSON",importJson:"ورود JSON",resetAll:"پاک‌کردن همه داده‌ها",backupWarn:"پشتیبان‌ها کلید خصوصی دارند. رمزنگاری‌شده نگهشان دار و هرگز عمومی آپلود نکن.",footer:"پنل VPN امن — متن‌باز (MIT). داده‌ات از این مرورگر بیرون نمی‌رود.",totalUsers:"کل کاربران",totalServers:"سرورها",edit:"ویرایش",del:"حذف",showConfig:"کانفیگ",none:"هیچ‌کدام",copied:"کپی شد!",saved:"ذخیره شد",deleted:"حذف شد",confirmDelete:"حذف شود؟",daysLeft:"روز مانده",expiredAgo:"منقضی شده",unlimited:"نامحدود",usedOf:"مصرف از",noServer:"اول یک سرور اضافه کن",demo:"بارگذاری داده نمایشی",printCard:"چاپ کارت کاربر",validate:"اعتبارسنجی",validOk:"کانفیگ درست به نظر می‌رسد",shortcuts:"میانبرها: ۱ تا ۷ تغییر تب، / جستجو، d حالت تیره",estimator:"برآورد مصرف داده",speedGuide:"راهنمای تست سرعت"},
+en:{tunnels:"🚇 Tunnels",vps:"🖥️ VPS",tagline:"Manage your own VPN server",warnTitle:"Honest scope:",warnBody:"This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.",dashboard:"Dashboard",servers:"Servers",clients:"Users / Clients",config:"Config & QR",activity:"Logs & errors",settings:"Settings",help:"Help & docs",expiringSoon:"Expiring within 7 days",quickActions:"Quick actions",addServer:"Add server",addClient:"Add user",bulkExport:"Bulk export configs",backup:"Backup (JSON)",localNote:"Everything you enter is stored only in this browser. Export a backup before clearing browser data.",searchServers:"Search servers…",name:"Name",endpoint:"Endpoint (host:port)",serverPubKey:"Server public key",dns:"DNS",subnet:"Client subnet",location:"Location / notes",statusNote:"Status / ping note (manual placeholder)",pingNote:"A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.",save:"Save",cancel:"Cancel",searchClients:"Search users…",allStatuses:"All statuses",active:"Active",expired:"Expired",disabled:"Disabled",server:"Server",clientIp:"Client IP (inside VPN)",privKey:"Client private key",pubKey:"Client public key (for server config)",genKeys:"Generate key pair in browser",expiry:"Expiry date",trafficLimit:"Traffic limit (GB, 0 = unlimited)",trafficUsed:"Traffic used (GB, manual)",routing:"Routing mode",fullTunnel:"Full tunnel (all traffic via VPN)",splitTunnel:"Split tunnel (custom AllowedIPs)",allowedIps:"AllowedIPs (split mode)",notes:"Notes",enforceNote:"Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.",client:"User",copy:"Copy config",downloadConf:"Download .conf",qrNote:"QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.",serverPeer:"Server-side peer block (paste into server wg0.conf)",copyPeer:"Copy peer block",clearLog:"Clear log",logNote:"Stored locally in this browser only.",panelName:"Panel name",defaultDns:"Default DNS",defaultMtu:"Default MTU",defaultPort:"Default WireGuard port",keepalive:"PersistentKeepalive (seconds)",backupRestore:"Backup / restore",exportJson:"Export JSON",importJson:"Import JSON",resetAll:"Erase all local data",backupWarn:"Backups contain private keys. Store them encrypted and never upload them publicly.",footer:"Secure VPN Panel — open source (MIT). Your data never leaves this browser.",totalUsers:"Total users",totalServers:"Servers",edit:"Edit",del:"Delete",showConfig:"Config",none:"None",copied:"Copied!",saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this item?",daysLeft:"days left",expiredAgo:"expired",unlimited:"unlimited",usedOf:"used of",noServer:"Add a server first",demo:"Load demo data",printCard:"Print user card",validate:"Validate",validOk:"Config looks valid",shortcuts:"Shortcuts: 1–9 tabs, / search, d dark, l logs, b backup, ? help",estimator:"Data estimator",speedGuide:"Speed-test guidance"},
+fa:{tunnels:"🚇 تانل‌ها",vps:"🖥️ VPS",tagline:"سرور VPN خودت رو مدیریت کن",warnTitle:"شفاف بگیم:",warnBody:"این پنل به‌تنهایی اتصال VPN یا سرور نمی‌ده؛ به سرور/VPS خودت نیاز داری. همه داده‌ها فقط در همین مرورگر می‌مانند (localStorage)؛ اینجا ورود واقعی وجود ندارد، پس آن را پشت احراز هویت درست بگذار و کلید خصوصی واقعی را هرگز عمومی منتشر نکن.",dashboard:"داشبورد",servers:"سرورها",clients:"کاربران",config:"کانفیگ و QR",activity:"لاگ و خطاها",settings:"تنظیمات",help:"راهنما",expiringSoon:"انقضا تا ۷ روز آینده",quickActions:"کارهای سریع",addServer:"افزودن سرور",addClient:"افزودن کاربر",bulkExport:"خروجی همه کانفیگ‌ها",backup:"پشتیبان (JSON)",localNote:"همه‌چیز فقط در همین مرورگر ذخیره می‌شود. قبل از پاک‌کردن داده مرورگر پشتیبان بگیر.",searchServers:"جستجوی سرور…",name:"نام",endpoint:"آدرس سرور (host:port)",serverPubKey:"کلید عمومی سرور",dns:"DNS",subnet:"زیرشبکه کاربران",location:"موقعیت / یادداشت",statusNote:"وضعیت / پینگ (یادداشت دستی)",pingNote:"صفحه ثابت نمی‌تواند واقعاً سرور را پینگ کند؛ این فیلد یادداشت دستی است. مانیتورینگ واقعی به بک‌اند نیاز دارد.",save:"ذخیره",cancel:"لغو",searchClients:"جستجوی کاربر…",allStatuses:"همه وضعیت‌ها",active:"فعال",expired:"منقضی",disabled:"غیرفعال",server:"سرور",clientIp:"IP کاربر داخل VPN",privKey:"کلید خصوصی کاربر",pubKey:"کلید عمومی کاربر (برای سرور)",genKeys:"ساخت جفت‌کلید در مرورگر",expiry:"تاریخ انقضا",trafficLimit:"سقف ترافیک (گیگ، ۰ = نامحدود)",trafficUsed:"ترافیک مصرف‌شده (گیگ، دستی)",routing:"حالت مسیریابی",fullTunnel:"تونل کامل (همه ترافیک از VPN)",splitTunnel:"تونل تقسیم‌شده (AllowedIPs دستی)",allowedIps:"AllowedIPs (حالت تقسیم‌شده)",notes:"یادداشت",enforceNote:"انقضا، سقف ترافیک و غیرفعال‌سازی فقط رکورد این پنل‌اند. اجرای خودکارشان به بک‌اند روی سرور نیاز دارد.",client:"کاربر",copy:"کپی کانفیگ",downloadConf:"دانلود .conf",qrNote:"QR همین‌جا در مرورگر ساخته می‌شود. با اپ WireGuard اسکن کن. هرگز عمومی منتشرش نکن — کلید خصوصی داخلش است.",serverPeer:"بخش Peer سمت سرور (در wg0.conf سرور بچسبان)",copyPeer:"کپی Peer",clearLog:"پاک‌کردن گزارش",logNote:"فقط در همین مرورگر ذخیره می‌شود.",panelName:"نام پنل",defaultDns:"DNS پیش‌فرض",defaultMtu:"MTU پیش‌فرض",defaultPort:"پورت پیش‌فرض WireGuard",keepalive:"PersistentKeepalive (ثانیه)",backupRestore:"پشتیبان / بازیابی",exportJson:"خروجی JSON",importJson:"ورود JSON",resetAll:"پاک‌کردن همه داده‌ها",backupWarn:"پشتیبان‌ها کلید خصوصی دارند. رمزنگاری‌شده نگهشان دار و هرگز عمومی آپلود نکن.",footer:"پنل VPN امن — متن‌باز (MIT). داده‌ات از این مرورگر بیرون نمی‌رود.",totalUsers:"کل کاربران",totalServers:"سرورها",edit:"ویرایش",del:"حذف",showConfig:"کانفیگ",none:"هیچ‌کدام",copied:"کپی شد!",saved:"ذخیره شد",deleted:"حذف شد",confirmDelete:"حذف شود؟",daysLeft:"روز مانده",expiredAgo:"منقضی شده",unlimited:"نامحدود",usedOf:"مصرف از",noServer:"اول یک سرور اضافه کن",demo:"بارگذاری داده نمایشی",printCard:"چاپ کارت کاربر",validate:"اعتبارسنجی",validOk:"کانفیگ درست به نظر می‌رسد",shortcuts:"میانبرها: ۱ تا ۸ تب‌ها، / جستجو، d تیره، l لاگ، b پشتیبان، ? راهنما",estimator:"برآورد مصرف داده",speedGuide:"راهنمای تست سرعت"},
 ar:{tagline:"إدارة خادم VPN الخاص بك",warnTitle:"بصراحة:",warnBody:"هذه اللوحة لا توفر اتصال VPN أو خوادم بنفسها — تحتاج إلى خادم/VPS خاص بك. كل البيانات تبقى في هذا المتصفح؛ لا يوجد تسجيل دخول حقيقي هنا، فانشرها خلف مصادقة مناسبة ولا تنشر المفاتيح الخاصة أبداً.",dashboard:"لوحة المعلومات",servers:"الخوادم",clients:"المستخدمون",config:"الإعداد و QR",activity:"سجل النشاط",settings:"الإعدادات",help:"المساعدة",expiringSoon:"تنتهي خلال ٧ أيام",quickActions:"إجراءات سريعة",addServer:"إضافة خادم",addClient:"إضافة مستخدم",bulkExport:"تصدير كل الإعدادات",backup:"نسخة احتياطية (JSON)",localNote:"كل شيء يُحفظ في هذا المتصفح فقط. صدّر نسخة احتياطية قبل مسح بيانات المتصفح.",searchServers:"بحث الخوادم…",name:"الاسم",endpoint:"العنوان (host:port)",serverPubKey:"المفتاح العام للخادم",dns:"DNS",subnet:"الشبكة الفرعية",location:"الموقع / ملاحظات",statusNote:"الحالة / ping (ملاحظة يدوية)",pingNote:"الصفحة الثابتة لا تستطيع عمل ping حقيقي؛ هذا حقل يدوي. المراقبة الحقيقية تحتاج خادماً خلفياً.",save:"حفظ",cancel:"إلغاء",searchClients:"بحث المستخدمين…",allStatuses:"كل الحالات",active:"نشط",expired:"منتهي",disabled:"معطّل",server:"الخادم",clientIp:"IP المستخدم داخل VPN",privKey:"المفتاح الخاص للمستخدم",pubKey:"المفتاح العام للمستخدم",genKeys:"إنشاء زوج مفاتيح في المتصفح",expiry:"تاريخ الانتهاء",trafficLimit:"حد البيانات (GB، ٠ = غير محدود)",trafficUsed:"البيانات المستخدمة (GB، يدوي)",routing:"وضع التوجيه",fullTunnel:"نفق كامل",splitTunnel:"نفق مقسم (AllowedIPs يدوي)",allowedIps:"AllowedIPs",notes:"ملاحظات",enforceNote:"الانتهاء وحدود البيانات سجلات في اللوحة فقط. فرضها تلقائياً يحتاج خادماً خلفياً.",client:"المستخدم",copy:"نسخ الإعداد",downloadConf:"تنزيل .conf",qrNote:"يُنشأ QR محلياً في متصفحك. لا تشاركه علناً — يحتوي المفتاح الخاص.",serverPeer:"كتلة Peer للخادم",copyPeer:"نسخ Peer",clearLog:"مسح السجل",logNote:"يُحفظ محلياً في هذا المتصفح فقط.",panelName:"اسم اللوحة",defaultDns:"DNS الافتراضي",defaultMtu:"MTU الافتراضي",defaultPort:"منفذ WireGuard الافتراضي",keepalive:"PersistentKeepalive (ثواني)",backupRestore:"نسخ / استعادة",exportJson:"تصدير JSON",importJson:"استيراد JSON",resetAll:"مسح كل البيانات",backupWarn:"النسخ الاحتياطية تحتوي مفاتيح خاصة. احفظها مشفرة ولا ترفعها علناً.",footer:"لوحة VPN الآمنة — مفتوحة المصدر (MIT). بياناتك لا تغادر هذا المتصفح.",totalUsers:"كل المستخدمين",totalServers:"الخوادم",edit:"تعديل",del:"حذف",showConfig:"الإعداد",none:"لا شيء",copied:"تم النسخ!",saved:"تم الحفظ",deleted:"تم الحذف",confirmDelete:"حذف هذا العنصر؟",daysLeft:"يوم متبقٍ",expiredAgo:"منتهي",unlimited:"غير محدود",usedOf:"مستخدم من",noServer:"أضف خادماً أولاً",demo:"تحميل بيانات تجريبية",printCard:"طباعة بطاقة المستخدم",validate:"تحقق",validOk:"الإعداد يبدو صحيحاً",shortcuts:"اختصارات: ١–٧ للتبويبات",estimator:"تقدير البيانات",speedGuide:"دليل اختبار السرعة"},
 es:{tagline:"Administra tu propio servidor VPN",dashboard:"Panel",servers:"Servidores",clients:"Usuarios",config:"Config y QR",activity:"Actividad",settings:"Ajustes",help:"Ayuda",addServer:"Añadir servidor",addClient:"Añadir usuario",save:"Guardar",cancel:"Cancelar",active:"Activo",expired:"Caducado",disabled:"Desactivado",name:"Nombre",copy:"Copiar config",downloadConf:"Descargar .conf",edit:"Editar",del:"Eliminar",totalUsers:"Usuarios totales",totalServers:"Servidores"},
 de:{tagline:"Verwalte deinen eigenen VPN-Server",dashboard:"Übersicht",servers:"Server",clients:"Benutzer",config:"Config & QR",activity:"Aktivität",settings:"Einstellungen",help:"Hilfe",addServer:"Server hinzufügen",addClient:"Benutzer hinzufügen",save:"Speichern",cancel:"Abbrechen",active:"Aktiv",expired:"Abgelaufen",disabled:"Deaktiviert",name:"Name",copy:"Config kopieren",downloadConf:".conf herunterladen",edit:"Bearbeiten",del:"Löschen",totalUsers:"Benutzer gesamt",totalServers:"Server"},
@@ -14,12 +14,47 @@ fr:{vps:"🖥️ VPS",tagline:"Gérez votre propre serveur VPN",dashboard:"Table
 let lang=localStorage.getItem("svp-lang")||"en";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
 const uid=()=>Math.random().toString(36).slice(2,10);
-let state;
-function defaultState(){return{servers:[],clients:[],settings:{panelName:"Secure VPN Panel",dns:"1.1.1.1, 1.0.0.1",mtu:1420,port:51820,keepalive:25,theme:"#2563eb",logo:"🛡️"},log:[]};}
-function load(){try{state=JSON.parse(localStorage.getItem("svp-state"))||defaultState();}catch(e){state=defaultState();}if(!state.settings)state=defaultState();}
-function save(){localStorage.setItem("svp-state",JSON.stringify(state));}
-function log(msg){state.log.unshift({at:new Date().toISOString(),msg});state.log=state.log.slice(0,200);save();}
-function toast(msg){const el=$("toast");el.textContent=msg;el.classList.remove("hidden");setTimeout(()=>el.classList.add("hidden"),2200);}
+let state,recoveredCorrupt=false;const LOG_CAP=500;let _saveWarned=false;const _pendingLogs=[];
+function defaultState(){return{servers:[],clients:[],settings:{panelName:"Secure VPN Panel",dns:"1.1.1.1, 1.0.0.1",mtu:1420,port:51820,keepalive:25,theme:"#2563eb",logo:"🛡️",themeMode:"auto"},log:[]};}
+function redact(txt){return String(txt??"")
+  .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi,"Bearer [redacted]")
+  .replace(/(token|private_?key|privkey|password)\s*[:=]\s*\S+/gi,"$1=[redacted]")
+  .replace(/[A-Za-z0-9+/]{43}=/g,"[key-redacted]");}
+function sanitizeState(d){
+  const base=defaultState();if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  if(!Array.isArray(d.servers)||!Array.isArray(d.clients))return null;
+  const obj=a=>a.filter(x=>x&&typeof x==="object"&&!Array.isArray(x));
+  base.servers=obj(d.servers);base.clients=obj(d.clients);
+  if(d.settings&&typeof d.settings==="object"&&!Array.isArray(d.settings))
+    base.settings={...base.settings,...d.settings};
+  base.log=Array.isArray(d.log)?obj(d.log).map(e=>({at:String(e.at||new Date().toISOString()),
+    level:["info","warn","error"].includes(e.level)?e.level:"info",msg:redact(e.msg||"")})).slice(0,LOG_CAP):[];
+  return base;}
+function load(){
+  let raw=null;try{raw=localStorage.getItem("svp-state");}catch(e){}
+  if(!raw){state=defaultState();return;}
+  try{const parsed=sanitizeState(JSON.parse(raw));if(!parsed)throw new Error("invalid shape");state=parsed;}
+  catch(e){ // corrupt data: keep a backup copy, start clean, tell the user
+    recoveredCorrupt=true;
+    try{localStorage.setItem("svp-state-corrupt-"+Date.now(),raw);}catch(_){}
+    state=defaultState();}
+}
+function save(){try{localStorage.setItem("svp-state",JSON.stringify(state));}
+  catch(e){if(!_saveWarned){_saveWarned=true;
+    setTimeout(()=>toast("⚠️ Could not save (storage full/blocked). Export a backup now."),0);}}}
+function log(msg,level="info"){
+  const entry={at:new Date().toISOString(),level:["info","warn","error"].includes(level)?level:"info",msg:redact(msg)};
+  if(!state){_pendingLogs.push(entry);return;}
+  state.log.unshift(entry);state.log=state.log.slice(0,LOG_CAP);save();
+  if($("activityList"))renderLog();}
+function logError(context,err){const m=context+": "+((err&&err.message)||err||"unknown error");
+  log(m,"error");toast("⛔ "+redact(m));}
+window.addEventListener("error",e=>{try{log("Uncaught error: "+(e.message||"unknown")+
+  (e.filename?" ("+String(e.filename).split("/").pop()+":"+(e.lineno||"?")+")":""),"error");}catch(_){}});
+window.addEventListener("unhandledrejection",e=>{try{log("Unhandled rejection: "+
+  ((e.reason&&e.reason.message)||e.reason||"unknown"),"error");}catch(_){}});
+function toast(msg){const el=$("toast");if(!el)return;el.textContent=msg;el.classList.remove("hidden");
+  clearTimeout(toast._h);toast._h=setTimeout(()=>el.classList.add("hidden"),3200);}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function clientStatus(c){if(c.disabled)return"disabled";if(c.expiry&&new Date(c.expiry)<new Date(new Date().toDateString()))return"expired";return"active";}
 function daysLeft(c){if(!c.expiry)return null;return Math.ceil((new Date(c.expiry)-new Date(new Date().toDateString()))/864e5);}
@@ -58,7 +93,7 @@ function renderClients(){
  $("clientList").innerHTML=list.length?list.map(c=>{const st=clientStatus(c),d=daysLeft(c),srv=state.servers.find(s=>s.id===c.serverId);
   const traffic=c.trafficLimit>0?`${c.trafficUsed||0} / ${c.trafficLimit} GB`:`${c.trafficUsed||0} GB (${t("unlimited")})`;
   return `<div class="item"><h3>${esc(c.name)} <span class="badge ${st}">${t(st)}</span>${d!==null&&d>=0&&d<=7?` <span class="badge soon">${d} ${t("daysLeft")}</span>`:""}</h3>
-  <div class="meta">${esc(srv?srv.name:"—")} · <span dir="ltr">${esc(c.ip||"")}</span> · ${traffic}${c.expiry?" · "+esc(c.expiry):""}${c.plan?" · "+esc(c.plan):""}${c.deviceLimit?" · ≤"+c.deviceLimit+" dev":""}</div>
+  <div class="meta">${esc(srv?srv.name:"—")} · <span dir="ltr">${esc(c.ip||"")}</span> · ${traffic}${c.expiry?" · "+esc(c.expiry):""}${c.plan?" · "+esc(c.plan):""}${c.device?" · 📱 "+esc(c.device):""}${c.oneTime?" · 1️⃣ one-time":""}${c.deviceLimit?" · ≤"+c.deviceLimit+" dev":""}</div>
   ${c.notes?`<div class="meta">${esc(c.notes)}</div>`:""}
   <div class="row wrap"><button class="btn small" data-config-client="${c.id}">${t("showConfig")}</button>
   <button class="btn small" data-edit-client="${c.id}">${t("edit")}</button>
@@ -70,12 +105,46 @@ function renderClients(){
  document.querySelectorAll("[data-config-client]").forEach(b=>b.onclick=()=>{switchTab("config");$("configClient").value=b.dataset.configClient;renderConfig();});
  document.querySelectorAll("[data-print-client]").forEach(b=>b.onclick=()=>printCard(b.dataset.printClient));
 }
-function renderLog(){$("activityList").innerHTML=state.log.length?state.log.map(e=>`<li><span class="muted">${esc(new Date(e.at).toLocaleString())}</span> — ${esc(e.msg)}</li>`).join(""):`<li class="muted">${t("none")}</li>`;}
-function renderSettings(){$("setPanelName").value=state.settings.panelName;$("setDns").value=state.settings.dns;$("setMtu").value=state.settings.mtu;$("setPort").value=state.settings.port;$("setKeepalive").value=state.settings.keepalive;if($("setTheme"))$("setTheme").value=state.settings.theme||"#2563eb";if($("setLogo"))$("setLogo").value=state.settings.logo||"🛡️";}
+const LEVEL_ICON={info:"ℹ️",warn:"⚠️",error:"⛔"};
+function filteredLogs(){const lv=$("logLevelFilter")?$("logLevelFilter").value:"all";
+ const q=($("logSearch")?$("logSearch").value:"").trim().toLowerCase();
+ return state.log.filter(e=>(lv==="all"||(e.level||"info")===lv)&&(!q||String(e.msg).toLowerCase().includes(q)));}
+function renderLog(){const el=$("activityList");if(!el)return;const rows=filteredLogs();
+ el.innerHTML=rows.length?rows.map(e=>`<li>${LEVEL_ICON[e.level||"info"]||"ℹ️"} <span class="muted">${esc(new Date(e.at).toLocaleString())}</span> — ${esc(e.msg)}</li>`).join(""):`<li class="muted">${t("none")}</li>`;
+ const c=$("logCount");if(c){const errs=state.log.filter(e=>e.level==="error").length;
+  c.textContent=rows.length+" / "+state.log.length+" entries"+(errs?" · ⛔ "+errs+" error(s)":"");}}
+function logText(){return filteredLogs().map(e=>`[${e.at}] [${(e.level||"info").toUpperCase()}] ${e.msg}`).join("\n");}
+async function runHealthCheck(){
+ const rows=[];const add=(ok,label,detail)=>rows.push({ok,label,detail});
+ try{localStorage.setItem("svp-health-test","1");const ok=localStorage.getItem("svp-health-test")==="1";
+   localStorage.removeItem("svp-health-test");add(ok,"Local storage",ok?"read/write OK":"read/write failed");}
+ catch(e){add(false,"Local storage","blocked or full: "+e.message);}
+ add(!!(window.crypto&&crypto.getRandomValues),"Secure random (crypto)",window.crypto?"available":"missing");
+ add(!!(window.crypto&&crypto.subtle),"WebCrypto (key generation)",crypto&&crypto.subtle?"available":"unavailable — use wg genkey");
+ if(window.crypto&&crypto.subtle){try{await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);
+   add(true,"X25519 key generation","supported in this browser");}
+  catch(e){add(false,"X25519 key generation","not supported — generate keys with wg genkey");}}
+ add("serviceWorker" in navigator,"Service worker (offline)",("serviceWorker" in navigator)?"supported":"not supported");
+ add(navigator.onLine,"Network",navigator.onLine?"online":"offline (panel still works locally)");
+ const size=((localStorage.getItem("svp-state")||"").length/1024).toFixed(1);
+ add(true,"Panel data",state.servers.length+" server(s), "+state.clients.length+" user(s), ~"+size+" KB stored");
+ const errs=state.log.filter(e=>e.level==="error").length;
+ add(errs===0,"Logged errors",errs?errs+" error(s) in log — see above":"none");
+ add(true,"Version","v"+VERSION+" (Stable)");
+ const el=$("healthList");if(el)el.innerHTML=rows.map(r=>
+  `<li>${r.ok?"✅":"⚠️"} <b>${esc(r.label)}</b> — ${esc(r.detail)}</li>`).join("");
+ const bad=rows.filter(r=>!r.ok).length;
+ log("Self-check run: "+(rows.length-bad)+"/"+rows.length+" OK",bad?"warn":"info");
+ return rows;}
+function renderSettings(){$("setPanelName").value=state.settings.panelName;$("setDns").value=state.settings.dns;$("setMtu").value=state.settings.mtu;$("setPort").value=state.settings.port;$("setKeepalive").value=state.settings.keepalive;if($("setTheme"))$("setTheme").value=state.settings.theme||"#2563eb";if($("setLogo"))$("setLogo").value=state.settings.logo||"🛡️";if($("setThemeMode"))$("setThemeMode").value=state.settings.themeMode||"auto";}
 function buildConfig(c){
  const s=state.servers.find(x=>x.id===c.serverId)||{};
  const allowed=c.routing==="split"&&c.allowedIps?c.allowedIps:"0.0.0.0/0, ::/0";
- const presetNote=c.preset==="gaming"?"# Preset: gaming (low ping) — prefer a nearby server\n":c.preset==="night"?"# Preset: night download\n":"";const mtu=c.preset==="gaming"?1280:state.settings.mtu;return `[Interface]\n# ${c.name}${c.plan?" · plan "+c.plan:""}${c.deviceLimit?" · devices ≤ "+c.deviceLimit:""}${c.speedLimit?" · speed ≤ "+c.speedLimit+" Mbps (server-enforced)":""}\n${presetNote}PrivateKey = ${c.privKey||"REPLACE_WITH_CLIENT_PRIVATE_KEY"}\nAddress = ${c.ip||"10.8.0.2/32"}\nDNS = ${s.dns||state.settings.dns}\nMTU = ${mtu}\n\n[Peer]\nPublicKey = ${s.pubKey||"REPLACE_WITH_SERVER_PUBLIC_KEY"}\nEndpoint = ${s.endpoint||"vpn.example.com:"+state.settings.port}\nAllowedIPs = ${allowed}\nPersistentKeepalive = ${state.settings.keepalive}\n`;
+ const presetNote=(c.preset==="gaming"?"# Preset: gaming (low ping) — prefer a nearby server\n":c.preset==="night"?"# Preset: night download\n":"")
+ +(c.device?"# Device profile: "+c.device+"\n":"")
+ +(c.oneTime?"# ONE-TIME config: delete after first use; admin must revoke this peer on the server after use.\n":"")
+ +(c.expiry?"# Expires: "+c.expiry+" (enforced by admin/server, not by this file)\n":"")
+ +((c.schedOn||c.schedOff)?"# Schedule reminder: on "+(c.schedOn||"—")+" / off "+(c.schedOff||"—")+" (set this in your VPN app; note only)\n":"");const mtu=c.preset==="gaming"?1280:state.settings.mtu;return `[Interface]\n# ${c.name}${c.plan?" · plan "+c.plan:""}${c.deviceLimit?" · devices ≤ "+c.deviceLimit:""}${c.speedLimit?" · speed ≤ "+c.speedLimit+" Mbps (server-enforced)":""}\n${presetNote}PrivateKey = ${c.privKey||"REPLACE_WITH_CLIENT_PRIVATE_KEY"}\nAddress = ${c.ip||"10.8.0.2/32"}\nDNS = ${s.dns||state.settings.dns}\nMTU = ${mtu}\n\n[Peer]\nPublicKey = ${s.pubKey||"REPLACE_WITH_SERVER_PUBLIC_KEY"}\nEndpoint = ${s.endpoint||"vpn.example.com:"+state.settings.port}\nAllowedIPs = ${allowed}\nPersistentKeepalive = ${state.settings.keepalive}\n`;
 }
 function buildPeer(c){return `[Peer]\n# ${c.name}${c.expiry?" (expires "+c.expiry+")":""}\nPublicKey = ${c.pubKey||"REPLACE_WITH_CLIENT_PUBLIC_KEY"}\nAllowedIPs = ${(c.ip||"10.8.0.2/32").replace(/\/\d+$/,"")}/32\n`;}
 function validateConfig(c){
@@ -102,12 +171,24 @@ function renderConfig(){
  const errs=validateConfig(c);
  $("qrBox").innerHTML="";
  try{const qr=qrcode(0,"M");qr.addData(conf);qr.make();$("qrBox").innerHTML=qr.createTableTag({cellSize:4,margin:8});}
- catch(e){$("qrBox").innerHTML=`<p class="muted">QR too large / unavailable: ${esc(e.message||e)}</p>`;}
- if(errs.length)toast("⚠️ "+errs[0]);
+ catch(e){$("qrBox").innerHTML=`<p class="muted">QR too large / unavailable: ${esc(e.message||e)}</p>`;
+   if(renderConfig._qrErr!==String(e.message||e)){renderConfig._qrErr=String(e.message||e);
+     log("QR generation failed: "+(e.message||e),"warn");}}
+ if(errs.length&&renderConfig._valErr!==errs[0]){renderConfig._valErr=errs[0];
+   log("Config validation: "+errs.join("; "),"warn");toast("⚠️ "+errs[0]);}
 }
-function copyText(txt){navigator.clipboard?.writeText(txt).then(()=>toast(t("copied"))).catch(()=>toast(txt));}
-function download(name,content,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+async function copyText(txt){try{if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(txt);}
+  else{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+  toast(t("copied"));}
+ catch(e){logError("Copy failed",e);}}
+function download(name,content,type="text/plain"){try{const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);log("Downloaded file: "+name);}
+ catch(e){logError("Download failed ("+name+")",e);}}
 function printCard(id){const c=state.clients.find(x=>x.id===id);if(!c)return;const w=window.open("","_blank");
+ if(!w){logError("Print card blocked by popup blocker",new Error("allow popups for this site"));return;}
  w.document.write(`<title>${esc(c.name)}</title><h1>${esc(c.name)}</h1><p>Status: ${clientStatus(c)} · Expiry: ${esc(c.expiry||"-")}</p><pre>${esc(buildConfig(c))}</pre><p>Keep this private — it contains a private key.</p>`);w.document.close();w.print();}
 
 function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
@@ -120,7 +201,9 @@ function editClient(id){const c=state.clients.find(x=>x.id===id);if(!c)return;sw
  $("cfId").value=c.id;$("cfName").value=c.name;$("cfServer").value=c.serverId;$("cfIp").value=c.ip||"";
  $("cfPrivKey").value=c.privKey||"";$("cfPubKey").value=c.pubKey||"";$("cfExpiry").value=c.expiry||"";
  $("cfTrafficLimit").value=c.trafficLimit||0;$("cfTrafficUsed").value=c.trafficUsed||0;
- $("cfRouting").value=c.routing||"full";$("cfAllowedIps").value=c.allowedIps||"";$("cfDisabled").checked=!!c.disabled;$("cfNotes").value=c.notes||"";if($("cfPlan"))$("cfPlan").value=c.plan||"";if($("cfDiscount"))$("cfDiscount").value=c.discount||"";if($("cfDeviceLimit"))$("cfDeviceLimit").value=c.deviceLimit||0;if($("cfSpeedLimit"))$("cfSpeedLimit").value=c.speedLimit||0;if($("cfPreset"))$("cfPreset").value=c.preset||"";
+ $("cfRouting").value=c.routing||"full";$("cfAllowedIps").value=c.allowedIps||"";$("cfDisabled").checked=!!c.disabled;$("cfNotes").value=c.notes||"";if($("cfPlan"))$("cfPlan").value=c.plan||"";if($("cfDiscount"))$("cfDiscount").value=c.discount||"";if($("cfDeviceLimit"))$("cfDeviceLimit").value=c.deviceLimit||0;if($("cfSpeedLimit"))$("cfSpeedLimit").value=c.speedLimit||0;if($("cfPreset"))$("cfPreset").value=c.preset||"";if($("cfDevice"))$("cfDevice").value=c.device||"";
+ if($("cfOneTime"))$("cfOneTime").checked=!!c.oneTime;
+ if($("cfSchedOn"))$("cfSchedOn").value=c.schedOn||"";if($("cfSchedOff"))$("cfSchedOff").value=c.schedOff||"";
  $("clientForm").classList.remove("hidden");$("cfName").focus();}
 function nextIp(){const used=new Set(state.clients.map(c=>(c.ip||"").split("/")[0]));for(let i=2;i<250;i++){const ip=`10.8.0.${i}`;if(!used.has(ip))return ip+"/32";}return "10.8.0.2/32";}
 async function genKeys(){
@@ -131,8 +214,9 @@ async function genKeys(){
   const priv=pkcs8.slice(-32);
   const b64=a=>btoa(String.fromCharCode(...a));
   $("cfPrivKey").value=b64(priv);$("cfPubKey").value=b64(pub);
-  $("genKeysMsg").textContent="✓";
- }catch(e){$("genKeysMsg").textContent="X25519 not supported in this browser — generate keys with `wg genkey` on the server instead.";}
+  $("genKeysMsg").textContent="✓";log("Key pair generated in browser");
+ }catch(e){$("genKeysMsg").textContent="X25519 not supported in this browser — generate keys with `wg genkey` on the server instead.";
+  log("Key generation failed (X25519 unsupported): "+(e.message||e),"warn");}
 }
 function bulkExport(){
  if(!state.clients.length){toast(t("none"));return;}
@@ -169,12 +253,30 @@ function injectExtras(){
  $("demoBtn").onclick=loadDemo;
  const foot=document.querySelector("footer");foot.innerHTML+=` <span class="badge">v${VERSION}</span>`;
 }
+function applyThemeMode(){
+ const mode=(state&&state.settings&&state.settings.themeMode)||localStorage.getItem("svp-theme-mode")||"auto";
+ const dark=mode==="dark"||(mode==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.body.classList.toggle("dark",!!dark);
+ const b=$("themeBtn");if(b)b.textContent=mode==="auto"?"🌓":(dark?"☀️":"🌙");}
 function init(){
  load();
- if(localStorage.getItem("svp-theme")==="dark")document.body.classList.add("dark");
+ // migrate old manual theme choice
+ if(!state.settings.themeMode)state.settings.themeMode=localStorage.getItem("svp-theme")||"auto";
+ _pendingLogs.splice(0).forEach(e=>state.log.unshift(e));
+ state.log=state.log.slice(0,LOG_CAP);
+ if(recoveredCorrupt){log("Stored panel data was corrupt and could not be read. A backup copy was kept in this browser (localStorage key starting svp-state-corrupt-) and the panel started clean.","error");
+   setTimeout(()=>toast("⚠️ Saved data was corrupt — started clean. See Logs."),600);}
+ applyThemeMode();
+ if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",applyThemeMode);
+ window.addEventListener("online",()=>log("Browser is back online"));
+ window.addEventListener("offline",()=>log("Browser went offline (panel keeps working locally)","warn"));
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
  $("langSelect").onchange=e=>{lang=e.target.value;localStorage.setItem("svp-lang",lang);applyLang();};
- $("themeBtn").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("svp-theme",document.body.classList.contains("dark")?"dark":"light");};
+ $("themeBtn").onclick=()=>{const order=["auto","dark","light"];
+   const cur=state.settings.themeMode||"auto";
+   state.settings.themeMode=order[(order.indexOf(cur)+1)%order.length];
+   localStorage.setItem("svp-theme-mode",state.settings.themeMode);save();applyThemeMode();renderSettings();
+   toast("Theme: "+state.settings.themeMode);log("Theme mode: "+state.settings.themeMode);};
  $("serverSearch").oninput=renderServers;$("clientSearch").oninput=renderClients;$("clientFilter").onchange=renderClients;
  $("addServerBtn").onclick=$("qaAddServer").onclick=()=>{switchTab("servers");$("serverForm").reset();$("sfId").value="";$("sfDns").value=state.settings.dns;$("sfSubnet").value="10.8.0.0/24";$("serverForm").classList.remove("hidden");};
  $("addClientBtn").onclick=$("qaAddClient").onclick=()=>{if(!state.servers.length){toast(t("noServer"));return;}switchTab("clients");$("clientForm").reset();$("cfId").value="";$("cfIp").value=nextIp();$("clientForm").classList.remove("hidden");};
@@ -185,7 +287,9 @@ function init(){
    const i=state.servers.findIndex(x=>x.id===id);if(i>=0)state.servers[i]=s;else state.servers.push(s);
    log("Server saved: "+s.name);save();$("serverForm").classList.add("hidden");render();toast(t("saved"));};
  $("clientForm").onsubmit=e=>{e.preventDefault();const id=$("cfId").value||uid();
-   const c={id,name:$("cfName").value.trim(),serverId:$("cfServer").value,ip:$("cfIp").value.trim(),privKey:$("cfPrivKey").value.trim(),pubKey:$("cfPubKey").value.trim(),expiry:$("cfExpiry").value,trafficLimit:+$("cfTrafficLimit").value||0,trafficUsed:+$("cfTrafficUsed").value||0,routing:$("cfRouting").value,allowedIps:$("cfAllowedIps").value.trim(),disabled:$("cfDisabled").checked,notes:$("cfNotes").value.trim(),plan:$("cfPlan")?$("cfPlan").value:"",discount:$("cfDiscount")?$("cfDiscount").value.trim():"",deviceLimit:$("cfDeviceLimit")?+$("cfDeviceLimit").value||0:0,speedLimit:$("cfSpeedLimit")?+$("cfSpeedLimit").value||0:0,preset:$("cfPreset")?$("cfPreset").value:""};
+   const c={id,name:$("cfName").value.trim(),serverId:$("cfServer").value,ip:$("cfIp").value.trim(),privKey:$("cfPrivKey").value.trim(),pubKey:$("cfPubKey").value.trim(),expiry:$("cfExpiry").value,trafficLimit:+$("cfTrafficLimit").value||0,trafficUsed:+$("cfTrafficUsed").value||0,routing:$("cfRouting").value,allowedIps:$("cfAllowedIps").value.trim(),disabled:$("cfDisabled").checked,notes:$("cfNotes").value.trim(),plan:$("cfPlan")?$("cfPlan").value:"",discount:$("cfDiscount")?$("cfDiscount").value.trim():"",deviceLimit:$("cfDeviceLimit")?+$("cfDeviceLimit").value||0:0,speedLimit:$("cfSpeedLimit")?+$("cfSpeedLimit").value||0:0,preset:$("cfPreset")?$("cfPreset").value:"",device:$("cfDevice")?$("cfDevice").value.trim():"",
+   oneTime:$("cfOneTime")?$("cfOneTime").checked:false,
+   schedOn:$("cfSchedOn")?$("cfSchedOn").value:"",schedOff:$("cfSchedOff")?$("cfSchedOff").value:""};
    const i=state.clients.findIndex(x=>x.id===id);if(i>=0)state.clients[i]=c;else state.clients.push(c);
    log("Client saved: "+c.name);save();$("clientForm").classList.add("hidden");render();toast(t("saved"));};
  $("genKeysBtn").onclick=genKeys;
@@ -195,23 +299,42 @@ function init(){
  $("downloadConfigBtn").onclick=()=>{const c=state.clients.find(x=>x.id===$("configClient").value);if(c){download(c.name.replace(/[^\w-]+/g,"_")+".conf",buildConfig(c));log("Config downloaded: "+c.name);}};
  $("bulkExportBtn").onclick=$("qaBulk").onclick=bulkExport;
  $("exportBtn").onclick=$("qaBackup").onclick=exportJson;
- $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const data=JSON.parse(txt);
-   if(!Array.isArray(data.servers)||!Array.isArray(data.clients))throw new Error("bad format");
-   state=Object.assign(defaultState(),data);log("Backup imported");save();applyLang();toast(t("saved"));}
-   catch(err){toast("Import failed: "+err.message);}});};
- $("resetBtn").onclick=()=>{if(confirm(t("confirmDelete"))){state=defaultState();save();applyLang();}};
- $("clearLogBtn").onclick=()=>{state.log=[];save();renderLog();};
- $("settingsForm").onsubmit=e=>{e.preventDefault();state.settings={panelName:$("setPanelName").value.trim()||"Secure VPN Panel",dns:$("setDns").value.trim(),mtu:+$("setMtu").value||1420,port:+$("setPort").value||51820,keepalive:+$("setKeepalive").value||0,theme:$("setTheme")?$("setTheme").value:"#2563eb",logo:$("setLogo")?$("setLogo").value.trim()||"🛡️":"🛡️"};
-   log("Settings saved");save();applyLang();toast(t("saved"));};
+ $("importFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>5*1024*1024){logError("Import rejected",new Error("file larger than 5 MB"));return;}
+  f.text().then(txt=>{try{const clean=sanitizeState(JSON.parse(txt));
+   if(!clean)throw new Error("not a Secure VPN Panel backup (servers/clients arrays missing)");
+   const prevLog=state.log;state=clean;state.log=[...clean.log,...prevLog].slice(0,LOG_CAP);
+   log("Backup imported ("+clean.servers.length+" servers, "+clean.clients.length+" users)");
+   save();applyThemeMode();applyLang();toast(t("saved"));}
+   catch(err){logError("Import failed",err);}})
+  .catch(err=>logError("Could not read import file",err));};
+ $("resetBtn").onclick=()=>{if(confirm(t("confirmDelete"))){state=defaultState();
+   log("All local panel data erased by user","warn");save();applyThemeMode();applyLang();}};
+ $("clearLogBtn").onclick=()=>{state.log=[];log("Log cleared by user");save();renderLog();};
+ if($("logLevelFilter"))$("logLevelFilter").onchange=renderLog;
+ if($("logSearch"))$("logSearch").oninput=renderLog;
+ if($("exportLogBtn"))$("exportLogBtn").onclick=()=>download("secure-vpn-panel-log.txt",
+   "Secure VPN Panel v"+VERSION+" log — exported "+new Date().toISOString()+"\n"+logText());
+ if($("copyLogBtn"))$("copyLogBtn").onclick=()=>copyText(logText()||"(empty log)");
+ if($("healthBtn"))$("healthBtn").onclick=()=>runHealthCheck();
+ $("settingsForm").onsubmit=e=>{e.preventDefault();state.settings={panelName:$("setPanelName").value.trim()||"Secure VPN Panel",dns:$("setDns").value.trim(),mtu:+$("setMtu").value||1420,port:+$("setPort").value||51820,keepalive:+$("setKeepalive").value||0,theme:$("setTheme")?$("setTheme").value:"#2563eb",logo:$("setLogo")?$("setLogo").value.trim()||"🛡️":"🛡️",
+   themeMode:$("setThemeMode")?$("setThemeMode").value:"auto"};
+   localStorage.setItem("svp-theme-mode",state.settings.themeMode);
+   log("Settings saved");save();applyThemeMode();applyLang();toast(t("saved"));};
  document.addEventListener("keydown",e=>{
    if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
-   const tabs=["dashboard","servers","vps","clients","config","activity","settings","help"];
-   if(e.key>="1"&&e.key<="8")switchTab(tabs[+e.key-1]);
+   const tabs=["dashboard","servers","vps","clients","config","tunnels","activity","settings","help"];
+   if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.key>="1"&&e.key<="9")switchTab(tabs[+e.key-1]);
    else if(e.key==="/"){e.preventDefault();switchTab("clients");$("clientSearch").focus();}
    else if(e.key.toLowerCase()==="d")$("themeBtn").click();
+   else if(e.key.toLowerCase()==="l"){switchTab("activity");renderLog();}
+   else if(e.key.toLowerCase()==="b")exportJson();
+   else if(e.key==="?")switchTab("help");
  });
- injectExtras();applyLang();
- if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+ injectExtras();applyLang();runHealthCheck();
+ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))
+   navigator.serviceWorker.register("sw.js").catch(e=>log("Service worker registration failed: "+(e.message||e),"warn"));
 }
 document.addEventListener("DOMContentLoaded",init);
 
@@ -223,16 +346,19 @@ async function vpsFetch(path,opts={}){
   if(!url)throw new Error("Enter the agent URL first.");
   if(location.protocol==="https:"&&/^http:\/\//i.test(url))
     throw new Error("Mixed content blocked: this panel is HTTPS, so the agent URL must be HTTPS too (put Caddy/Nginx in front of the agent — see docs/vps-connection.md).");
-  let res;
+  let res;const ctl=("AbortController" in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),15000):null;
   try{
-    res=await fetch(url.replace(/\/+$/,"")+path,{...opts,headers:{"Authorization":"Bearer "+(token||""),"Content-Type":"application/json",...(opts.headers||{})}});
+    res=await fetch(url.replace(/\/+$/,"")+path,{...opts,signal:ctl?ctl.signal:undefined,headers:{"Authorization":"Bearer "+(token||""),"Content-Type":"application/json",...(opts.headers||{})}});
   }catch(e){
+    if(e&&e.name==="AbortError")throw new Error("Agent timed out after 15s. Check the VPS, agent service and HTTPS proxy.");
     throw new Error("Unreachable agent. Check the URL, that the agent is running (systemctl status svp-agent), DNS/firewall, and that SVP_CORS_ORIGINS allows this panel origin ("+location.origin+").");
   }
   let data={};try{data=await res.json();}catch(e){}
   if(res.status===401)throw new Error("401 unauthorized — wrong token. Compare it with /etc/secure-vpn-panel/agent.env on the VPS.");
   if(res.status===429)throw new Error("429 rate limited — wait a minute and retry.");
   if(!res.ok)throw new Error("Agent error "+res.status+": "+(data.error||res.statusText));
+  if(timer)clearTimeout(timer);
   return data;
 }
 function fmtBytes(n){if(!n)return "0 B";const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++;}return n.toFixed(i?2:0)+" "+u[i];}
@@ -248,7 +374,8 @@ function renderVpsPeers(peers){
     if(!confirm("Remove this peer from the VPS?"))return;
     try{const r=await vpsFetch("/api/peers/"+encodeURIComponent(b.dataset.vpsDel),{method:"DELETE"});
       toast("Removed ("+r.applied+", "+r.persisted+")");log("VPS peer removed");$("vpsPeersBtn").click();}
-    catch(e){$("vpsStatus").textContent="⚠️ "+e.message;}
+    catch(e){$("vpsStatus").textContent="⚠️ "+e.message;
+      log("Remove VPS peer failed: "+e.message,"error");}
   });
 }
 function initVps(){
@@ -260,7 +387,7 @@ function initVps(){
   $("vpsForm").onsubmit=async e=>{
     e.preventDefault();
     vpsSaveCfg({url:$("vpsUrl").value.trim(),token:$("vpsToken").value.trim()});
-    $("vpsStatus").textContent="Testing…";
+    $("vpsStatus").textContent="Testing…";log("VPS connection test started");
     try{
       const s=await vpsFetch("/api/status");
       const wg=s.wireguard||{};
@@ -268,15 +395,20 @@ function initVps(){
       $("vpsLive").innerHTML=`Uptime <b>${Math.floor(s.uptime_seconds/60)} min</b> · load <b>${(s.load_average||[]).map(x=>x.toFixed(2)).join(" / ")||"—"}</b><br>`+
         (wg.available?`WireGuard <b>${esc(wg.interface)}</b>: <b>${wg.peer_count}</b> peer(s)`:`⚠️ WireGuard unavailable on the VPS (is <span dir="ltr">wg</span> installed and the interface up?)`);
       renderVpsPeers(wg.peers||[]);log("VPS connection tested OK");
-    }catch(err){$("vpsStatus").textContent="⚠️ "+err.message;$("vpsLive").textContent="Not connected.";}
+    }catch(err){$("vpsStatus").textContent="⚠️ "+err.message;$("vpsLive").textContent="Not connected.";
+      log("VPS connection test failed: "+err.message,"error");}
   };
   $("vpsPeersBtn").onclick=async()=>{
     vpsSaveCfg({url:$("vpsUrl").value.trim(),token:$("vpsToken").value.trim()});
+    log("Fetching peers from VPS…");
     try{const r=await vpsFetch("/api/peers");renderVpsPeers(r.peers);
+      log("Fetched "+(r.peers?r.peers.length:0)+" peer(s) from VPS");
       $("vpsStatus").textContent=r.wireguard_available?"✅ Peers fetched from VPS":"⚠️ Agent reachable, but WireGuard unavailable on the VPS";}
-    catch(err){$("vpsStatus").textContent="⚠️ "+err.message;}
+    catch(err){$("vpsStatus").textContent="⚠️ "+err.message;
+      log("Fetch peers failed: "+err.message,"error");}
   };
   $("vpsForgetBtn").onclick=()=>{localStorage.removeItem("svp-vps");$("vpsUrl").value="";$("vpsToken").value="";
+    log("VPS token forgotten in this browser","warn");
     $("vpsStatus").textContent="Token forgotten in this browser.";$("vpsLive").textContent="Not connected yet.";$("vpsPeerList").innerHTML="";};
   $("vpsPushBtn").onclick=async()=>{
     const c=state.clients.find(x=>x.id===$("vpsPushClient").value);
@@ -287,14 +419,16 @@ function initVps(){
       const r=await vpsFetch("/api/peers",{method:"POST",body:JSON.stringify({public_key:c.pubKey,allowed_ips:(c.ip||"10.8.0.2/32"),name:c.name})});
       $("vpsStatus").textContent=`✅ ${c.name} pushed to VPS (applied: ${r.applied}, persisted: ${r.persisted})`;
       log("Pushed user to VPS: "+c.name);$("vpsPeersBtn").click();
-    }catch(err){$("vpsStatus").textContent="⚠️ "+err.message;}
+    }catch(err){$("vpsStatus").textContent="⚠️ "+err.message;
+      log("Push user to VPS failed: "+err.message,"error");}
   };
 }
 function initExtras11(){
   // Bulk create users
   $("bulkCreateBtn").onclick=()=>{
     if(!state.servers.length){toast(t("noServer"));return;}
-    const n=Math.min(200,Math.max(1,parseInt(prompt("How many users? (1-200)","10")||"0",10)||0));
+    const nRaw=prompt("How many users? (1-200)","10");if(nRaw===null)return;
+    const n=Math.min(200,Math.max(1,parseInt(nRaw,10)||0));
     if(!n)return;
     const prefix=(prompt("Name prefix","user")||"user").trim()||"user";
     const days=parseInt(prompt("Expiry in days (0 = none)","30")||"0",10)||0;
@@ -313,7 +447,9 @@ function initExtras11(){
     log("Users exported to CSV");
   };
   $("csvImportFile").onchange=e=>{
-    const f=e.target.files[0];if(!f)return;
+    const f=e.target.files[0];e.target.value="";if(!f)return;
+    if(!state.servers.length){logError("CSV import",new Error("add a server first"));return;}
+    if(f.size>5*1024*1024){logError("CSV import rejected",new Error("file larger than 5 MB"));return;}
     f.text().then(txt=>{
       const lines=txt.split(/\r?\n/).filter(Boolean);let added=0;
       const parse=line=>line.split(",").map(v=>v.trim().replace(/^"|"$/g,"").replace(/""/g,'"'));
@@ -330,7 +466,7 @@ function initExtras11(){
         added++;
       });
       log("CSV import: "+added+" users");save();render();toast("✓ "+added+" imported");
-    }).catch(err=>toast("CSV import failed: "+err.message));
+    }).catch(err=>logError("CSV import failed",err));
   };
   // Subscription link text generator (local data-URI style bundle; no server hosting)
   $("subLinkBtn").onclick=()=>{
@@ -346,9 +482,12 @@ function initExtras11(){
   $("bundleBtn").onclick=()=>{
     const c=state.clients.find(x=>x.id===$("configClient").value);
     if(!c){toast(t("none"));return;}
-    const bundle=state.servers.map(s=>`# ===== ${c.name} @ ${s.name}.conf =====\n${buildConfig({...c,serverId:s.id})}`).join("\n");
-    download(c.name.replace(/[^\w-]+/g,"_")+"-all-servers.txt",bundle);
-    log("All-server bundle exported: "+c.name);
+    const head="# ✈️ Travel bundle for "+c.name+" — generated "+new Date().toISOString()+"\n"
+      +"# Import one config per server into WireGuard before you travel; test each one.\n"
+      +"# Keep this file private: it contains a private key.\n\n";
+    const bundle=head+state.servers.map(s=>`# ===== ${c.name} @ ${s.name}.conf =====\n${buildConfig({...c,serverId:s.id})}`).join("\n");
+    download(c.name.replace(/[^\w-]+/g,"_")+"-travel-bundle.txt",bundle);
+    log("Travel bundle exported: "+c.name+" ("+state.servers.length+" server(s))");
   };
   // Global search: jumps to matching user/server
   const gs=$("globalSearch");
@@ -368,3 +507,175 @@ function initExtras11(){
   });
 }
 document.addEventListener("DOMContentLoaded",()=>{initVps();initExtras11();});
+
+/* ===== v1.2.0 Stable: Tunnel builder ===== */
+function tunVal(id){const el=$(id);return el?el.value.trim():"";}
+function tunPort(id,fallback){const n=parseInt(tunVal(id),10);return (n>=1&&n<=65535)?n:fallback;}
+function buildTunnel(){
+  const type=tunVal("tunType")||"ssh-socks";
+  const server=tunVal("tunServer"),user=tunVal("tunUser")||"root";
+  const sshPort=tunPort("tunSshPort",22),local=tunPort("tunLocalPort",1080);
+  const rHost=tunVal("tunRemoteHost")||"127.0.0.1",rPort=tunPort("tunRemotePort",8080);
+  const host=tunVal("tunHostname"),service=tunVal("tunService")||"http://localhost:8080";
+  const netA=tunVal("tunNetA")||"10.10.0.0/24",netB=tunVal("tunNetB")||"10.20.0.0/24";
+  const pubA=tunVal("tunPubA"),pubB=tunVal("tunPubB");
+  const errs=[];
+  const needServer=["ssh-socks","ssh-local","ssh-remote","frp","wstunnel","wg-s2s"].includes(type);
+  if(needServer&&!server)errs.push("Server address is required");
+  if(server&&/[\s;|&$`"'\\]/.test(server))errs.push("Server address contains invalid characters");
+  if(!/^[A-Za-z0-9._-]+$/.test(user))errs.push("SSH user contains invalid characters");
+  if(type==="cloudflare"&&!host)errs.push("Public hostname is required for Cloudflare Tunnel");
+  if(host&&!/^[A-Za-z0-9.-]+$/.test(host))errs.push("Hostname contains invalid characters");
+  if(type==="wg-s2s"){
+    [netA,netB].forEach(n=>{if(!/^\d+\.\d+\.\d+\.\d+\/\d+$/.test(n))errs.push("Subnet must look like 10.10.0.0/24: "+n);});
+    [pubA,pubB].forEach(k=>{if(k&&!/^[A-Za-z0-9+/]{43}=$/.test(k))errs.push("A WireGuard public key does not look valid (44-char base64)");});
+  }
+  if(errs.length)return{errs};
+  const sshBase=`ssh -p ${sshPort} -N -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes ${user}@${server}`;
+  let name="tunnel.txt",out="";
+  if(type==="ssh-socks"){
+    name="ssh-socks-tunnel.sh";
+    out=`#!/bin/sh
+# SSH SOCKS proxy tunnel via ${server}
+# Then set your browser/app SOCKS5 proxy to 127.0.0.1:${local}
+${sshBase} -D 127.0.0.1:${local}
+
+# Auto-reconnect variant (install autossh first):
+# autossh -M 0 -p ${sshPort} -N -o ServerAliveInterval=30 -D 127.0.0.1:${local} ${user}@${server}
+`;
+  }else if(type==="ssh-local"){
+    name="ssh-local-forward.sh";
+    out=`#!/bin/sh
+# Local port forward: localhost:${local} -> ${rHost}:${rPort} (as seen from ${server})
+${sshBase} -L 127.0.0.1:${local}:${rHost}:${rPort}
+
+# Auto-reconnect variant:
+# autossh -M 0 -p ${sshPort} -N -o ServerAliveInterval=30 -L 127.0.0.1:${local}:${rHost}:${rPort} ${user}@${server}
+`;
+  }else if(type==="ssh-remote"){
+    name="ssh-remote-forward.sh";
+    out=`#!/bin/sh
+# Remote port forward: ${server}:${rPort} -> your local ${rHost}:${local}
+# WARNING: this can expose your local service. On the server, GatewayPorts
+# controls whether it binds publicly; firewall ${rPort} deliberately.
+${sshBase} -R 127.0.0.1:${rPort}:${rHost}:${local}
+
+# Auto-reconnect variant:
+# autossh -M 0 -p ${sshPort} -N -o ServerAliveInterval=30 -R 127.0.0.1:${rPort}:${rHost}:${local} ${user}@${server}
+`;
+  }else if(type==="wg-s2s"){
+    name="wireguard-site-to-site.txt";
+    out=`# ===== WireGuard site-to-site: ${netA} <-> ${netB} =====
+# 1) On EACH server: wg genkey | tee privatekey | wg pubkey > publickey
+# 2) Put each server's public key in the other side's [Peer].
+# 3) Enable forwarding: sysctl -w net.ipv4.ip_forward=1 (make it permanent)
+# 4) Allow the subnets in each firewall; add routes if the LAN gateway differs.
+
+# ----- Server A (${netA}) : /etc/wireguard/wg1.conf -----
+[Interface]
+Address = 10.99.0.1/30
+ListenPort = 51821
+PrivateKey = REPLACE_WITH_SERVER_A_PRIVATE_KEY
+
+[Peer]
+# Server B
+PublicKey = ${pubB||"REPLACE_WITH_SERVER_B_PUBLIC_KEY"}
+Endpoint = ${server}:51821
+AllowedIPs = 10.99.0.2/32, ${netB}
+PersistentKeepalive = 25
+
+# ----- Server B (${netB}) : /etc/wireguard/wg1.conf -----
+[Interface]
+Address = 10.99.0.2/30
+ListenPort = 51821
+PrivateKey = REPLACE_WITH_SERVER_B_PRIVATE_KEY
+
+[Peer]
+# Server A
+PublicKey = ${pubA||"REPLACE_WITH_SERVER_A_PUBLIC_KEY"}
+# Endpoint = REPLACE_WITH_SERVER_A_PUBLIC_HOST:51821   (optional if A dials B)
+AllowedIPs = 10.99.0.1/32, ${netA}
+PersistentKeepalive = 25
+
+# Start on both:  systemctl enable --now wg-quick@wg1
+# Check:          wg show wg1   and   ping 10.99.0.2 / ping 10.99.0.1
+`;
+  }else if(type==="cloudflare"){
+    name="cloudflare-tunnel.yml";
+    out=`# Cloudflare Tunnel — expose ${service} at https://${host}
+# 1) Install cloudflared on the machine running your service.
+# 2) cloudflared tunnel login
+# 3) cloudflared tunnel create secure-vpn-panel
+# 4) cloudflared tunnel route dns secure-vpn-panel ${host}
+# 5) Save this file as ~/.cloudflared/config.yml and run:
+#    cloudflared tunnel run secure-vpn-panel
+#    (or install as a service: cloudflared service install)
+tunnel: REPLACE_WITH_TUNNEL_ID
+credentials-file: /home/REPLACE_WITH_USER/.cloudflared/REPLACE_WITH_TUNNEL_ID.json
+
+ingress:
+  - hostname: ${host}
+    service: ${service}
+  - service: http_status:404
+
+# Token alternative (from Cloudflare dashboard, keep it secret):
+# cloudflared tunnel run --token REPLACE_WITH_TUNNEL_TOKEN
+`;
+  }else if(type==="frp"){
+    name="frp-tunnel.txt";
+    out=`# ===== FRP reverse tunnel via ${server} =====
+# Use a long random token on BOTH sides; firewall the ports you open.
+
+# ----- On the VPS: frps.toml -----
+bindPort = 7000
+auth.method = "token"
+auth.token = "REPLACE_WITH_LONG_RANDOM_TOKEN"
+# frps -c frps.toml
+
+# ----- On the local machine: frpc.toml -----
+serverAddr = "${server}"
+serverPort = 7000
+auth.method = "token"
+auth.token = "REPLACE_WITH_LONG_RANDOM_TOKEN"
+
+[[proxies]]
+name = "local-service"
+type = "tcp"
+localIP = "${rHost}"
+localPort = ${local}
+remotePort = ${rPort}
+# frpc -c frpc.toml
+# Then reach your service at ${server}:${rPort}
+`;
+  }else if(type==="wstunnel"){
+    name="wstunnel.txt";
+    out=`# wstunnel — TCP/UDP inside WebSocket (useful where only HTTP(S) passes)
+# Docs/releases: https://github.com/erebe/wstunnel
+
+# ----- On the VPS (behind your HTTPS reverse proxy, or directly) -----
+wstunnel server ws://0.0.0.0:8080
+# With TLS + path prefix behind Caddy/Nginx, proxy WebSocket upgrades to :8080.
+
+# ----- On the client: forward local TCP ${local} to ${rHost}:${rPort} -----
+wstunnel client -L tcp://127.0.0.1:${local}:${rHost}:${rPort} ws://${server}:8080
+
+# UDP example (e.g. WireGuard over wstunnel; expect extra overhead):
+# wstunnel client -L udp://127.0.0.1:51820:${rHost}:51820?timeout_sec=0 ws://${server}:8080
+# Then point the WireGuard Endpoint at 127.0.0.1:51820.
+`;
+  }
+  return{name,out,type};
+}
+function initTunnels(){
+  const form=$("tunnelForm");if(!form)return;
+  form.onsubmit=e=>{e.preventDefault();
+    const r=buildTunnel();
+    if(r.errs){$("tunMsg").textContent="⚠️ "+r.errs.join(" · ");
+      log("Tunnel generation rejected: "+r.errs.join("; "),"warn");return;}
+    $("tunOut").textContent=r.out;$("tunOut").dataset.filename=r.name;
+    $("tunMsg").textContent="✅ Generated "+r.name+" — review placeholders before running.";
+    log("Tunnel generated: "+r.type+" ("+r.name+")");};
+  $("tunCopyBtn").onclick=()=>copyText($("tunOut").textContent);
+  $("tunDownloadBtn").onclick=()=>download($("tunOut").dataset.filename||"tunnel.txt",$("tunOut").textContent);
+}
+document.addEventListener("DOMContentLoaded",initTunnels);

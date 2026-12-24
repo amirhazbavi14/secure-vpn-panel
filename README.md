@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.2" src="https://img.shields.io/badge/version-1.1.2-blue?style=for-the-badge">
+  <img alt="Version 1.2.0 Stable" src="https://img.shields.io/badge/version-1.2.0%20Stable-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
   <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
@@ -38,7 +38,9 @@ A multilingual, open-source **management panel for your own VPN server**: create
 | 🧭 | **Split tunneling** | Domestic (national-network) routes direct, everything else through the VPN |
 | 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leak prevention, firewall, fail2ban and key rotation |
 | 🌍 | **8 languages** | English (main), Persian, Arabic, Spanish, German and Russian — RTL included |
-| 📲 | **Installable PWA** | Dark mode, mobile layout, keyboard shortcuts and offline cache |
+| 📲 | **Installable PWA** | Auto light/dark, mobile layout, keyboard shortcuts and offline cache |
+| 🧾 | **Logs & errors + self-check** | Error capture with filter/search/export, health checks, corrupt-data recovery |
+| 🚇 | **Tunnel builder** | SSH, WireGuard site-to-site, Cloudflare Tunnel, FRP and wstunnel configs |
 
 ## 🖼️ Panel preview
 
@@ -58,6 +60,8 @@ A multilingual, open-source **management panel for your own VPN server**: create
 | | |
 |---|---|
 | [🖥️ VPS connection](docs/vps-connection.md) | Install the backend agent, HTTPS proxy, connect the panel, push users as peers |
+| [🚇 Tunnels](docs/tunnels.md) | SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel — setup + security |
+| [📖 Glossary](docs/glossary.md) | Plain-language terms (EN + FA) |
 | [🗺️ Roadmap](ROADMAP.md) | All 200 requested features: ✅ done / 🟡 partial / 🖥️ backend / 📅 planned |
 | [Server setup](docs/server-setup.md) | WireGuard on a Linux VPS, Docker, install script, add/remove/renew/revoke users |
 | [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers |

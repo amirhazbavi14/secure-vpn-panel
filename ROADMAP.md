@@ -10,12 +10,12 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v1.1.2)
+## 📊 Status summary (v1.2.0 Stable)
 
-- ✅ Done: **22**
+- ✅ Done: **26**
 - 🟡 Partial / local-only / template: **74**
 - 🖥️ Needs backend/VPS: **39**
-- 📅 Planned: **65**
+- 📅 Planned: **61**
 - **Total: 200**
 
 Not all 200 are fully working yet — that is exactly what this roadmap tracks, and the weekly update keeps moving items to ✅.
@@ -108,7 +108,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 65. 📅 World server map
 66. 🖥️ Server-full alerts
 67. 🖥️ Outage alerts
-68. 🟡 Error reporting (activity/audit logs)
+68. ✅ Error reporting (Logs & errors tab: capture, filter, search, export; self-check)
 69. 📅 Top-users ranking
 70. 🟡 Traffic-exhaustion prediction (estimator)
 
@@ -122,7 +122,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 76. ✅ Theme colors
 77. ✅ Custom logo (emoji)
 78. ✅ Custom panel name
-79. 🟡 Auto light/dark (manual toggle today)
+79. ✅ Auto light/dark (follow system + manual override)
 80. 📅 More fonts
 
 ## 81–90 · Tutorials
@@ -130,19 +130,19 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 81. 📅 Video tutorials
 82. 🟡 Step-by-step illustrated guides (docs)
 83. ✅ Expanded FAQ
-84. 🟡 Automatic troubleshooting (config validation + docs)
+84. 🟡 Automatic troubleshooting (config validation, self-check/health panel, error log + docs)
 85. ✅ Connection test inside panel (VPS test)
 86. 🟡 VPS buying guide (docs)
 87. ✅ Protocol comparison (docs)
 88. ✅ User security education (docs)
-89. 📅 Glossary of terms
+89. ✅ Glossary of terms (docs/glossary.md)
 90. 📅 PDF tutorial
 
 ## 91–100 · Special features
 
 91. ✅ Subscription link generator (local)
 92. 🟡 Multi-server QR (bundle export today)
-93. 📅 One-time configs
+93. 🟡 One-time configs (panel flag + config note; revoke on server after use)
 94. 🟡 Device limit (field; enforcement needs backend)
 95. 🟡 Speed limit (field; enforcement needs backend)
 96. 🖥️ Traffic QoS
@@ -187,7 +187,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 126. 🟡 IKEv2 with certificate (docs/template) (IKEv2 با گواهی)
 127. 📅 SSTP for Windows (SSTP برای ویندوز)
 128. 🟡 Legacy L2TP/IPsec (docs notes) (L2TP/IPsec قدیمی)
-129. 📅 Emergency SSH tunnel (تونل SSH اضطراری)
+129. ✅ SSH emergency tunnel (Tunnel builder: SOCKS/local/remote + autossh)
 130. 📅 Emergency mode when everything is down (حالت اضطراری وقتی همه قطع‌اند)
 
 ## 131–140 · Business (کسب‌وکار)
@@ -274,9 +274,9 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 192. 📅 Android quick-connect widget (ویجت اندروید اتصال سریع)
 193. 🟡 One-click connect from QR (QR generation today) (اتصال با یک کلیک از QR)
 194. 🟡 Temporary config share link (subscription generator today) (اشتراک‌گذاری کانفیگ با لینک موقت)
-195. 🟡 Multi-country travel mode (multi-server bundle today) (حالت مسافرتی چندکشوره)
-196. 🟡 Separate profile per device (device-limit field today) (پروفایل جدا برای هر دستگاه)
-197. 📅 Scheduled VPN on/off (زمان‌بندی روشن/خاموش VPN)
+195. 🟡 Multi-country travel mode (travel bundle export with checklist) (حالت مسافرتی چندکشوره)
+196. 🟡 Separate profile per device (device profile field + device limit) (پروفایل جدا برای هر دستگاه)
+197. 🟡 Scheduled VPN on/off (schedule reminder fields in config; set in client app) (زمان‌بندی روشن/خاموش VPN)
 198. 📅 Automatic rules per Wi-Fi network (قانون خودکار برای هر وای‌فای)
 199. 🖥️ Weekly admin email report (گزارش هفتگی ایمیلی مدیر)
 200. 📅 Panel plugin marketplace (بازار افزونه‌های پنل)

@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.2" src="https://img.shields.io/badge/version-1.1.2-blue?style=for-the-badge">
+  <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0%20Stable-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
   <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
@@ -59,6 +59,8 @@
 | | |
 |---|---|
 | [🖥️ اتصال به VPS](docs/vps-connection.md) | نصب ایجنت بک‌اند، HTTPS و وصل‌کردن پنل به سرور |
+| [🚇 تانل‌ها](docs/tunnels.md) | SSH، وایرگارد سرور‌به‌سرور، کلادفلر، FRP و wstunnel |
+| [📖 واژه‌نامه](docs/glossary.md) | معنی ساده اصطلاحات |
 | [🗺️ نقشه راه](ROADMAP.md) | هر ۲۰۰ قابلیت: انجام‌شده / نیمه‌کاره / نیازمند بک‌اند / برنامه‌ریزی‌شده |
 | [راه‌اندازی سرور](docs/server-setup.md) | WireGuard روی VPS، Docker، اسکریپت نصب و مدیریت کاربران |
 | [راه‌اندازی کلاینت](docs/client-setup.md) | ویندوز، مک، لینوکس، اندروید، iOS، ChromeOS و روتر OpenWrt |
