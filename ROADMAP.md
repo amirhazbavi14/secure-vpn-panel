@@ -10,7 +10,7 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v1.1.1)
+## 📊 Status summary (v1.1.2)
 
 - ✅ Done: **22**
 - 🟡 Partial / local-only / template: **74**

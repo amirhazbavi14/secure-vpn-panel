@@ -2,6 +2,11 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [1.1.2] - 2026-12-24
+### Added
+- **SEO / Google discoverability:** descriptive page title and meta description (English + Persian), keywords, canonical URL, Open Graph and Twitter cards, `robots` meta, JSON-LD `SoftwareApplication` structured data, `robots.txt`, `sitemap.xml`, a visible honest "About" section on the panel page (English + Persian), and a prominent live-site link at the top of README.md / README.fa.md.
+- Version 1.1.2 (panel, service-worker cache, README badges, banner, backend agent).
+
 ## [1.1.1] - 2026-12-22
 ### Changed
 - **ROADMAP.md items 101–200 aligned exactly** with the requested list (10 groups: smart features, network quality, protocols & resilience, business, user experience, developer, reliability & backup, privacy, service integrations, future), each with an honest status. Recounted across all 200: ✅ 22 done · 🟡 74 partial/local/template · 🖥️ 39 needs backend/VPS · 📅 65 planned.
