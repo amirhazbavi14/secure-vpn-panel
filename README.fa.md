@@ -90,6 +90,17 @@ VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عا
 
 ## 🚀 شروع سریع
 
+### 🪟 ویندوز — یک دستور، بدون ZIP
+
+**PowerShell** را باز کن و همین یک خط را بچسبان. خودش Git را اگر لازم
+باشد نصب می‌کند (با winget، بدون ادمین)، پنل را در
+`%USERPROFILE%\secure-vpn-panel` دانلود می‌کند و در مرورگر بازش می‌کند.
+برای آپدیت هم دوباره همان دستور را بزن:
+
+```powershell
+irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
+```
+
 1. همه‌چیز را با [آموزش نصب کامل](docs/install-complete.md) نصب کن.
 2. یا فقط [پنل زنده](https://amirhazbavi14.github.io/secure-vpn-panel/) را باز کن، سرور و کاربر بساز و QR را اسکن کن.
 3. پنل را به VPS وصل کن ([راهنما](docs/vps-connection.md)) تا کاربر با یک کلیک روی سرور ساخته شود.

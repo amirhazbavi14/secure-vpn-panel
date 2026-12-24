@@ -95,6 +95,17 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 
 ## 🚀 Quick start
 
+### 🪟 Windows — one command, no ZIP
+
+Open **PowerShell** and paste this single line. It installs Git if needed
+(via winget, no admin), downloads the panel to
+`%USERPROFILE%\secure-vpn-panel`, and opens it in your browser. Run it
+again any time to update:
+
+```powershell
+irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
+```
+
 1. **Install everything** with the [complete installation tutorial](docs/install-complete.md) — panel, WireGuard server, agent, HTTPS, clients.
 2. Or just open the [live panel](https://amirhazbavi14.github.io/secure-vpn-panel/), add a server and a user, and scan the QR code.
 3. Connect the panel to your VPS ([guide](docs/vps-connection.md)) to push users with one click.

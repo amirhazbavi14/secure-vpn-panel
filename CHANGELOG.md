@@ -2,6 +2,17 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [Unreleased]
+
+- **🪟 Windows one-command installer** (`install.ps1` in the repo root):
+  `irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex`
+  in PowerShell installs Git via winget if missing (per-user, no admin,
+  clear message if winget is absent), clones the panel to
+  `%USERPROFILE%\secure-vpn-panel` or updates it with `git pull`, then
+  opens `index.html` in the default browser. Idempotent; no ZIP needed.
+  Documented in README EN/FA quick start. (No version bump: installer
+  addition only, panel stays v2.3.0.)
+
 ## [2.3.0] - 2026-12-24 — Online / VPS Live: server UUID + online config
 
 - **🟢 Online users on the VPS** (Python + Node agents, same API): users
