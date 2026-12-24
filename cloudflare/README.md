@@ -164,3 +164,7 @@ You should see `200`, the headers from the table above, and your body.
 - The Worker itself holds no origin address and no server credentials;
   the configs inside `body` are the sensitive part, exactly as with any
   subscription system.
+
+
+## v2.4.0 — 50 users / 90 days
+`worker-50users.js`: 50 UUID users, 90-day expiry, VLESS default. Build it from the GUI Cloudflare tab with your API token, or deploy with wrangler + `USERS_JSON` env. See `docs/cloudflare-worker-50users.md`. Free-plan limits/ToS apply; set `ORIGIN` to your VPS Xray WS inbound for real traffic.

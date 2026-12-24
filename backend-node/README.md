@@ -42,7 +42,7 @@ Then put HTTPS in front of it (Caddy/Nginx example in
 [`../docs/vps-connection.md`](../docs/vps-connection.md)), open the panel →
 VPS tab → enter the agent URL + token → Test.
 
-## 🟢 Online users / UUID / config (v2.3.0)
+## 🟢 Online users / UUID / config (v2.4.0)
 
 This agent stores users **on the VPS** (`SVP_ONLINE_STORE` JSON, atomic
 writes): server-generated UUIDs, online VLESS/WireGuard/Xray configs,

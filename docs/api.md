@@ -21,7 +21,7 @@ Never expose the agent plain-HTTP to the internet — see
 | DELETE | `/api/peers/<url-encoded-public-key>` | ✅ | remove peer → `{applied, persisted}` |
 | GET | `/api/logs` | ✅ | last 200 audit-log entries |
 | GET | `/sub/<token>` | token in path | subscription (plain base64 / `?format=clash` / `?format=singbox`) |
-| POST | `/api/uuid` | ✅ | generate a UUID **on the VPS** (v2.3.0) |
+| POST | `/api/uuid` | ✅ | generate a UUID **on the VPS** (v2.4.0) |
 | GET | `/api/online-users` | ✅ | online users stored on the VPS |
 | POST | `/api/online-users` | ✅ | create user — server-generated UUID → user + config |
 | GET | `/api/online-users/<uuid>` | ✅ | one online user |
@@ -39,7 +39,7 @@ Example:
 
 ```bash
 curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" https://vpn.example.com/api/status
-# v2.3.0 online user (UUID generated on the VPS) + its online config:
+# v2.4.0 online user (UUID generated on the VPS) + its online config:
 curl -X POST -H "Authorization: Bearer $SVP_AGENT_TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"phone","traffic_limit_gb":50}' https://vpn.example.com/api/online-users
 curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" https://vpn.example.com/api/online

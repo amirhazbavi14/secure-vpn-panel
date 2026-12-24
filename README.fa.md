@@ -28,19 +28,19 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **پنل VPN امن** یک پنل مدیریت فیلترشکن رایگان، متن‌باز و چندزبانه برای
 سرور WireGuard و VPS خودت است: ساخت کاربر، کانفیگ و QR کد، اتصال پنل به
 VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عامل‌ها.
-**جدید در نسخه 2.3.0 — 🟢 آنلاین / VPS Live:** کاربرها حالا روی **VPS
+**جدید در نسخه 2.4.0 — 🟢 آنلاین / VPS Live:** کاربرها حالا روی **VPS
 خودت** ساخته می‌شن: **UUID آنلاین روی سرور تولید می‌شه** و **کانفیگ هم
 آنلاین از ایجنت میاد** — لینک VLESS+REALITY با SNI پیش‌فرض
 `www.speedtest.net`، فایل WireGuard، JSON ایکس‌ری و لینک ساب از
@@ -52,14 +52,14 @@ VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عا
 لوکیشن ۵۱تایی، ۱۸ زبان و کلاینت ۴۰ زبان برنامه‌نویسی در 2.1.0.)
 
 <p align="center">
-  <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.3.0 — داشبورد و تب آنلاین VPS" width="100%">
+  <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.4.0 — داشبورد و تب آنلاین VPS" width="100%">
 </p>
 
 ## 🧩 نسخه‌ات را انتخاب کن
 
 | نسخه | پوشه | مناسب برای | شروع سریع |
 |---|---|---|---|
-| 🌐 پنل وب | `index.html` | همه — بدون نصب | [سایت زنده](https://amirhazbavi14.github.io/secure-vpn-panel/) را باز کن |
+| 🌐 پنل وب | `index.html` | همه — بدون نصب |  را باز کن |
 | 🐍 ایجنت Python | [`backend/`](backend/README.md) | VPS لینوکسی با Python 3 | `SVP_AGENT_TOKEN=... python3 backend/agent.py` |
 | 🟢 ایجنت Node.js | [`backend-node/`](backend-node/README.md) | VPS دارای Node 18+ | `SVP_AGENT_TOKEN=... node backend-node/agent.js` |
 | 🐘 پنل PHP | [`php/`](php/README.md) | هاست اشتراکی PHP با ورود و مدیریت کاربر | `php/config.example.php` را به `config.php` کپی کن |
@@ -155,7 +155,7 @@ irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/instal
 به VPS خودت با ایجنت و Xray/WireGuard نیاز دارد
 ([راهنمای آنلاین VPS](docs/online-vps.md)).
 
-گزینه جایگزین اختیاری: [پنل وب](https://amirhazbavi14.github.io/secure-vpn-panel/)
+گزینه جایگزین اختیاری: 
 هم هست، ولی مسیر اصلی ویندوز همین پنل گرافیکی است.
 آموزش کامل سرور: [آموزش نصب کامل](docs/install-complete.md).
 
@@ -195,3 +195,25 @@ irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/instal
 ## 🤝 مشارکت و مجوز
 
 [CONTRIBUTING.md](CONTRIBUTING.md) و [SECURITY.md](SECURITY.md) را ببین. مجوز [MIT](LICENSE) است.
+
+---
+
+## ☁️🏠 نسخه جدید گرافیکی کامل — کلادفلر ۵۰ کاربر · NetworkHome · ۳۵ تانل · آپدیت خودکار
+
+**پروتکل پیش‌فرض همه‌جا VLESS است** (REALITY با SNI ‏`www.speedtest.net`).
+
+### نصب از ترمینال (یک دستور، بدون ZIP) + آپدیت خودکار
+```powershell
+irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
+```
+پنل گرافیکی نصب می‌شود، میانبر دسکتاپ ساخته می‌شود و آپدیت خودکار روزانه فعال می‌شود. دستور ترمینال: `.\panel.ps1 update` (همچنین `install` و `self-update`).
+
+### ☁️ کلادفلر: ۵۰ کاربر، ۹۰ روزه، رایگان
+تب «کلادفلر ۵۰ کاربر» در برنامه گرافیکی: توکن API کلادفلر (فقط در حافظه) و Account ID را وارد کن، دکمه ساخت را بزن؛ Worker با API کلادفلر ساخته می‌شود و ۵۰ کانفیگ VLESS با اعتبار ۹۰ روزه و برچسب نامحدود می‌گیری، با کپی و خروجی JSON. راهنما: [docs/cloudflare-worker-50users.md](docs/cloudflare-worker-50users.md). محدودیت صادقانه: سقف درخواست روزانه پلن رایگان و قوانین کلادفلر؛ خروجی واقعی به VPS نیاز دارد.
+
+### 🏠 NetworkHome تانل لحظه‌ای + نت ملی + ۳۵ مدل تانل
+یک کلیک بهترین مدل را خودکار انتخاب می‌کند (VLESS)، شبکه خانه و نت ملی (.ir و بانک‌ها مستقیم، بقیه از تانل) را تنظیم می‌کند و پروکسی Xray را اجرا/متوقف می‌کند. هر ۳۵ مدل تانل با انتخاب خودکار در برنامه و [docs/networkhome.md](docs/networkhome.md) هست.
+
+دستورهای جدید ترمینال: `install`، `update`، `cf-50`، `networkhome`، `tunnels35`، `national`، `proxy`. لوکیشن کامل ۵۱تایی و کشیدن همه‌چیز از VPS هم در برنامه گرافیکی هست.
+
+> توجه: سایت گیت‌هاب پیجز در نسخه 2.4.0 به درخواست مالک حذف شد؛ فقط برنامه ماند (گرافیکی + ترمینال + ایجنت‌ها + Worker کلادفلر).

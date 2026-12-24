@@ -18,7 +18,7 @@ summary at the end.
 
 ## 1. Web panel (fastest)
 
-- **Online:** open https://amirhazbavi14.github.io/secure-vpn-panel/
+- **Online:** open 
 - **Local:** download/clone the repo and open `index.html`, or serve it:
   `python3 -m http.server 8000` then open `http://127.0.0.1:8000`.
 - Data stays in your browser. Export a JSON backup from Settings regularly.
@@ -163,7 +163,7 @@ longer need it, delete panel local data (Settings → Erase all local data).
 9. **تانل:** از تب Tunnels دستور آماده SSH/Cloudflare/FRP بگیر.
 10. **مشکل داشتی؟** جدول عیب‌یابی بالا و تب «Logs & errors» پنل را چک کن.
 
-## 🟢 Online users / UUID / config on the VPS (v2.3.0)
+## 🟢 Online users / UUID / config on the VPS (v2.4.0)
 
 After the agent + HTTPS steps above, set the `SVP_ONLINE_STORE`,
 `SVP_PUBLIC_HOST`, `SVP_REALITY_PBK/SID` and `SVP_WG_PUBLIC_KEY` env

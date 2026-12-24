@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel**은 내 WireGuard 서버와 VPS를 위한 무료 오픈소스 다국어 관리 패널입니다: 사용자 생성, 설정과 QR, VPS 연결, 터널, 구독 링크, 사용자 도메인 + Cloudflare, 모든 OS용 완전 튜토리얼.
 
@@ -50,7 +50,7 @@
 
 ## 🚀 빠른 시작
 
-1. 패널 열기: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. 패널 열기: 
 2. 서버와 사용자를 추가하고 설정을 다운로드하거나 QR 스캔.
 3. [완전 설치 튜토리얼](docs/install-complete.md)로 VPS에 에이전트 설치. 구독은 [도메인+Cloudflare 가이드](docs/domain-cloudflare.md).
 

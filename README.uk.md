@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel** — безкоштовна відкрита багатомовна панель для власного сервера WireGuard і VPS: користувачі, конфіги та QR, підключення до VPS, тунелі, посилання підписки, власний домен + Cloudflare і повні посібники для кожної ОС.
 
@@ -50,7 +50,7 @@
 
 ## 🚀 Швидкий старт
 
-1. Відкрийте панель: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. Відкрийте панель: 
 2. Додайте сервер і користувачів, завантажте конфіг або відскануйте QR.
 3. Встановіть агента на VPS за [повним посібником](docs/install-complete.md); підписки: [гід домен + Cloudflare](docs/domain-cloudflare.md).
 

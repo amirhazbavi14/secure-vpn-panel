@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel** आपके अपने WireGuard सर्वर और VPS के लिए मुफ़्त, ओपन-सोर्स, बहुभाषी प्रबंधन पैनल है: उपयोगकर्ता, कॉन्फ़िग और QR, VPS कनेक्शन, टनल, सब्सक्रिप्शन लिंक, कस्टम डोमेन + Cloudflare और हर OS के लिए पूर्ण ट्यूटोरियल।
 
@@ -50,7 +50,7 @@
 
 ## 🚀 त्वरित शुरुआत
 
-1. पैनल खोलें: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. पैनल खोलें: 
 2. सर्वर और उपयोगकर्ता जोड़ें, कॉन्फ़िग डाउनलोड करें या QR स्कैन करें।
 3. [पूर्ण इंस्टॉल ट्यूटोरियल](docs/install-complete.md) से VPS पर एजेंट लगाएँ; सब्सक्रिप्शन: [डोमेन + Cloudflare गाइड](docs/domain-cloudflare.md)।
 

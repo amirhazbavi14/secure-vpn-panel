@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 O **Secure VPN Panel** é um painel gratuito, de código aberto e multilíngue para seu servidor WireGuard e VPS: usuários, configs e QR, conexão ao VPS, túneis, links de assinatura, domínio próprio + Cloudflare e tutoriais completos para todos os sistemas.
 
@@ -50,7 +50,7 @@ O **Secure VPN Panel** é um painel gratuito, de código aberto e multilíngue p
 
 ## 🚀 Início rápido
 
-1. Abra o painel: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. Abra o painel: 
 2. Adicione servidor e usuários, baixe a config ou escaneie o QR.
 3. Instale o agente no seu VPS com o [tutorial completo](docs/install-complete.md); assinaturas: [guia domínio + Cloudflare](docs/domain-cloudflare.md).
 

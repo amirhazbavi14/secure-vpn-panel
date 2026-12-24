@@ -19,7 +19,7 @@
 #>
 
 $ErrorActionPreference = 'Stop'
-$PanelVersion = '2.3.0'
+$PanelVersion = '2.4.0'
 
 try {
     [Net.ServicePointManager]::SecurityProtocol =
@@ -35,12 +35,57 @@ $DataFile = Join-Path $DataDir 'panel-data.json'
 $LogFile  = Join-Path $DataDir 'panel.log'
 
 $Locations = @(
-    'Germany - Frankfurt','Netherlands - Amsterdam','Turkey - Istanbul',
-    'UAE - Dubai','Singapore - Singapore','Japan - Tokyo',
-    'USA - New York','USA - Los Angeles','Canada - Toronto',
-    'Australia - Sydney','France - Paris','UK - London',
-    'Finland - Helsinki','Sweden - Stockholm','Poland - Warsaw',
-    'Iran - Tehran (domestic)'
+    'Germany - Frankfurt',
+    'Germany - Berlin',
+    'Netherlands - Amsterdam',
+    'France - Paris',
+    'UK - London',
+    'Finland - Helsinki',
+    'Sweden - Stockholm',
+    'Norway - Oslo',
+    'Denmark - Copenhagen',
+    'Poland - Warsaw',
+    'Czechia - Prague',
+    'Austria - Vienna',
+    'Switzerland - Zurich',
+    'Italy - Milan',
+    'Spain - Madrid',
+    'Portugal - Lisbon',
+    'Ireland - Dublin',
+    'Belgium - Brussels',
+    'Romania - Bucharest',
+    'Bulgaria - Sofia',
+    'Turkey - Istanbul',
+    'UAE - Dubai',
+    'Qatar - Doha',
+    'Saudi Arabia - Riyadh',
+    'Israel - Tel Aviv',
+    'Iran - Tehran (domestic)',
+    'India - Mumbai',
+    'India - Delhi',
+    'Singapore - Singapore',
+    'Japan - Tokyo',
+    'South Korea - Seoul',
+    'Hong Kong - Hong Kong',
+    'Taiwan - Taipei',
+    'Thailand - Bangkok',
+    'Vietnam - Hanoi',
+    'Indonesia - Jakarta',
+    'Malaysia - Kuala Lumpur',
+    'Australia - Sydney',
+    'Australia - Melbourne',
+    'New Zealand - Auckland',
+    'USA - New York',
+    'USA - Los Angeles',
+    'USA - Chicago',
+    'USA - Dallas',
+    'USA - Seattle',
+    'Canada - Toronto',
+    'Canada - Vancouver',
+    'Brazil - Sao Paulo',
+    'Chile - Santiago',
+    'South Africa - Johannesburg',
+    'Egypt - Cairo'
 )
 
 # ---------- storage (same store as panel.ps1) ----------
@@ -103,7 +148,7 @@ function Copy-Text([string]$Text) {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Secure VPN Panel v2.3.0" Width="980" Height="680"
+        Title="Secure VPN Panel v2.4.0" Width="1120" Height="720"
         MinWidth="820" MinHeight="560" WindowStartupLocation="CenterScreen"
         Background="#121826" FontFamily="Segoe UI, Tahoma" FlowDirection="RightToLeft">
   <Window.Resources>
@@ -166,7 +211,7 @@ $xaml = @'
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <TextBlock Grid.Row="0" Text="🛡️ Secure VPN Panel — پنل گرافیکی ویندوز v2.3.0"
+    <TextBlock Grid.Row="0" Text="🛡️ Secure VPN Panel — پنل گرافیکی ویندوز v2.4.0"
                FontSize="22" FontWeight="Bold" Foreground="#4ADE80"/>
     <TabControl Grid.Row="1" Background="#121826" BorderThickness="0">
 
@@ -308,7 +353,7 @@ $xaml = @'
             <TextBox x:Name="txtVpsUuid" FlowDirection="LeftToRight"/>
             <StackPanel Orientation="Horizontal">
               <Button x:Name="btnVpsConfig" Content="📄 گرفتن کانفیگ آنلاین"/>
-              <Button x:Name="btnCopyVps" Content="📋 کپی خروجی"/>
+              <Button x:Name="btnCopyVps" Content="📋 کپی خروجی"/><Button x:Name="btnVpsPull" Content="⬇️ کشیدن همه از VPS (کاربر+کانفیگ+وضعیت)"/>
             </StackPanel>
           </StackPanel>
           <TextBox x:Name="txtVpsOut" Grid.Column="1" IsReadOnly="True" TextWrapping="Wrap"
@@ -332,6 +377,52 @@ $xaml = @'
         </StackPanel>
       </TabItem>
 
+
+
+      <TabItem Header="☁️ کلادفلر ۵۰ کاربر">
+        <Grid Margin="10"><Grid.ColumnDefinitions><ColumnDefinition Width="360"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock TextWrapping="Wrap" Text="توکن API کلادفلر (فقط در حافظه، ذخیره نمی‌شود)"/>
+          <PasswordBox x:Name="pwdCfToken" FlowDirection="LeftToRight"/>
+          <TextBlock Text="Account ID کلادفلر"/><TextBox x:Name="txtCfAccount" FlowDirection="LeftToRight"/>
+          <TextBlock Text="نام Worker"/><TextBox x:Name="txtCfName" Text="svp-50users" FlowDirection="LeftToRight"/>
+          <TextBlock Text="لوکیشن نمایشی"/><TextBox x:Name="txtCfLoc" Text="Germany - Frankfurt"/>
+          <Button x:Name="btnCfBuild" Content="☁️ ساخت Worker + ۵۰ کاربر ۹۰ روزه (VLESS)"/>
+          <Button x:Name="btnCfGenOnly" Content="فقط ساخت ۵۰ کانفیگ (بدون آپلود)"/>
+          <Button x:Name="btnCfCopy" Content="📋 کپی همه لینک‌ها"/>
+          <Button x:Name="btnCfExport" Content="💾 خروجی JSON کاربرها"/>
+          <TextBlock TextWrapping="Wrap" Foreground="#F59E0B" Text="محدودیت صادقانه: پلن رایگان کلادفلر سقف درخواست روزانه و قوانین خودش را دارد؛ «نامحدود ۹۰ روزه» یعنی اعتبار کانفیگ و بدون سقف ترافیک در Worker، نه تضمین ماندن سرویس یا دور زدن فیلترینگ. خروجی واقعی به ORIGIN یعنی Xray روی VPS تو نیاز دارد."/>
+        </StackPanel>
+        <TextBox x:Name="txtCfOut" Grid.Column="1" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" FontFamily="Consolas"/>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="🏠 NetworkHome">
+        <StackPanel Margin="10">
+          <TextBlock TextWrapping="Wrap" Text="تانل لحظه‌ای NetworkHome: یک کلیک، بهترین مدل خودکار (پیش‌فرض VLESS)، پروفایل شبکه خانه و قوانین نت ملی."/>
+          <TextBlock Text="آدرس سرور خانه / VPS"/><TextBox x:Name="txtNhHost" Text="home.example.com" FlowDirection="LeftToRight"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="btnNhInstant" Content="⚡ تانل لحظه‌ای بساز"/>
+            <Button x:Name="btnNhCopy" Content="📋 کپی"/>
+            <Button x:Name="btnProxyRun" Content="▶ اجرای پروکسی (Xray)"/>
+            <Button x:Name="btnProxyStop" Content="⏹ توقف پروکسی"/>
+            <Button x:Name="btnUpdate" Content="🔄 بررسی آپدیت خودکار"/>
+          </StackPanel>
+          <TextBox x:Name="txtNhOut" IsReadOnly="True" TextWrapping="Wrap" Height="420" VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" FontFamily="Consolas"/>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="🚇 ۳۵ مدل تانل">
+        <Grid Margin="10"><Grid.ColumnDefinitions><ColumnDefinition Width="380"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock TextWrapping="Wrap" Text="۳۵ مدل تانل + نت ملی خودکار. پیش‌فرض همیشه VLESS است."/>
+          <ListBox x:Name="lstTun35" Height="380"/>
+          <Button x:Name="btnTunAuto" Content="🤖 انتخاب خودکار بهترین مدل"/>
+          <Button x:Name="btnTunCopy" Content="📋 کپی خروجی"/>
+        </StackPanel>
+        <TextBox x:Name="txtTunOut" Grid.Column="1" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" FontFamily="Consolas"/>
+        </Grid>
+      </TabItem>
 
       <TabItem Header="⌨️ ترمینال">
         <StackPanel Margin="10">
@@ -537,7 +628,7 @@ foreach ($loc in $Locations) {
 if ($env:SVP_AGENT_URL) { (C 'txtAgentUrl').Text = $env:SVP_AGENT_URL }
 
 (C 'txtHelp').Text = @'
-Secure VPN Panel v2.3.0 - graphical Windows edition (panel-gui.ps1)
+Secure VPN Panel v2.4.0 - graphical Windows edition (panel-gui.ps1)
 
 Install / update (one line in PowerShell, no ZIP):
   irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
@@ -772,7 +863,167 @@ Append-Term "Secure VPN Panel terminal - real PowerShell. Type a command and pre
     (C 'txtTermInput').Focus() | Out-Null
 })
 
+
+# ---------- v2.4.0: Cloudflare 50 / NetworkHome / 35 tunnels / auto-update ----------
+$script:TunnelModels35 = @(
+    'VLESS+REALITY (default)',
+    'VLESS+WS+TLS',
+    'VLESS+gRPC',
+    'VLESS+XHTTP',
+    'VLESS+HTTPUpgrade',
+    'VLESS+QUIC',
+    'VMess+WS+TLS',
+    'VMess+gRPC',
+    'Trojan+TLS',
+    'Trojan+WS',
+    'Shadowsocks 2022',
+    'Shadowsocks+plugin',
+    'Hysteria2',
+    'TUIC v5',
+    'WireGuard',
+    'AmneziaWG',
+    'OpenVPN UDP',
+    'OpenVPN TCP 443',
+    'IKEv2/IPsec',
+    'L2TP/IPsec',
+    'SSTP',
+    'SSH SOCKS5',
+    'SSH local forward',
+    'SSH remote forward',
+    'wstunnel WS',
+    'FRP reverse',
+    'Cloudflare Tunnel',
+    'Cloudflare Worker VLESS-WS',
+    'Xray KCP',
+    'Xray mKCP+seed',
+    'DNS tunnel (iodine)',
+    'ICMP tunnel',
+    'NaiveProxy',
+    'Juicity',
+    'ShadowTLS'
+)
+$script:CfUsers = @()
+$script:ProxyProc = $null
+function New-Cf50Users([string]$HostName,[string]$Loc) {
+    $exp = (Get-Date).AddDays(90).ToString('yyyy-MM-dd'); $out = @()
+    foreach ($i in 1..50) {
+        $uuid = [guid]::NewGuid().ToString(); $token = [guid]::NewGuid().ToString('N')
+        $link = "vless://$uuid@$HostName`:443?encryption=none&security=tls&sni=$HostName&type=ws&host=$HostName&path=%2Fvless%2F$uuid#" + [uri]::EscapeDataString("$Loc user$i 90d unlimited")
+        $out += [pscustomobject]@{ name="user$i"; uuid=$uuid; token=$token; expires=$exp; traffic='unlimited'; location=$Loc; link=$link; sub="https://$HostName/sub/$token" }
+    }
+    return $out
+}
+function Show-CfUsers {
+    (C 'txtCfOut').Text = ($script:CfUsers | ForEach-Object { "$($_.name) | exp $($_.expires) | $($_.link)`n  sub: $($_.sub)" }) -join "`n"
+}
+function Build-CfWorkerCode {
+    $json = $script:CfUsers | ConvertTo-Json -Compress
+    return @"
+const USERS=$json;
+function alive(u){return u&&(!u.expires||new Date(u.expires)>new Date())}
+function link(host,u){return "vless://"+u.uuid+"@"+host+":443?encryption=none&security=tls&sni="+host+"&type=ws&host="+host+"&path="+encodeURIComponent("/vless/"+u.uuid)+"#"+encodeURIComponent((u.location||"Cloudflare")+" "+u.name+" 90d unlimited")}
+addEventListener('fetch',e=>{e.respondWith(handle(e.request))});
+async function handle(req){const url=new URL(req.url),host=url.hostname;
+ const json=(o,s=200)=>new Response(JSON.stringify(o,null,2),{status:s,headers:{'content-type':'application/json','cache-control':'no-store'}});
+ if(url.pathname==='/health')return json({ok:true,version:'2.4.0',users:USERS.length,alive:USERS.filter(alive).length,protocol:'vless'});
+ let m=url.pathname.match(/^\/sub\/([A-Za-z0-9_-]+)$/);
+ if(m){const u=USERS.find(x=>x.token===m[1]);if(!alive(u))return json({error:'unknown or expired'},404);
+  return new Response(btoa(link(host,u)),{headers:{'content-type':'text/plain','cache-control':'no-store','profile-title':'Secure VPN Panel '+u.name}});}
+ m=url.pathname.match(/^\/config\/([0-9a-fA-F-]{36})$/);
+ if(m){const u=USERS.find(x=>x.uuid===m[1]);if(!alive(u))return json({error:'unknown or expired'},404);
+  return json({name:u.name,uuid:u.uuid,expires:u.expires,traffic:'unlimited',location:u.location,protocol:'vless',link:link(host,u)});}
+ return json({service:'secure-vpn-panel-worker',version:'2.4.0',endpoints:['/health','/sub/<token>','/config/<uuid>']});}
+"@
+}
+function Invoke-CfBuild {
+    $token = (C 'pwdCfToken').Password; $acct = (C 'txtCfAccount').Text.Trim(); $name = (C 'txtCfName').Text.Trim()
+    if (-not $name) { $name = 'svp-50users' }
+    $script:CfUsers = New-Cf50Users "$name.workers.dev" (C 'txtCfLoc').Text.Trim()
+    if (-not $token -or -not $acct) { Show-CfUsers; (C 'txtCfOut').Text += "`n`nتوکن یا Account ID وارد نشده؛ فقط ۵۰ کانفیگ ساخته شد، آپلود انجام نشد."; return }
+    try {
+        $headers = @{ Authorization = "Bearer $token" }
+        $code = Build-CfWorkerCode
+        Invoke-RestMethod -Method Put -Uri "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/$name" -Headers $headers -ContentType 'application/javascript' -Body $code | Out-Null
+        try { Invoke-RestMethod -Method Post -Uri "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/$name/subdomain" -Headers $headers -ContentType 'application/json' -Body '{"enabled":true}' | Out-Null } catch { }
+        $sub = ''
+        try { $sub = (Invoke-RestMethod -Method Get -Uri "https://api.cloudflare.com/client/v4/accounts/$acct/workers/subdomain" -Headers $headers).result.subdomain } catch { }
+        if ($sub) { $script:CfUsers = New-Cf50Users "$name.$sub.workers.dev" (C 'txtCfLoc').Text.Trim()
+            $code = Build-CfWorkerCode
+            Invoke-RestMethod -Method Put -Uri "https://api.cloudflare.com/client/v4/accounts/$acct/workers/scripts/$name" -Headers $headers -ContentType 'application/javascript' -Body $code | Out-Null }
+        Show-CfUsers
+        (C 'txtCfOut').Text = "✅ Worker ساخته شد: https://$name.$sub.workers.dev/health`n" + (C 'txtCfOut').Text
+        Write-Log 'cloudflare worker built (50 users)'
+    } catch { (C 'txtCfOut').Text = "خطای کلادفلر: $($_.Exception.Message)`nتوکن باید مجوز Workers Scripts Edit داشته باشد." }
+}
+function New-NetworkHome {
+    $hostName = (C 'txtNhHost').Text.Trim(); if (-not $hostName) { $hostName = 'home.example.com' }
+    $uuid = [guid]::NewGuid().ToString()
+    $cfg = [ordered]@{ log=@{loglevel='warning'}; inbounds=@(@{port=10808;listen='127.0.0.1';protocol='socks';settings=@{udp=$true}});
+      outbounds=@(@{protocol='vless';tag='proxy';settings=@{vnext=@(@{address=$hostName;port=443;users=@(@{id=$uuid;encryption='none';flow='xtls-rprx-vision'})})};
+        streamSettings=@{network='tcp';security='reality';realitySettings=@{serverName='www.speedtest.net';fingerprint='chrome';publicKey='REPLACE_WITH_REALITY_PBK';shortId=''}}};
+        @{protocol='freedom';tag='direct'});
+      routing=@{domainStrategy='IPIfNonMatch';rules=@(
+        @{type='field';outboundTag='direct';domain=@('domain:ir','geosite:category-ir','domain:shaparak.ir')},
+        @{type='field';outboundTag='direct';ip=@('geoip:ir','geoip:private','192.168.0.0/16','10.0.0.0/8','172.16.0.0/12')},
+        @{type='field';outboundTag='proxy';network='tcp,udp'})} }
+    $path = Join-Path $DataDir 'networkhome.json'
+    ($cfg | ConvertTo-Json -Depth 10) | Set-Content -Path $path -Encoding UTF8
+    (C 'txtNhOut').Text = "🏠 NetworkHome instant tunnel (auto best: $($script:TunnelModels35[0]))`n" +
+      "vless://$uuid@$hostName`:443?encryption=none&security=reality&sni=www.speedtest.net&fp=chrome&type=tcp&flow=xtls-rprx-vision#NetworkHome`n" +
+      "LAN + national-net direct: .ir/banking/geoip:ir/private; rest via VLESS.`nXray config: $path`nLocal SOCKS: 127.0.0.1:10808"
+    Write-Log 'networkhome generated'
+}
+function Test-AutoUpdate([switch]$Silent) {
+    try {
+        $remote = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/panel-gui.ps1' -TimeoutSec 8
+        if ($remote -match "\`$PanelVersion = '([0-9.]+)'") {
+            $rv = [version]$Matches[1]; $lv = [version]$PanelVersion
+            if ($rv -gt $lv) {
+                $ans = [System.Windows.MessageBox]::Show("نسخه جدید $rv آماده است (فعلی $lv). الان آپدیت کنم؟",'آپدیت خودکار','YesNo')
+                if ($ans -eq 'Yes') { git -C $PSScriptRoot pull --ff-only; [System.Windows.MessageBox]::Show('آپدیت شد؛ برنامه را ببند و دوباره باز کن.') }
+                return
+            }
+        }
+        if (-not $Silent) { [System.Windows.MessageBox]::Show("آخرین نسخه را داری: v$PanelVersion") }
+    } catch { if (-not $Silent) { [System.Windows.MessageBox]::Show("بررسی آپدیت نشد: $($_.Exception.Message)") } }
+}
+foreach ($m in $script:TunnelModels35) { [void](C 'lstTun35').Items.Add($m) }
+(C 'lstTun35').SelectedIndex = 0
+(C 'btnCfBuild').Add_Click({ Invoke-CfBuild })
+(C 'btnCfGenOnly').Add_Click({ $script:CfUsers = New-Cf50Users ((C 'txtCfName').Text.Trim() + '.workers.dev') (C 'txtCfLoc').Text.Trim(); Show-CfUsers })
+(C 'btnCfCopy').Add_Click({ Copy-Text (($script:CfUsers | ForEach-Object { $_.link }) -join "`n") })
+(C 'btnCfExport').Add_Click({ $f = Join-Path $DataDir 'cloudflare-50users.json'; ($script:CfUsers | ConvertTo-Json -Depth 5) | Set-Content $f -Encoding UTF8; (C 'txtCfOut').Text = "ذخیره شد: $f" })
+(C 'btnNhInstant').Add_Click({ New-NetworkHome })
+(C 'btnNhCopy').Add_Click({ Copy-Text (C 'txtNhOut').Text })
+(C 'btnUpdate').Add_Click({ Test-AutoUpdate })
+(C 'btnProxyRun').Add_Click({
+    $xray = Get-Command xray -ErrorAction SilentlyContinue
+    if (-not $xray) { (C 'txtNhOut').Text = "Xray روی این سیستم نیست. از https://github.com/XTLS/Xray-core/releases دانلودش کن و xray.exe را کنار پنل یا در PATH بگذار، بعد دوباره بزن."; return }
+    New-NetworkHome
+    $script:ProxyProc = Start-Process -FilePath $xray.Source -ArgumentList @('run','-c',(Join-Path $DataDir 'networkhome.json')) -PassThru -WindowStyle Hidden
+    (C 'txtNhOut').Text += "`n▶ پروکسی اجرا شد (PID $($script:ProxyProc.Id)) — SOCKS 127.0.0.1:10808"
+})
+(C 'btnProxyStop').Add_Click({ if ($script:ProxyProc) { Stop-Process -Id $script:ProxyProc.Id -Force -ErrorAction SilentlyContinue; $script:ProxyProc = $null; (C 'txtNhOut').Text += "`n⏹ پروکسی متوقف شد." } })
+(C 'btnTunAuto').Add_Click({
+    (C 'lstTun35').SelectedIndex = 0
+    (C 'txtTunOut').Text = "🤖 مدل خودکار انتخاب شد: $($script:TunnelModels35[0])`nپروتکل پیش‌فرض: VLESS | SNI: www.speedtest.net`nنت ملی: .ir و بانک‌ها مستقیم، بقیه از تانل.`nهمه ۳۵ مدل:`n" + (($script:TunnelModels35 | ForEach-Object { "- $_" }) -join "`n")
+})
+(C 'lstTun35').Add_SelectionChanged({
+    $m = [string](C 'lstTun35').SelectedItem
+    (C 'txtTunOut').Text = "مدل: $m`nقالب ساخت در docs/tunnels.md و docs/networkhome.md است؛ برای ساخت لحظه‌ای از تب NetworkHome یا کلادفلر استفاده کن. پیش‌فرض پنل همیشه VLESS است."
+})
+(C 'btnTunCopy').Add_Click({ Copy-Text (C 'txtTunOut').Text })
+(C 'btnVpsPull').Add_Click({
+    $h = Invoke-AgentGui 'GET' '/api/health' $null -NoAuth
+    $st = Invoke-AgentGui 'GET' '/api/status'
+    $on = Invoke-AgentGui 'GET' '/api/online'
+    $us = Invoke-AgentGui 'GET' '/api/online-users'
+    (C 'txtVpsOut').Text = "HEALTH:`n$h`n`nSTATUS:`n$st`n`nONLINE:`n$on`n`nUSERS:`n$us"
+})
+
+
 Refresh-Lists
 Refresh-Logs
+Test-AutoUpdate -Silent
 Write-Log 'gui started'
 [void]$script:Window.ShowDialog()

@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel**, kendi WireGuard sunucunuz ve VPS'iniz için ücretsiz, açık kaynaklı, çok dilli bir yönetim panelidir: kullanıcı oluşturma, yapılandırma ve QR kodları, paneli VPS'e bağlama, tünel oluşturma, abonelik bağlantıları, özel alan adı + Cloudflare ve her işletim sistemi için eksiksiz eğitimler.
 
@@ -50,7 +50,7 @@
 
 ## 🚀 Hızlı başlangıç
 
-1. Canlı paneli açın: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. Canlı paneli açın: 
 2. Sunucunuzu ve kullanıcılarınızı ekleyin, yapılandırmayı indirin veya QR'ı tarayın.
 3. Gerçek bağlantı için [tam kurulum eğitimi](docs/install-complete.md) ile ajanı VPS'inize kurun; abonelik için [alan adı + Cloudflare rehberine](docs/domain-cloudflare.md) bakın.
 

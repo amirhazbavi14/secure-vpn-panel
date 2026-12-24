@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel** 是为你自己的 WireGuard 服务器和 VPS 打造的免费开源多语言管理面板：创建用户、配置与二维码、连接 VPS、创建隧道、订阅链接、自定义域名 + Cloudflare，以及所有操作系统的完整教程。
 
@@ -50,7 +50,7 @@
 
 ## 🚀 快速开始
 
-1. 打开面板：https://amirhazbavi14.github.io/secure-vpn-panel/
+1. 打开面板：
 2. 添加服务器和用户，下载配置或扫描二维码。
 3. 按[完整安装教程](docs/install-complete.md)在 VPS 上安装代理；订阅见[域名 + Cloudflare 指南](docs/domain-cloudflare.md)。
 

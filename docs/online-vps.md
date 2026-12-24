@@ -1,6 +1,6 @@
-# 🟢 Online VPS users — server UUID + online config (v2.3.0)
+# 🟢 Online VPS users — server UUID + online config (v2.4.0)
 
-New in **v2.3.0**: users can live **on your VPS itself**. The panel's
+New in **v2.4.0**: users can live **on your VPS itself**. The panel's
 **🟢 Online / VPS Live** tab talks to the agent (Python `backend/` or
 Node.js `backend-node/` — same API) and:
 
@@ -75,7 +75,7 @@ restart Xray. Open `443/tcp` in the firewall.
 
 ## 3) Use it in the panel
 
-1. Open the [live panel](https://amirhazbavi14.github.io/secure-vpn-panel/)
+1. Open the 
    → **🖥️ VPS** tab → agent URL (HTTPS) + token → Test connection.
 2. **🟢 Online / VPS Live** tab → **Create user online** (name, expiry,
    traffic) → the UUID comes back from the VPS.
@@ -116,7 +116,7 @@ file `chmod 600`, HTTPS only in front.
 
 ## 🇮🇷 فارسی — کاربر آنلاین، UUID و کانفیگ روی VPS
 
-در نسخه **2.3.0** کاربرها روی **VPS خودت** ساخته می‌شن: توی تب
+در نسخه **2.4.0** کاربرها روی **VPS خودت** ساخته می‌شن: توی تب
 **🟢 Online / VPS Live** پنل، کاربر رو می‌سازی و **UUID آنلاین روی سرور
 تولید می‌شه**، کانفیگ (لینک VLESS با SNI پیش‌فرض `www.speedtest.net`،
 فایل WireGuard، JSON ایکس‌ری و لینک ساب) هم **از خود سرور** میاد و

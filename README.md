@@ -28,19 +28,19 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 A multilingual, open-source **management panel for your own VPN server**:
 create WireGuard users, generate configs and QR codes, connect the panel to
 your VPS, build tunnels, and follow complete tutorials for every OS.
-**New in v2.3.0 — 🟢 Online / VPS Live:** users now live **on your VPS**:
+**New in v2.4.0 — 🟢 Online / VPS Live:** users now live **on your VPS**:
 the **UUID is generated online by the server** and the **config is served
 online by the agent** — VLESS+REALITY link (default SNI
 `www.speedtest.net`), WireGuard `.conf`, Xray client JSON and a
@@ -56,7 +56,7 @@ subscription links on your domain via Cloudflare, 51-location picker,
 
 | Edition | Folder | Best for | Quick start |
 |---|---|---|---|
-| 🌐 Web panel | `index.html` | Everyone — zero install | Open the [live site](https://amirhazbavi14.github.io/secure-vpn-panel/) |
+| 🌐 Web panel | `index.html` | Everyone — zero install | Open the  |
 | 🐍 Python agent | [`backend/`](backend/README.md) | Linux VPS with Python 3 | `SVP_AGENT_TOKEN=... python3 backend/agent.py` |
 | 🟢 Node.js agent | [`backend-node/`](backend-node/README.md) | VPS already running Node 18+ | `SVP_AGENT_TOKEN=... node backend-node/agent.js` |
 | 🐘 PHP panel | [`php/`](php/README.md) | Shared PHP hosting, login + CRUD | Copy `php/config.example.php` → `config.php` |
@@ -74,7 +74,7 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 | 📊 | **Dashboard** | Users, active/expired/disabled counts, servers, expiring-soon warnings |
 | 👥 | **User & server management** | Bulk create, CSV import/export, plans, search/filter, expiry countdown |
 | 🖥️ | **VPS connection** | Live status, peers, traffic; push users to the server (Python or Node agent) |
-| 🟢 | **Online / VPS Live (v2.3.0)** | Users stored on the VPS, **server-generated UUID**, online VLESS/WireGuard/Xray config + subscription, live online status |
+| 🟢 | **Online / VPS Live (v2.4.0)** | Users stored on the VPS, **server-generated UUID**, online VLESS/WireGuard/Xray config + subscription, live online status |
 | 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR |
 | ⚡ | **Xray** | VLESS+REALITY (default SNI `www.speedtest.net`), VMess, Trojan, Shadowsocks links + full server config generator, install script |
 | 🛒 | **Sales panel** | Plans, orders/invoices, coupons, resellers + commission, free trials, renewals, revenue dashboard, storefront/customer templates |
@@ -90,7 +90,7 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 ## 🖼️ Panel preview
 
 <p align="center">
-  <img src="assets/panel-preview.svg" alt="Secure VPN Panel v2.3.0 preview — dashboard and Online VPS Live tab" width="100%">
+  <img src="assets/panel-preview.svg" alt="Secure VPN Panel v2.4.0 preview — dashboard and Online VPS Live tab" width="100%">
 </p>
 
 ## 🚀 Quick start
@@ -160,7 +160,7 @@ The VPS token is asked interactively and never saved (or set
 still needs your own VPS with the agent + Xray/WireGuard
 ([online VPS guide](docs/online-vps.md)).
 
-Optional alternative: the [web panel](https://amirhazbavi14.github.io/secure-vpn-panel/)
+Optional alternative: the 
 also exists, but the graphical panel above is the main Windows path.
 Full server setup: [complete installation tutorial](docs/install-complete.md).
 
@@ -211,3 +211,78 @@ MD files** (README EN/FA, CHANGELOG, ROADMAP) — see
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 Licensed under [MIT](LICENSE); the bundled QR generator is by Kazuhiko Arase (MIT).
+
+---
+
+## ☁️🏠 v2.4.0 — Graphical complete: Cloudflare 50 users · NetworkHome · 35 tunnels · auto-update
+
+**Default protocol everywhere: VLESS** (REALITY, SNI `www.speedtest.net`; WS+TLS on Cloudflare).
+
+### Install from terminal (one line, no ZIP) + auto-update
+```powershell
+irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
+```
+Installs the graphical Windows panel, creates the **Secure VPN Panel** Desktop/Start Menu shortcut, and a daily **auto-update** scheduled task (no admin). GUI and terminal also check GitHub for a new version and can update with one click / `.\panel.ps1 update` (`install`, `self-update`).
+
+### ☁️ Cloudflare Worker — 50 users, 90 days, free
+GUI tab **☁️ کلادفلر ۵۰ کاربر**: enter your Cloudflare API token (memory only, never saved) + Account ID → **Build** uploads a Worker via the Cloudflare API and generates **50 VLESS configs** (UUID + subscription token each, **90-day expiry**, unlimited-traffic label) with copy/export. Full guide: [docs/cloudflare-worker-50users.md](docs/cloudflare-worker-50users.md). Honest limits: free-plan daily request limits + Cloudflare ToS; a bare Worker is not a VPN exit — set ORIGIN to your VPS.
+
+### 🏠 NetworkHome instant tunnel
+One click auto-picks the best model (VLESS default), builds the home LAN profile + national-network split + Xray config, and can run/stop the local proxy. Guide: [docs/networkhome.md](docs/networkhome.md).
+
+### 🚇 35 tunnel models (auto-select)
+| # | Model | Status |
+|---|---|---|
+| 1 | VLESS+REALITY (default) | ✅ default |
+| 2 | VLESS+WS+TLS | generator/template |
+| 3 | VLESS+gRPC | generator/template |
+| 4 | VLESS+XHTTP | generator/template |
+| 5 | VLESS+HTTPUpgrade | generator/template |
+| 6 | VLESS+QUIC | generator/template |
+| 7 | VMess+WS+TLS | generator/template |
+| 8 | VMess+gRPC | generator/template |
+| 9 | Trojan+TLS | generator/template |
+| 10 | Trojan+WS | generator/template |
+| 11 | Shadowsocks 2022 | generator/template |
+| 12 | Shadowsocks+plugin | generator/template |
+| 13 | Hysteria2 | generator/template |
+| 14 | TUIC v5 | generator/template |
+| 15 | WireGuard | generator/template |
+| 16 | AmneziaWG | generator/template |
+| 17 | OpenVPN UDP | generator/template |
+| 18 | OpenVPN TCP 443 | generator/template |
+| 19 | IKEv2/IPsec | generator/template |
+| 20 | L2TP/IPsec | generator/template |
+| 21 | SSTP | generator/template |
+| 22 | SSH SOCKS5 | generator/template |
+| 23 | SSH local forward | generator/template |
+| 24 | SSH remote forward | generator/template |
+| 25 | wstunnel WS | generator/template |
+| 26 | FRP reverse | generator/template |
+| 27 | Cloudflare Tunnel | generator/template |
+| 28 | Cloudflare Worker VLESS-WS | generator/template |
+| 29 | Xray KCP | generator/template |
+| 30 | Xray mKCP+seed | generator/template |
+| 31 | DNS tunnel (iodine) | generator/template |
+| 32 | ICMP tunnel | generator/template |
+| 33 | NaiveProxy | generator/template |
+| 34 | Juicity | generator/template |
+| 35 | ShadowTLS | generator/template |
+
+### 🇮🇷 National network
+Domestic `.ir`/banking/`geoip:ir`/LAN direct, everything else via VLESS — in GUI, web panel, NetworkHome and proxy profile.
+
+### 💻 Terminal commands (new in v2.4.0)
+| Command | What it does |
+|---|---|
+| `.\panel.ps1 install` | Install/update from terminal |
+| `.\panel.ps1 update` / `self-update` | Check GitHub + pull newest version |
+| `.\panel.ps1 cf-50 -HostName svp.name.workers.dev` | 50 Cloudflare users, 90 days, VLESS |
+| `.\panel.ps1 networkhome -HostName home.example.com` | Instant NetworkHome tunnel |
+| `.\panel.ps1 tunnels35` | List 35 tunnel models |
+| `.\panel.ps1 national` | National-network split rules |
+| `.\panel.ps1 proxy` | Strongest proxy profile summary |
+
+Locations: complete 51-location picker in GUI/web. VPS pull: GUI **⬇️ کشیدن همه از VPS** fetches health+status+online+users+configs from your agent.
+
+> Note: the GitHub Pages website was deleted in v2.4.0 at the owner's request — only the program remains (GUI + terminal + agents + Cloudflare Worker).

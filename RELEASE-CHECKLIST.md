@@ -18,4 +18,4 @@ No release ships with stale docs. Before pushing any update, check:
 - [ ] No real tokens, keys, IPs or credentials in the repo.
 - [ ] Google verification meta still in `index.html`.
 - [ ] Push, then read back key files from GitHub and check the live site:
-      https://amirhazbavi14.github.io/secure-vpn-panel/
+      

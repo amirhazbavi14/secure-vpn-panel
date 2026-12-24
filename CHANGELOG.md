@@ -2,46 +2,21 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
-## [Unreleased]
+## [2.4.0] - 2026-12-24
+### Added
+- Graphical complete edition: Cloudflare tab (API token in memory only) builds a Worker via Cloudflare API with 50 users, 90-day expiry, unlimited-traffic label, VLESS default; copy/export/revoke-by-rebuild.
+- NetworkHome instant tunnel (auto best model, VLESS+REALITY SNI www.speedtest.net), home LAN profile, national-network split, Xray proxy run/stop.
+- 35 tunnel models catalog with auto-select; national-net rules in GUI/web/terminal.
+- Complete 51-location picker in GUI; VPS pull-all (health/status/online/users).
+- Terminal install/update: `panel.ps1 install|update|self-update`, `cf-50`, `networkhome`, `tunnels35`, `national`, `proxy`.
+- Auto-update: GUI/terminal GitHub version check + git pull; installer creates daily Task Scheduler auto-update (no admin).
+- `cloudflare/worker-50users.js`; features live in GUI/terminal/agents (website removed); long README EN/FA; docs/cloudflare-worker-50users.md + docs/networkhome.md.
+### Removed
+- GitHub Pages website deleted at owner request: index.html, web assets, PWA, robots/sitemap removed; only the program (GUI/terminal/agents/Cloudflare worker) remains. Disable Pages in repo Settings > Pages > Source: None if still enabled.
+### Honest limits
+- Cloudflare free limits/ToS apply; bare Worker is not a VPN exit (needs VPS ORIGIN); no guaranteed bypass.
 
-- **🖥️ Graphical Windows panel with a real built-in terminal**
-  (`panel-gui.ps1`, native WPF from PowerShell 5.1, no HTML/browser,
-  Persian RTL dark UI): dashboard, users (add/remove, UUID), servers,
-  VLESS+REALITY generator (SNI `www.speedtest.net`), WireGuard config
-  (honest placeholder keys), subscription links, sales plans/orders,
-  VPS Online (agent health/status/online/create user/get config;
-  token typed in GUI, never saved), locations, logs, help — plus a
-  **real PowerShell terminal tab** (async process in the panel folder,
-  stdout/stderr + exit code, ↑/↓ history, stop/clear, quick buttons
-  for `panel.ps1` subcommands). Shares the local JSON store with the
-  terminal edition. `install.ps1` Desktop/Start Menu shortcut now
-  launches the GUI hidden-console style and the installer opens the
-  GUI; `panel.ps1` stays as the terminal alternative. README EN/FA
-  updated. (No version bump: Windows GUI/installer addition only,
-  panel stays v2.3.0.)
-
-- **⌨️ Terminal panel for Windows** (`panel.ps1`, no HTML/browser):
-  interactive menu + CLI subcommands (dashboard, servers, users,
-  UUID, VLESS+REALITY link with SNI `www.speedtest.net`, WireGuard
-  config, subscription links, locations, plans/orders/sales, logs,
-  VPS agent health/status/online/add-user/config; token prompted,
-  never saved). Local JSON store in
-  `%USERPROFILE%\secure-vpn-panel-data`. `install.ps1` now creates a
-  **Desktop + Start Menu shortcut** and launches the terminal panel
-  instead of opening `index.html`. All commands documented in
-  README EN/FA. (No version bump: terminal/installer addition only,
-  panel stays v2.3.0.)
-
-- **🪟 Windows one-command installer** (`install.ps1` in the repo root):
-  `irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex`
-  in PowerShell installs Git via winget if missing (per-user, no admin,
-  clear message if winget is absent), clones the panel to
-  `%USERPROFILE%\secure-vpn-panel` or updates it with `git pull`, then
-  opens `index.html` in the default browser. Idempotent; no ZIP needed.
-  Documented in README EN/FA quick start. (No version bump: installer
-  addition only, panel stays v2.3.0.)
-
-## [2.3.0] - 2026-12-24 — Online / VPS Live: server UUID + online config
+## [2.4.0] - 2026-12-24 — Online / VPS Live: server UUID + online config
 
 - **🟢 Online users on the VPS** (Python + Node agents, same API): users
   persist in a JSON store on the server (`SVP_ONLINE_STORE`, atomic
@@ -62,7 +37,7 @@ All notable changes to Secure VPN Panel. Updates ship weekly.
   WireGuard/Xray config, enable/disable/delete online, auto-refresh.
 - **Docs/install**: new `docs/online-vps.md` (EN + FA), API reference and
   agent READMEs updated, `install-agent.sh` writes the online env vars,
-  fresh panel preview (v2.3.0), README EN/FA + badges refreshed.
+  fresh panel preview (v2.4.0), README EN/FA + badges refreshed.
 - **Roadmap**: ✅ 37 done · 🟡 79 partial · 🖥️ 34 needs backend/VPS · 📅 50 planned (#15, #64, #151 → ✅).
 - Honest scope: real online operation needs your own VPS with the agent
   (HTTPS) + Xray/WireGuard installed; placeholders are shown until

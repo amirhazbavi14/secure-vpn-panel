@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Secure VPN Panel - terminal edition for Windows (no HTML, no browser).
 
@@ -22,7 +22,7 @@
 #>
 
 $ErrorActionPreference = 'Stop'
-$PanelVersion = '2.3.0'
+$PanelVersion = '2.4.0'
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try {
@@ -200,6 +200,16 @@ Commands:
   sales                        Sales summary (revenue, orders by status)
 
   logs [-Lines 50]             Show recent panel log lines
+
+Install / auto-update (v2.4.0):
+  install                      Install/update from terminal (git pull + shortcuts)
+  update | self-update         Check GitHub and pull the newest version
+  cf-50 -HostName svp.name.workers.dev [-Location "Germany - Frankfurt"]
+                               50 Cloudflare users, 90 days, VLESS links
+  networkhome -HostName home.example.com   Instant NetworkHome tunnel + national split
+  tunnels35                    List the 35 tunnel models (VLESS default)
+  national                     National-network split rules (Iran domestic direct)
+  proxy                        Strongest proxy profile (Xray VLESS) summary
 
 VPS agent (online, token asked interactively, never saved):
   vps-health  -Url https://agent.example.com
@@ -517,6 +527,35 @@ function Show-Menu($Data) {
 
 # ---------- main ----------
 $parsed = Parse-Args $args
+
+# ---------- v2.4.0 terminal install/update + cloudflare/networkhome ----------
+function Cmd-SelfUpdate {
+    $dir = $PSScriptRoot; if (-not $dir) { $dir = Join-Path $env:USERPROFILE 'secure-vpn-panel' }
+    try {
+        $remote = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/panel.ps1' -TimeoutSec 10
+        if ($remote -match "\$PanelVersion = '([0-9.]+)'") { Write-Host "Local v$PanelVersion | GitHub v$($Matches[1])" }
+    } catch { Write-Host "Version check failed: $($_.Exception.Message)" -ForegroundColor Yellow }
+    if (Test-Path (Join-Path $dir '.git')) { git -C $dir pull --ff-only; Write-Host 'Updated. Restart the panel.' -ForegroundColor Green }
+    else { Write-Host 'Not a git checkout. Run: irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex' }
+}
+function Cmd-Cf50($Opts) {
+    $hostName = Get-Opt $Opts 'HostName' 'svp.example.workers.dev'
+    $loc = Get-Opt $Opts 'Location' 'Cloudflare'
+    $exp = (Get-Date).AddDays(90).ToString('yyyy-MM-dd')
+    foreach ($i in 1..50) {
+        $uuid = New-Uuid; $token = [guid]::NewGuid().ToString('N')
+        Write-Host "user$i | exp $exp | vless://$uuid@$hostName`:443?encryption=none&security=tls&sni=$hostName&type=ws&host=$hostName&path=%2Fvless%2F$uuid#$loc user$i 90d unlimited"
+        Write-Host "  sub: https://$hostName/sub/$token"
+    }
+    Write-Host 'Upload via GUI Cloudflare tab (token) or cloudflare/worker-50users.js. Free CF limits/ToS apply.'
+}
+function Cmd-NetworkHome($Opts) {
+    $hostName = Get-Opt $Opts 'HostName' 'home.example.com'; $uuid = New-Uuid
+    Write-Host "NetworkHome instant tunnel (auto best: VLESS+REALITY, SNI www.speedtest.net)"
+    Write-Host "vless://$uuid@$hostName`:443?encryption=none&security=reality&sni=www.speedtest.net&fp=chrome&type=tcp&flow=xtls-rprx-vision#NetworkHome"
+    Write-Host 'LAN 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12 + national .ir/banking direct; rest via VLESS. Local SOCKS 127.0.0.1:10808 (xray run -c networkhome.json).'
+}
+
 $command = 'menu'
 if ($parsed.Positional.Count -gt 0) { $command = ([string]$parsed.Positional[0]).ToLower() }
 $opts = $parsed.Opts
@@ -557,6 +596,14 @@ switch ($command) {
         if (Test-Path $LogFile) { Get-Content $LogFile -Tail $lines -Encoding UTF8 }
         else { Write-Host 'No logs yet.' }
     }
+    'install'       { Cmd-SelfUpdate }
+    'update'        { Cmd-SelfUpdate }
+    'self-update'   { Cmd-SelfUpdate }
+    'cf-50'         { Cmd-Cf50 $opts }
+    'networkhome'   { Cmd-NetworkHome $opts }
+    'tunnels35'     { @('VLESS+REALITY (default)','VLESS+WS+TLS','VLESS+gRPC','VLESS+XHTTP','VLESS+HTTPUpgrade','VLESS+QUIC','VMess+WS+TLS','VMess+gRPC','Trojan+TLS','Trojan+WS','Shadowsocks 2022','Shadowsocks+plugin','Hysteria2','TUIC v5','WireGuard','AmneziaWG','OpenVPN UDP','OpenVPN TCP 443','IKEv2/IPsec','L2TP/IPsec','SSTP','SSH SOCKS5','SSH local forward','SSH remote forward','wstunnel WS','FRP reverse','Cloudflare Tunnel','Cloudflare Worker VLESS-WS','Xray KCP','Xray mKCP+seed','DNS tunnel (iodine)','ICMP tunnel','NaiveProxy','Juicity','ShadowTLS') | ForEach-Object { Write-Host $_ } }
+    'national'      { Write-Host 'Direct (national): domain:ir, geosite:category-ir, geoip:ir, shaparak.ir, banking .ir, private LAN. Proxy: everything else via VLESS (default).' }
+    'proxy'         { Write-Host 'Strongest proxy profile: Xray VLESS+REALITY (SNI www.speedtest.net), sniffing, mux off for Vision, fragment optional, routing national-split, SOCKS 127.0.0.1:10808. GUI NetworkHome tab runs/stops it.' }
     'vps-health'    { Cmd-Vps $command $opts }
     'vps-status'    { Cmd-Vps $command $opts }
     'vps-online'    { Cmd-Vps $command $opts }

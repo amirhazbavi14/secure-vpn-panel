@@ -28,14 +28,14 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-blue?style=for-the-badge">
+  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="40 programming languages" src="https://img.shields.io/badge/programming-40-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
+<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **Secure VPN Panel** is een gratis, open-source, meertalig beheerpaneel voor je eigen WireGuard-server en VPS: gebruikers, configs en QR-codes, VPS-verbinding, tunnels, abonnementslinks, eigen domein + Cloudflare en complete tutorials voor elk OS.
 
@@ -50,7 +50,7 @@
 
 ## 🚀 Snel starten
 
-1. Open het paneel: https://amirhazbavi14.github.io/secure-vpn-panel/
+1. Open het paneel: 
 2. Voeg server en gebruikers toe, download de config of scan de QR.
 3. Installeer de agent op je VPS met de [complete tutorial](docs/install-complete.md); abonnementen: [domein + Cloudflare gids](docs/domain-cloudflare.md).
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     One-command installer for Secure VPN Panel on Windows.
 
@@ -145,11 +145,23 @@ try {
         Write-Host "You can still run: powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$GuiFile`""
     }
 
+
+    # Daily auto-update (no admin): git pull in the panel folder.
+    try {
+        $gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
+        if ($gitExe) {
+            $action = New-ScheduledTaskAction -Execute $gitExe -Argument "-C `"$DestDir`" pull --ff-only"
+            $trigger = New-ScheduledTaskTrigger -Daily -At 12:00
+            Register-ScheduledTask -TaskName 'Secure VPN Panel Auto-Update' -Action $action -Trigger $trigger -Force | Out-Null
+            Write-Step 'Daily auto-update task created (Secure VPN Panel Auto-Update).'
+        }
+    } catch { Write-Host "Auto-update task skipped: $($_.Exception.Message)" -ForegroundColor Yellow }
+
     Write-Host ''
     Write-Host 'Done! Secure VPN Panel (graphical) is installed in:' -ForegroundColor Green
     Write-Host "  $DestDir"
     Write-Host 'Double-click "Secure VPN Panel" on your Desktop to open the graphical panel.'
-    Write-Host 'Run the same install command any time to update it.'
+    Write-Host 'Auto-update: daily task + GUI/terminal update check. Manual: .\panel.ps1 update'
     Write-Host 'Terminal alternative: panel.ps1 (all commands in README.md / README.fa.md).'
     Write-Host 'Note: the panel alone does not provide a VPN - connect your own VPS (vps-status).'
     Write-Host ''

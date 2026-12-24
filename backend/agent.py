@@ -71,7 +71,7 @@ from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))
@@ -285,7 +285,7 @@ def safe_sub_title(entry, filename):
     return "base64:" + base64.b64encode(title.encode("utf-8")).decode("ascii")
 
 
-# -- online users / UUID / config (v2.3.0) --------------------------------
+# -- online users / UUID / config (v2.4.0) --------------------------------
 # Users live ON the VPS in a JSON store, so the UUID and the config are
 # generated and served online by the server itself, not by the browser.
 
@@ -606,7 +606,7 @@ class Handler(BaseHTTPRequestHandler):
             if hmac.compare_digest(given_hash, known_hash):
                 entry = value  # no early break
         if entry is None:
-            entry = online_sub_entry(given_token)  # v2.3.0: online store
+            entry = online_sub_entry(given_token)  # v2.4.0: online store
         if entry is None:
             audit("sub-fetch", f"fail format={log_format}")
             self.send_sub_text(404, "not found\n")
