@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     One-command installer for Secure VPN Panel on Windows.
 
