@@ -9,7 +9,10 @@ Security model (read docs/vps-connection.md):
   It is never hard-coded and never committed to git.
 - Binds to 127.0.0.1 by default. Put it behind an HTTPS reverse proxy
   (Caddy/Nginx) before exposing it; never expose it plain to the internet.
-- Every request needs `Authorization: Bearer <token>` (constant-time compare).
+- Every API request needs `Authorization: Bearer <token>` (constant-time
+  compare). The only public routes are `/api/health` and `/sub/<token>`,
+  where the unguessable subscription token in the path is itself the
+  secret (also constant-time compared).
 - Basic per-IP rate limiting and an append-only audit log.
 - CORS is restricted to SVP_CORS_ORIGINS (comma-separated); default: none.
 
@@ -20,6 +23,14 @@ Endpoints:
   POST   /api/peers             -> add peer {public_key, allowed_ips, name?}
   DELETE /api/peers/<pubkey>    -> remove peer (URL-encode the key)
   GET    /api/logs              -> recent audit-log entries (token required)
+  GET    /sub/<token>           -> subscription body (public; token = secret)
+                                   ?format=plain|clash|singbox (default plain)
+
+Subscriptions come from SVP_SUB_TOKENS_JSON (inline JSON) and/or the
+SVP_SUB_FILE JSON file: an object mapping token -> {body, bodyClash?,
+bodySingbox?, upload, download, total, expire, filename, title?}.
+The map is re-read on every /sub fetch, so edits apply without a
+restart. Never commit real subscription tokens; serve over HTTPS.
 
 WireGuard is driven through the `wg` CLI when available; when it is not
 (e.g. local testing), status/peers degrade gracefully with
@@ -27,6 +38,8 @@ WireGuard is driven through the `wg` CLI when available; when it is not
 Adding/removing peers applies to the running interface (`wg set`) and,
 when SVP_WG_CONF points at a writable wg0.conf, persists there too.
 """
+import base64
+import hashlib
 import hmac
 import json
 import os
@@ -37,9 +50,9 @@ import sys
 import time
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))
@@ -48,6 +61,8 @@ WG_CONF = os.environ.get("SVP_WG_CONF", "")  # e.g. /etc/wireguard/wg0.conf
 AUDIT_LOG = os.environ.get("SVP_AUDIT_LOG", "")  # e.g. /var/log/svp-agent.log
 CORS_ORIGINS = [o.strip() for o in os.environ.get("SVP_CORS_ORIGINS", "").split(",") if o.strip()]
 RATE_LIMIT = int(os.environ.get("SVP_RATE_LIMIT", "60"))  # requests / minute / IP
+SUB_TOKENS_JSON = os.environ.get("SVP_SUB_TOKENS_JSON", "")  # inline token map JSON
+SUB_FILE = os.environ.get("SVP_SUB_FILE", "")  # path to token map JSON file
 STARTED = time.time()
 
 _hits = defaultdict(deque)
@@ -149,6 +164,79 @@ def persist_peer(public_key, allowed_ips, name, remove=False):
         return f"error: {exc}"
 
 
+# -- subscription endpoint (/sub/<token>) --------------------------------
+
+SUB_FORMATS = ("plain", "clash", "singbox")
+
+
+def load_sub_tokens():
+    """Token map from SVP_SUB_FILE, overridden/extended by SVP_SUB_TOKENS_JSON.
+
+    Re-read per fetch so rotation needs no restart. A broken source is
+    audit-logged by source name only (never its contents) and treated as
+    empty, so a config typo yields 404s instead of a crash or a leak.
+    """
+    token_map = {}
+
+    def merge(raw, source):
+        if not raw:
+            return
+        try:
+            parsed = json.loads(raw)
+            if not isinstance(parsed, dict):
+                raise ValueError("not an object")
+            token_map.update(parsed)
+        except (ValueError, TypeError):
+            audit("sub-config-error", f"source={source}")
+
+    if SUB_FILE:
+        try:
+            with open(SUB_FILE, encoding="utf-8") as fh:
+                merge(fh.read(), "file")
+        except OSError:
+            audit("sub-config-error", "source=file")
+    merge(SUB_TOKENS_JSON, "env")
+    return token_map
+
+
+def sub_int(value):
+    try:
+        if isinstance(value, bool):
+            return 0
+        if isinstance(value, int):
+            return value if value > 0 else 0
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        return 0
+    return int(number) if number > 0 else 0
+
+
+def sub_pick(entry, keys):
+    for key in keys:
+        if isinstance(entry.get(key), str) and entry[key] != "":
+            return entry[key]
+    return ""
+
+
+def safe_sub_filename(name, fmt):
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", str(name or "").replace("\\", "/").split("/")[-1])
+    cleaned = cleaned.strip(".-")[:100].strip(".-")
+    if cleaned:
+        return cleaned
+    return {"clash": "clash.yaml", "singbox": "singbox.json"}.get(fmt, "subscription.txt")
+
+
+def safe_sub_title(entry, filename):
+    title = sub_pick(entry, ("title", "profileTitle", "name")).strip()[:100]
+    if not title:
+        title = re.sub(r"\.[^.]*$", "", filename) or "Secure VPN Panel"
+    # Header values must be ASCII; non-ASCII titles use the base64: form
+    # subscription clients understand.
+    if all(0x20 <= ord(ch) <= 0x7E for ch in title):
+        return title
+    return "base64:" + base64.b64encode(title.encode("utf-8")).decode("ascii")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "SVPAgent/" + VERSION
 
@@ -196,6 +284,70 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
+    def send_sub_text(self, code, text, extra_headers=None):
+        body = text.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def handle_sub(self, given_token, format_raw):
+        # Public route: the token in the path is the secret, so there is
+        # no Bearer check — but rate limiting still applies, the compare
+        # is constant-time over every known token, and the audit log
+        # records only ok/fail + format, never the token (or client IP).
+        fmt = str(format_raw or "plain").lower()
+        log_format = fmt if fmt in SUB_FORMATS else "invalid"
+        if self.rate_limited():
+            audit("sub-fetch", f"fail format={log_format}")
+            self.send_sub_text(429, "rate limited\n")
+            return
+        given_hash = hashlib.sha256(str(given_token or "").encode("utf-8")).digest()
+        entry = None
+        for known, value in load_sub_tokens().items():
+            known_hash = hashlib.sha256(str(known).encode("utf-8")).digest()
+            if hmac.compare_digest(given_hash, known_hash):
+                entry = value  # no early break
+        if entry is None:
+            audit("sub-fetch", f"fail format={log_format}")
+            self.send_sub_text(404, "not found\n")
+            return
+        if fmt not in SUB_FORMATS:
+            audit("sub-fetch", "fail format=invalid")
+            self.send_sub_text(400, "format must be plain, clash or singbox\n")
+            return
+        if isinstance(entry, str):
+            entry = {"body": entry}  # shorthand
+        if not isinstance(entry, dict):
+            entry = {}
+        if fmt == "clash":
+            body = sub_pick(entry, ("bodyClash", "body_clash", "body"))
+        elif fmt == "singbox":
+            body = sub_pick(entry, ("bodySingbox", "body_singbox", "body"))
+        else:
+            body = sub_pick(entry, ("body",))
+        if not body:
+            audit("sub-fetch", f"fail format={fmt}")
+            self.send_sub_text(404, "not found\n")
+            return
+        filename = safe_sub_filename(sub_pick(entry, ("filename",)), fmt)
+        userinfo = (
+            f"upload={sub_int(entry.get('upload'))}; download={sub_int(entry.get('download'))}; "
+            f"total={sub_int(entry.get('total'))}; expire={sub_int(entry.get('expire'))}"
+        )
+        audit("sub-fetch", f"ok format={fmt}")
+        self.send_sub_text(200, body, {
+            "subscription-userinfo": userinfo,
+            "profile-title": safe_sub_title(entry, filename),
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        })
+
     # -- routes ----------------------------------------------------------
     def _safe(self, fn):
         try:
@@ -203,7 +355,10 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception as exc:  # never crash the agent on one bad request
-            audit("error", f"{self.command} {self.path}: {type(exc).__name__}: {exc}")
+            # Redact subscription tokens: /sub/<token> must never reach the log.
+            safe_path = re.sub(r"/sub/[^/?\s]*", "/sub/[redacted]", str(self.path))
+            safe_path = re.sub(r"([?&]sub=)[^&\s]*", r"\1[redacted]", safe_path)
+            audit("error", f"{self.command} {safe_path}: {type(exc).__name__}: {exc}")
             try:
                 self.send_json(500, {"ok": False, "error": "internal agent error (see /api/logs)"})
             except Exception:
@@ -224,7 +379,15 @@ class Handler(BaseHTTPRequestHandler):
         self._safe(self._do_GET)
 
     def _do_GET(self):
-        path = urlparse(self.path).path.rstrip("/") or "/"
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/") or "/"
+        if path == "/sub" or path.startswith("/sub/"):
+            # Subscription fetch: public, token in path (see handle_sub).
+            raw_token = "" if path == "/sub" else path[len("/sub/"):]
+            token = unquote(raw_token) if raw_token and "/" not in raw_token else ""
+            fmt = parse_qs(parsed.query).get("format", ["plain"])[0]
+            self.handle_sub(token, fmt)
+            return
         if path in ("/", "/api/health"):
             # Health is intentionally public and reveals nothing sensitive.
             self.send_json(200, {"ok": True, "service": "secure-vpn-panel-agent", "version": VERSION})

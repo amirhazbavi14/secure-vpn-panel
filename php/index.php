@@ -1,6 +1,6 @@
 <?php
 /**
- * Secure VPN Panel — PHP edition v2.0.0
+ * Secure VPN Panel — PHP edition v2.1.0
  * Single-file panel for shared hosting / VPS. PHP 8+, no Composer,
  * no external libraries. Data lives in a flock-protected JSON file
  * (see config.php 'data_file'); PDO/SQLite would be an alternative
@@ -14,11 +14,188 @@
  *    pasted in (generate with `wg genkey` / `wg pubkey` / `wg genpsk`
  *    or the web panel) and validated as 44-char base64 here.
  *  - Traffic / device limits and expiry are records, not enforcement.
+ *  - Subscription links (?sub=<token> / /sub/<token>, see below) serve
+ *    the bodies you put in subs.json; they do not create VPN accounts.
  */
 
 declare(strict_types=1);
 
-const PANEL_VERSION = '2.0.0';
+const PANEL_VERSION = '2.1.0';
+
+/* ------------------------------------------------------------------ */
+/* Subscription endpoint (public; the token in the URL is the secret)  */
+/*                                                                     */
+/*   GET index.php?sub=<token>[&format=plain|clash|singbox]            */
+/*   GET /sub/<token>[?format=...]   (needs a rewrite to index.php,    */
+/*                                    see README.md)                   */
+/*                                                                     */
+/* Token map: subs.json next to this file (copy subs.example.json),    */
+/* or the SVP_SUB_FILE path / SVP_SUB_TOKENS_JSON env vars. Format:    */
+/*   {"<token>": {"body": "...", "bodyClash": "...",                   */
+/*                "bodySingbox": "...", "upload": 0, "download": 0,    */
+/*                "total": 0, "expire": 0, "filename": "vpn.txt",      */
+/*                "title": "My VPN"}}                                  */
+/* Handled before config/session/login on purpose: subscription        */
+/* clients have no session, and the unguessable token is the           */
+/* credential (hash_equals compared, 404 for unknown tokens). The      */
+/* audit line goes to the PHP error log with ok/fail + format only —   */
+/* never the token. subs.json must never be web-downloadable: the      */
+/* bundled .htaccess denies it on Apache; add the Nginx rule from      */
+/* README.md, or point SVP_SUB_FILE outside the web root.              */
+/* ------------------------------------------------------------------ */
+
+function svp_sub_int($value): int
+{
+    if (is_bool($value) || !is_numeric($value)) {
+        return 0;
+    }
+    $number = (float)$value;
+    return $number > 0 ? (int)floor($number) : 0;
+}
+
+function svp_sub_pick(array $entry, array $keys): string
+{
+    foreach ($keys as $key) {
+        if (isset($entry[$key]) && is_string($entry[$key]) && $entry[$key] !== '') {
+            return $entry[$key];
+        }
+    }
+    return '';
+}
+
+function svp_sub_filename(string $name, string $format): string
+{
+    $base = basename(str_replace('\\', '/', $name));
+    $cleaned = (string)preg_replace('#[^A-Za-z0-9._-]+#', '-', $base);
+    $cleaned = trim(substr(trim($cleaned, '.-'), 0, 100), '.-');
+    if ($cleaned !== '') {
+        return $cleaned;
+    }
+    return $format === 'clash' ? 'clash.yaml' : ($format === 'singbox' ? 'singbox.json' : 'subscription.txt');
+}
+
+function svp_sub_title(array $entry, string $filename): string
+{
+    $title = trim(mb_substr(svp_sub_pick($entry, ['title', 'profileTitle', 'name']), 0, 100, 'UTF-8'));
+    if ($title === '') {
+        $title = (string)preg_replace('/\.[^.]*$/', '', $filename);
+        if ($title === '') {
+            $title = 'Secure VPN Panel';
+        }
+    }
+    // Header values must be ASCII; non-ASCII titles use the base64: form
+    // subscription clients understand.
+    if (preg_match('/[^\x20-\x7E]/', $title) === 1) {
+        return 'base64:' . base64_encode($title);
+    }
+    return $title;
+}
+
+function svp_sub_send(int $code, string $body, array $extraHeaders = []): void
+{
+    http_response_code($code);
+    header('Content-Type: text/plain; charset=UTF-8');
+    header('Content-Length: ' . strlen($body));
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    foreach ($extraHeaders as $name => $value) {
+        header($name . ': ' . $value);
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        echo $body;
+    }
+    exit;
+}
+
+function svp_handle_sub(string $givenToken): void
+{
+    $formatRaw = $_GET['format'] ?? 'plain';
+    $format = is_string($formatRaw) ? strtolower($formatRaw) : 'invalid';
+    $logFormat = in_array($format, ['plain', 'clash', 'singbox'], true) ? $format : 'invalid';
+
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        error_log('svp sub-fetch fail format=' . $logFormat);
+        svp_sub_send(405, "method not allowed\n");
+    }
+
+    // Token map: file first, env JSON overrides/extends it (same as agents).
+    $tokens = [];
+    $subFile = (string)(getenv('SVP_SUB_FILE') ?: (__DIR__ . '/subs.json'));
+    if (is_file($subFile)) {
+        $decoded = json_decode((string)@file_get_contents($subFile), true);
+        if (is_array($decoded)) {
+            $tokens = $decoded;
+        } else {
+            error_log('svp sub-config-error source=file');
+        }
+    }
+    $envJson = (string)(getenv('SVP_SUB_TOKENS_JSON') ?: '');
+    if ($envJson !== '') {
+        $decoded = json_decode($envJson, true);
+        if (is_array($decoded)) {
+            $tokens = array_merge($tokens, $decoded);
+        } else {
+            error_log('svp sub-config-error source=env');
+        }
+    }
+
+    $entry = null;
+    foreach ($tokens as $known => $value) {
+        if (hash_equals((string)$known, $givenToken)) {
+            $entry = $value; // no early break: compare against every token
+        }
+    }
+    if ($entry === null) {
+        error_log('svp sub-fetch fail format=' . $logFormat);
+        svp_sub_send(404, "not found\n");
+    }
+    if ($logFormat === 'invalid') {
+        error_log('svp sub-fetch fail format=invalid');
+        svp_sub_send(400, "format must be plain, clash or singbox\n");
+    }
+    if (is_string($entry)) {
+        $entry = ['body' => $entry]; // shorthand
+    }
+    if (!is_array($entry)) {
+        $entry = [];
+    }
+    if ($format === 'clash') {
+        $body = svp_sub_pick($entry, ['bodyClash', 'body_clash', 'body']);
+    } elseif ($format === 'singbox') {
+        $body = svp_sub_pick($entry, ['bodySingbox', 'body_singbox', 'body']);
+    } else {
+        $body = svp_sub_pick($entry, ['body']);
+    }
+    if ($body === '') {
+        error_log('svp sub-fetch fail format=' . $format);
+        svp_sub_send(404, "not found\n");
+    }
+    $filename = svp_sub_filename(svp_sub_pick($entry, ['filename']), $format);
+    $userinfo = 'upload=' . svp_sub_int($entry['upload'] ?? 0)
+        . '; download=' . svp_sub_int($entry['download'] ?? 0)
+        . '; total=' . svp_sub_int($entry['total'] ?? 0)
+        . '; expire=' . svp_sub_int($entry['expire'] ?? 0);
+    error_log('svp sub-fetch ok format=' . $format);
+    svp_sub_send(200, $body, [
+        'subscription-userinfo' => $userinfo,
+        'profile-title' => svp_sub_title($entry, $filename),
+        'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+    ]);
+}
+
+$svpSubToken = null;
+if (isset($_GET['sub'])) {
+    $svpSubToken = is_string($_GET['sub']) ? $_GET['sub'] : '';
+} else {
+    $svpPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
+    if (preg_match('#(?:^|/)sub/([^/]+)/?$#', $svpPath, $svpMatch) === 1) {
+        $svpSubToken = rawurldecode($svpMatch[1]);
+    }
+}
+if ($svpSubToken !== null) {
+    svp_handle_sub($svpSubToken); // always exits
+}
 
 /* ------------------------------------------------------------------ */
 /* Configuration                                                       */

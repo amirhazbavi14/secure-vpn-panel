@@ -54,6 +54,8 @@ VPS tab → enter the agent URL + token → Test.
 | `SVP_CORS_ORIGINS` | *(empty = none)* | Comma-separated panel origins allowed by CORS, e.g. `https://amirhazbavi14.github.io`. |
 | `SVP_AUDIT_LOG` | *(stdout only)* | Append-only audit log file path. |
 | `SVP_RATE_LIMIT` | `60` | Max requests per minute per IP. |
+| `SVP_SUB_TOKENS_JSON` | *(empty)* | Inline subscription token map JSON (see below). |
+| `SVP_SUB_FILE` | *(empty)* | Path to a subscription token map JSON file. |
 
 Example with persistence and CORS:
 
@@ -119,12 +121,15 @@ plain-HTTP agent from the browser, so HTTPS is required either way.
 
 ## API
 
-All endpoints except `/api/health` need the token, sent as
+All `/api/*` endpoints except `/api/health` need the token, sent as
 `Authorization: Bearer <token>` or `X-SVP-Token: <token>`.
+`/sub/<token>` is public — the unguessable token in the path is the
+credential.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/health` | public | Liveness check: `{"ok":true,"service":"secure-vpn-panel-agent","version":"2.0.0"}`. Reveals nothing sensitive. |
+| GET | `/sub/<token>` | sub token in path | Subscription body; `?format=plain\|clash\|singbox`. Unknown token → `404`. |
 | GET | `/api/status` | token | Uptime, load average, WireGuard interface + peers. |
 | GET | `/api/peers` | token | Peer list with handshake time and RX/TX byte counters. |
 | POST | `/api/peers` | token | Add peer: `{"public_key":"...","allowed_ips":"10.8.0.2/32","name":"Ali"}`. |
@@ -143,6 +148,44 @@ Notes:
   `"wireguard_available": false` (and `"applied": "wireguard-unavailable"`
   on peer add/remove) — it degrades instead of crashing. If
   `SVP_WG_CONF` is set, peers are still persisted to the config file.
+
+## Subscription links (`/sub/<token>`)
+
+Give each user a link like `https://your-domain/sub/<token>` that their
+client (v2rayNG, Clash/Mihomo, sing-box, …) refreshes automatically.
+The token map comes from `SVP_SUB_FILE` (a JSON file — preferred) and/or
+`SVP_SUB_TOKENS_JSON` (inline JSON, overrides/extends the file). It is
+re-read on every fetch, so adding/rotating a token needs no restart:
+
+```json
+{
+  "REPLACE_WITH_A_LONG_RANDOM_TOKEN": {
+    "body": "vless://…#My-VPN\n",
+    "bodyClash": "proxies: […]\n",
+    "bodySingbox": "{\"outbounds\": […]}\n",
+    "upload": 0, "download": 0, "total": 10737418240, "expire": 1893456000,
+    "filename": "my-vpn.txt", "title": "My VPN"
+  }
+}
+```
+
+```bash
+openssl rand -hex 24   # generate a token like this, one per user
+export SVP_SUB_FILE=/etc/svp-subs.json   # chmod 600, never commit it
+curl https://your-domain/sub/<token>                 # plain body
+curl "https://your-domain/sub/<token>?format=clash"  # bodyClash if set
+curl "https://your-domain/sub/<token>?format=singbox"
+```
+
+`?format=clash|singbox` serves `bodyClash`/`bodySingbox` when present,
+otherwise falls back to `body`. Responses are `text/plain` with
+`subscription-userinfo` (upload/download/total bytes, `expire` as a Unix
+timestamp; `0` = unlimited/never), `profile-title`, `Content-Disposition`
+and `Cache-Control: no-store`. The token is compared in constant time
+(`crypto.timingSafeEqual` over SHA-256 digests), fetches are
+rate-limited, and the audit log records only
+`sub-fetch ok|fail format=…` — never the token. Treat a subscription
+link like a password: HTTPS only, rotate the token if it leaks.
 
 ## Security notes
 
@@ -179,8 +222,13 @@ curl http://127.0.0.1:8787/api/health
 ```
 
 - بدون توکن (یا با توکن کوتاه‌تر از ۲۴ کاراکتر) ایجنت اصلاً اجرا نمی‌شود.
-- توکن را در تب VPS پنل وارد کنید؛ همه درخواست‌ها به‌جز `/api/health`
-  به توکن نیاز دارند (`Authorization: Bearer <token>`).
+- توکن را در تب VPS پنل وارد کنید؛ همه درخواست‌های `/api/*` به‌جز
+  `/api/health` به توکن نیاز دارند (`Authorization: Bearer <token>`).
+- لینک اشتراک: با `SVP_SUB_FILE` (فایل JSON) یا `SVP_SUB_TOKENS_JSON`
+  برای هر کاربر یک توکن تصادفی بسازید تا از
+  `https://your-domain/sub/<token>` کانفیگش را بگیرد
+  (`?format=clash|singbox` هم پشتیبانی می‌شود). لینک اشتراک مثل رمز
+  عبور است؛ فقط HTTPS و هرگز آن را در گیت نگذارید.
 - ⚠️ **هرگز ایجنت را مستقیم و با HTTP ساده روی اینترنت باز نکنید.**
   آن را روی `127.0.0.1` نگه دارید و فقط پشت پروکسی HTTPS (مثل Caddy یا
   Nginx) منتشرش کنید؛ راهنمای کامل در `docs/vps-connection.md` است.

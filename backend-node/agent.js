@@ -14,8 +14,10 @@
  *   It is never hard-coded and never committed to git.
  * - Binds to 127.0.0.1 by default. Put it behind an HTTPS reverse proxy
  *   (Caddy/Nginx) before exposing it; never expose it plain to the internet.
- * - Every request needs `Authorization: Bearer <token>` (or `X-SVP-Token`),
- *   compared in constant time.
+ * - Every API request needs `Authorization: Bearer <token>` (or
+ *   `X-SVP-Token`), compared in constant time. The only public routes are
+ *   `/api/health` and `/sub/<token>`, where the unguessable subscription
+ *   token in the path is itself the secret (also constant-time compared).
  * - Basic per-IP rate limiting and an append-only audit log.
  * - CORS is restricted to SVP_CORS_ORIGINS (comma-separated); default: none.
  *
@@ -26,6 +28,14 @@
  *   POST   /api/peers             -> add peer {public_key, allowed_ips, name?}
  *   DELETE /api/peers/<pubkey>    -> remove peer (URL-encode the key)
  *   GET    /api/logs              -> recent audit-log entries (token required)
+ *   GET    /sub/<token>           -> subscription body (public; token = secret)
+ *                                    ?format=plain|clash|singbox (default plain)
+ *
+ * Subscriptions come from SVP_SUB_TOKENS_JSON (inline JSON) and/or the
+ * SVP_SUB_FILE JSON file: an object mapping token -> {body, bodyClash?,
+ * bodySingbox?, upload, download, total, expire, filename, title?}.
+ * The map is re-read on every /sub fetch, so edits apply without a
+ * restart. Never commit real subscription tokens; serve over HTTPS.
  *
  * WireGuard is driven through the `wg` CLI (execFile, no shell) when
  * available; when it is not (e.g. local testing), status/peers degrade
@@ -41,7 +51,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFile } = require("node:child_process");
 
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 const TOKEN = process.env.SVP_AGENT_TOKEN || "";
 const HOST = process.env.SVP_AGENT_HOST || "127.0.0.1";
 const PORT = parseInt(process.env.SVP_AGENT_PORT || "8787", 10);
@@ -53,6 +63,8 @@ const CORS_ORIGINS = (process.env.SVP_CORS_ORIGINS || "")
   .map((o) => o.trim())
   .filter(Boolean);
 const RATE_LIMIT = parseInt(process.env.SVP_RATE_LIMIT || "60", 10); // requests / minute / IP
+const SUB_TOKENS_JSON = process.env.SVP_SUB_TOKENS_JSON || ""; // inline token map JSON
+const SUB_FILE = process.env.SVP_SUB_FILE || ""; // path to token map JSON file
 const STARTED = Date.now();
 const MAX_BODY = 65536; // 64 KB JSON body cap
 
@@ -230,6 +242,138 @@ function guard(req, res) {
   return true;
 }
 
+/* ---------------- subscription endpoint (/sub/<token>) ---------------- */
+
+const SUB_FORMATS = ["plain", "clash", "singbox"];
+
+function loadSubTokens() {
+  // Token map from SVP_SUB_FILE, overridden/extended by SVP_SUB_TOKENS_JSON.
+  // Re-read per fetch so rotation needs no restart. A broken source is
+  // audit-logged by source name only (never its contents) and treated as
+  // empty, so a config typo yields 404s instead of a crash or a leak.
+  const map = {};
+  const merge = (raw, source) => {
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("not an object");
+      }
+      Object.assign(map, parsed);
+    } catch {
+      audit("sub-config-error", `source=${source}`);
+    }
+  };
+  if (SUB_FILE) {
+    try {
+      merge(fs.readFileSync(SUB_FILE, "utf8"), "file");
+    } catch {
+      audit("sub-config-error", "source=file");
+    }
+  }
+  merge(SUB_TOKENS_JSON, "env");
+  return map;
+}
+
+function subInt(value) {
+  const n = typeof value === "string" ? Number(value.trim()) : Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+function subPick(entry, keys) {
+  for (const key of keys) {
+    if (typeof entry[key] === "string" && entry[key] !== "") return entry[key];
+  }
+  return "";
+}
+
+function safeSubFilename(name, format) {
+  const cleaned = String(name || "")
+    .replace(/\\/g, "/")
+    .split("/")
+    .pop()
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^[.-]+|[.-]+$/g, "")
+    .slice(0, 100);
+  if (cleaned) return cleaned;
+  return format === "clash" ? "clash.yaml" : format === "singbox" ? "singbox.json" : "subscription.txt";
+}
+
+function safeSubTitle(entry, filename) {
+  let title = subPick(entry, ["title", "profileTitle", "name"]).trim().slice(0, 100);
+  if (!title) title = filename.replace(/\.[^.]*$/, "") || "Secure VPN Panel";
+  // Header values must be ASCII; non-ASCII titles use the base64: form
+  // subscription clients understand.
+  return /^[\x20-\x7e]+$/.test(title) ? title : "base64:" + Buffer.from(title, "utf8").toString("base64");
+}
+
+function sendSubText(req, res, code, text, extraHeaders = {}) {
+  const body = Buffer.from(text, "utf8");
+  res.writeHead(code, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Length": body.length,
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    Server: "SVPAgent/" + VERSION,
+    ...extraHeaders,
+  });
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
+function handleSub(req, res, givenToken, formatRaw) {
+  // Public route: the token in the path is the secret, so there is no
+  // Bearer check — but rate limiting still applies, the compare is
+  // constant-time over every known token, and the audit log records
+  // only ok/fail + format, never the token (or the client IP).
+  const format = String(formatRaw || "plain").toLowerCase();
+  const logFormat = SUB_FORMATS.includes(format) ? format : "invalid";
+  if (rateLimited(req)) {
+    audit("sub-fetch", `fail format=${logFormat}`);
+    sendSubText(req, res, 429, "rate limited\n");
+    return;
+  }
+  const tokens = loadSubTokens();
+  const givenHash = crypto.createHash("sha256").update(String(givenToken || "")).digest();
+  let entry = null;
+  for (const known of Object.keys(tokens)) {
+    const knownHash = crypto.createHash("sha256").update(known).digest();
+    if (crypto.timingSafeEqual(givenHash, knownHash)) entry = tokens[known]; // no early break
+  }
+  if (entry === null || entry === undefined) {
+    audit("sub-fetch", `fail format=${logFormat}`);
+    sendSubText(req, res, 404, "not found\n");
+    return;
+  }
+  if (!SUB_FORMATS.includes(format)) {
+    audit("sub-fetch", "fail format=invalid");
+    sendSubText(req, res, 400, "format must be plain, clash or singbox\n");
+    return;
+  }
+  if (typeof entry === "string") entry = { body: entry }; // shorthand
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) entry = {};
+  const body =
+    format === "clash"
+      ? subPick(entry, ["bodyClash", "body_clash", "body"])
+      : format === "singbox"
+        ? subPick(entry, ["bodySingbox", "body_singbox", "body"])
+        : subPick(entry, ["body"]);
+  if (!body) {
+    audit("sub-fetch", `fail format=${format}`);
+    sendSubText(req, res, 404, "not found\n");
+    return;
+  }
+  const filename = safeSubFilename(subPick(entry, ["filename"]), format);
+  const userinfo =
+    `upload=${subInt(entry.upload)}; download=${subInt(entry.download)}; ` +
+    `total=${subInt(entry.total)}; expire=${subInt(entry.expire)}`;
+  audit("sub-fetch", `ok format=${format}`);
+  sendSubText(req, res, 200, body, {
+    "subscription-userinfo": userinfo,
+    "profile-title": safeSubTitle(entry, filename),
+    "Content-Disposition": `attachment; filename="${filename}"`,
+  });
+}
+
 function readBody(req) {
   // Reads the request body, keeping at most MAX_BODY bytes (64 KB cap,
   // same truncation behaviour as the Python agent). Extra bytes are
@@ -259,6 +403,26 @@ function requestPath(req) {
 
 async function handleGet(req, res) {
   const p = requestPath(req).replace(/\/+$/, "") || "/";
+  if (p === "/sub" || p.startsWith("/sub/")) {
+    // Subscription fetch: public, token in path (see handleSub).
+    let url;
+    try {
+      url = new URL(req.url || "/", "http://localhost");
+    } catch {
+      url = new URL("http://localhost/");
+    }
+    const rawToken = p === "/sub" ? "" : p.slice("/sub/".length);
+    let token = "";
+    if (rawToken && !rawToken.includes("/")) {
+      try {
+        token = decodeURIComponent(rawToken);
+      } catch {
+        token = ""; // malformed escape -> unknown token -> 404
+      }
+    }
+    handleSub(req, res, token, url.searchParams.get("format") || "plain");
+    return;
+  }
   if (p === "/" || p === "/api/health") {
     // Health is intentionally public and reveals nothing sensitive.
     sendJson(req, res, 200, { ok: true, service: "secure-vpn-panel-agent", version: VERSION });
@@ -384,7 +548,11 @@ async function handle(req, res) {
     }
   } catch (exc) {
     if (exc && (exc.code === "EPIPE" || exc.code === "ECONNRESET")) return;
-    audit("error", `${req.method} ${req.url}: ${exc && exc.name}: ${exc && exc.message}`);
+    // Redact subscription tokens: /sub/<token> must never reach the log.
+    const safeUrl = String(req.url || "")
+      .replace(/\/sub\/[^/?\s]*/g, "/sub/[redacted]")
+      .replace(/([?&]sub=)[^&\s]*/g, "$1[redacted]");
+    audit("error", `${req.method} ${safeUrl}: ${exc && exc.name}: ${exc && exc.message}`);
     try {
       if (!res.headersSent) {
         sendJson(req, res, 500, { ok: false, error: "internal agent error (see /api/logs)" });

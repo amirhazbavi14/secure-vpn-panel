@@ -1,44 +1,42 @@
-# Solidity example: ServerRegistry
+# Solidity — on-chain registry contract
 
-**This is a registry, not a VPN.** A smart contract cannot open sockets,
-tunnel traffic, or run WireGuard. `ServerRegistry.sol` is the closest
-honest artifact: a public, tamper-evident on-chain directory where the
-owner publishes the panel's servers (name, endpoint host, port,
-active flag), and any client can read the list from the chain instead
-of trusting a web page. The actual VPN still runs on your VPS with the
-agent, exactly as in the other examples.
+`ServerRegistry.sol` is the registry artifact: a contract cannot run
+a VPN (no sockets, no tunnels), so this is the honest on-chain piece —
+a public, tamper-evident directory the panel/agent can verify
+against.
 
-Never put agent tokens, private keys, or passwords in the contract:
-everything on-chain is public forever. Endpoints and ports only.
+## What it registers
 
-## What the contract does
+- **Servers** — id, name, endpoint, port, active flag
+  (`addServer`/`updateServer`/`removeServer`/`setServerActive`,
+  paginated `listServerIds`).
+- **Users** — wallet address, optional off-chain profile hash,
+  active flag (`addUser`/`setUserActive`/`setUserProfileHash`).
+- **Subscriptions** — keyed by `keccak256(token)` **hash only**:
+  user, optional server pin, expiry, quota, revocation
+  (`addSubscription`/`revokeSubscription`/`extendSubscription`,
+  `isSubscriptionHashValid` for the agent's eth_call check).
 
-- `addServer(id, name, endpoint, port)` - owner only, emits `ServerAdded`.
-- `removeServer(id)` - owner only, emits `ServerRemoved`.
-- `setActive(id, bool)` - owner only, for maintenance windows.
-- `getServer(id)`, `isRegistered(id)`, `serverCount()`, `listIds()` - public reads.
-- `transferOwnership(newOwner)` - owner only.
+Access control: deployer is `owner`; owner manages `admins`;
+owner + admins manage the registry. Ownership transfer is two-step
+(`transferOwnership` + `acceptOwnership`). Every mutation emits an
+event.
 
-`id` is any unique `bytes32`, e.g. `keccak256("frankfurt-1")`.
+## Build / deploy
 
-## Compile
-
-With Foundry:
-
-```sh
-forge build   # or: solc --bin --abi ServerRegistry.sol
+```bash
+# Foundry
+forge build --contracts ServerRegistry.sol
+# or plain solc
+solc --bin --abi ServerRegistry.sol
 ```
 
-With plain solc (0.8.20+):
+## Security notes
 
-```sh
-solc --optimize --bin --abi ServerRegistry.sol -o build/
-```
-
-Then deploy with your usual tool (Foundry `forge create`, Hardhat, or
-Remix - paste the file in and deploy; the deployer becomes `owner`).
-Try it on a testnet first; deployment and each write cost gas, reads
-are free.
-
-> Untested: no `solc`/Foundry was available in the environment this
-> example was written in, so it has not been compiled here.
+- **Never** put agent tokens, private keys, passwords, or plaintext
+  subscription tokens on-chain — contract storage and transaction
+  calldata are public forever. Register the token *hash* (computed
+  off-chain); the agent hashes the presented `/sub/<token>` locally
+  and calls `isSubscriptionHashValid`.
+- `isSubscriptionValid(string)` exists for convenience and must only
+  ever be called via read-only `eth_call`, never as a transaction.

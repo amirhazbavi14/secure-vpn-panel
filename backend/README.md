@@ -42,14 +42,19 @@ curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" http://127.0.0.1:8787/api/statu
 | `SVP_CORS_ORIGINS` | *(empty = none)* | Comma-separated panel origins allowed by CORS, e.g. `https://amirhazbavi14.github.io`. |
 | `SVP_AUDIT_LOG` | *(stdout only)* | Append-only audit log file path. |
 | `SVP_RATE_LIMIT` | `60` | Max requests per minute per IP. |
+| `SVP_SUB_TOKENS_JSON` | *(empty)* | Inline subscription token map JSON (see below). |
+| `SVP_SUB_FILE` | *(empty)* | Path to a subscription token map JSON file. |
 
 ## API
 
-All endpoints except `/api/health` need `Authorization: Bearer <token>`.
+All `/api/*` endpoints except `/api/health` need
+`Authorization: Bearer <token>`. `/sub/<token>` is public — the
+unguessable token in the path is the credential.
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | Liveness check (public, reveals nothing). |
+| GET | `/sub/<token>` | Subscription body; `?format=plain\|clash\|singbox`. |
 | GET | `/api/status` | Uptime, load average, WireGuard interface + peers. |
 | GET | `/api/peers` | Peer list with handshake time and RX/TX byte counters. |
 | POST | `/api/peers` | Add peer: `{"public_key": "...", "allowed_ips": "10.8.0.2/32", "name": "Ali"}`. |
@@ -57,6 +62,44 @@ All endpoints except `/api/health` need `Authorization: Bearer <token>`.
 
 When WireGuard/`wg` is unavailable the agent still answers, with
 `"wireguard_available": false` — it degrades instead of crashing.
+
+## Subscription links (`/sub/<token>`)
+
+Give each user a link like `https://your-domain/sub/<token>` that their
+client (v2rayNG, Clash/Mihomo, sing-box, …) refreshes automatically.
+The token map comes from `SVP_SUB_FILE` (a JSON file — preferred) and/or
+`SVP_SUB_TOKENS_JSON` (inline JSON, overrides/extends the file). It is
+re-read on every fetch, so adding/rotating a token needs no restart:
+
+```json
+{
+  "REPLACE_WITH_A_LONG_RANDOM_TOKEN": {
+    "body": "vless://…#My-VPN\n",
+    "bodyClash": "proxies: […]\n",
+    "bodySingbox": "{\"outbounds\": […]}\n",
+    "upload": 0, "download": 0, "total": 10737418240, "expire": 1893456000,
+    "filename": "my-vpn.txt", "title": "My VPN"
+  }
+}
+```
+
+```bash
+openssl rand -hex 24   # generate a token like this, one per user
+export SVP_SUB_FILE=/etc/svp-subs.json   # chmod 600, never commit it
+curl https://your-domain/sub/<token>                 # plain body
+curl "https://your-domain/sub/<token>?format=clash"  # bodyClash if set
+curl "https://your-domain/sub/<token>?format=singbox"
+```
+
+`?format=clash|singbox` serves `bodyClash`/`bodySingbox` when present,
+otherwise falls back to `body`. Responses are `text/plain` with
+`subscription-userinfo` (upload/download/total bytes, `expire` as a Unix
+timestamp; `0` = unlimited/never), `profile-title`, `Content-Disposition`
+and `Cache-Control: no-store`. Unknown token → `404`. The token is
+compared in constant time, fetches are rate-limited, and the audit log
+records only `sub-fetch ok|fail format=…` — never the token. Treat a
+subscription link like a password: HTTPS only, rotate the token if it
+leaks (delete/replace its entry in the map).
 
 ## Security notes
 

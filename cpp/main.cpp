@@ -1,4 +1,4 @@
-// svp-tool — C++17 native helper for secure-vpn-panel v2.0.0
+// svp-tool — C++17 native helper for secure-vpn-panel v2.1.0
 // Honest scope: offline config/key/CIDR/log helper. No network code,
 // no VPN server, no tunneling. It only generates/validates files locally.
 #include <algorithm>
@@ -13,7 +13,7 @@
 #include <vector>
 
 namespace {
-const char* kVersion = "2.0.0";
+const char* kVersion = "2.1.0";
 
 std::string trim(const std::string& s) {
     size_t a = 0, b = s.size();

@@ -1,0 +1,13 @@
+{
+    "REPLACE_WITH_A_LONG_RANDOM_TOKEN": {
+        "body": "vless://REPLACE-WITH-YOUR-REAL-CONFIG-LINK#My-VPN\n",
+        "bodyClash": "proxies: []\n# replace with your real Clash / Mihomo YAML\n",
+        "bodySingbox": "{\"outbounds\": []}\n",
+        "download": 0,
+        "expire": 1893456000,
+        "filename": "my-vpn.txt",
+        "title": "My VPN",
+        "total": 10737418240,
+        "upload": 0
+    }
+}

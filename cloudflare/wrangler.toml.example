@@ -1,0 +1,56 @@
+# Secure VPN Panel — subscription Worker configuration (EXAMPLE)
+#
+# Copy this file to `wrangler.toml`, replace every `example.com` /
+# placeholder below with your own values, and deploy:
+#
+#   cp wrangler.toml.example wrangler.toml
+#   npx wrangler deploy
+#
+# `wrangler.toml` itself is safe to commit as long as it contains no
+# secrets. Tokens and subscription bodies are NOT put here: they live
+# in KV (binding SUBS) or in Worker secrets (`wrangler secret put`).
+# Full walkthrough: cloudflare/README.md and docs/domain-cloudflare.md
+
+name = "secure-vpn-panel-sub"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# The Worker is reached through your own domain (route below), so the
+# public *.workers.dev URL can stay off.
+workers_dev = false
+
+# Route: only /sub/* on the subscription hostname goes to this Worker.
+# DNS prerequisite: a PROXIED (orange cloud) record for
+# `sub.example.com` must exist in Cloudflare — a dummy
+#   A    sub   192.0.2.1     (proxied)
+# or
+#   AAAA sub   100::         (proxied)
+# is enough, because the Worker answers before any origin is contacted.
+routes = [
+  { pattern = "sub.example.com/sub/*", zone_name = "example.com" },
+]
+
+# KV namespace holding one entry per subscription:
+#   key   = the secret token from the subscription URL
+#   value = JSON {"body": "...", "upload": 0, "download": 0,
+#                 "total": 0, "expire": 0, "filename": "...",
+#                 "bodyClash": "...", "bodySingbox": "..."}
+#           or a plain-text subscription body.
+# Create it with:  npx wrangler kv namespace create SUBS
+# then paste the printed id here.
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Optional single-subscription fallback WITHOUT KV:
+# do NOT write real values here. Set them as Worker secrets instead:
+#
+#   npx wrangler secret put SUB_TOKEN     # the token in /sub/<token>
+#   npx wrangler secret put SUB_BODY      # subscription body text
+#   # optional: SUB_BODY_CLASH, SUB_BODY_SINGBOX,
+#   #           SUB_UPLOAD, SUB_DOWNLOAD, SUB_TOTAL, SUB_EXPIRE,
+#   #           SUB_FILENAME, SUB_TITLE
+#
+# Non-secret plain variables could go under [vars], e.g.:
+# [vars]
+# SUB_TITLE = "My VPN"

@@ -1,24 +1,42 @@
-# TypeScript API client example
+# TypeScript — complete client
 
-`status.ts` is the typed version of the JavaScript example: it calls
-`GET /api/health` (public) and `GET /api/status`
-(`Authorization: Bearer $SVP_AGENT_TOKEN`), prints both JSON responses,
-and exits `1` on any failure. Standard library only (global `fetch`),
-no packages to install.
-
-## Prerequisites
-
-- [Bun](https://bun.sh), **or** Node.js 18+ with `ts-node`
-  (plus `@types/node` so `process` type-checks)
-- A running agent (see [`backend-node/`](../../../backend-node/) or
-  [`backend/`](../../../backend/))
+A complete command-line client for the secure-vpn-panel agent API
+(not just a health check). Standard library only where the language
+allows it; see Notes for the honest exceptions.
 
 ## Run
 
-```sh
-SVP_AGENT_URL=http://127.0.0.1:8787 SVP_AGENT_TOKEN=<token> bun status.ts
-# or, with ts-node:
-SVP_AGENT_URL=http://127.0.0.1:8787 SVP_AGENT_TOKEN=<token> npx ts-node status.ts
+```bash
+export SVP_AGENT_URL=http://127.0.0.1:8787   # or https://vpn.example.com
+export SVP_AGENT_TOKEN=<agent token>          # never printed by the client
+bun status.ts health        # or: deno run --allow-env --allow-net status.ts health
+bun status.ts status
 ```
 
+## Subcommands
+
+| Command | Request |
+|---|---|
+| `health` | `GET /api/health` (public, no token sent) |
+| `status` | `GET /api/status` |
+| `peers` | `GET /api/peers` |
+| `logs` | `GET /api/logs` |
+| `add-peer <pubkey> <allowed-ips> [name]` | `POST /api/peers` JSON `{public_key, allowed_ips, name?}` |
+| `remove-peer <pubkey>` | `DELETE /api/peers/<url-encoded pubkey>` |
+| `sub <token> [plain\|clash\|singbox]` | `GET /sub/<token>?format=...` (default `plain`) |
+| `--help` | usage |
+
 `SVP_AGENT_URL` defaults to `http://127.0.0.1:8787`.
+`SVP_AGENT_TOKEN` is sent as `Authorization: Bearer ...` on `/api/*`
+requests except public `health`; it is required for
+`status`/`peers`/`logs`/`add-peer`/`remove-peer` and is never printed.
+The subscription token is a path secret: it is URL-encoded and not echoed
+in error messages.
+
+Exit codes: `0` success (HTTP 2xx), `1` request/HTTP failure,
+`2` usage error (unknown command, missing argument, bad format,
+missing `SVP_AGENT_TOKEN`).
+
+## Notes
+
+No dependencies. Runs directly under Bun or Deno; for Node, compile with `tsc` first (see file header). HTTPS works via standard `fetch`.

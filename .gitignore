@@ -10,6 +10,7 @@ secure-vpn-panel-backup.json
 # Multi-stack editions (v2.0.0)
 php/config.php
 php/data.json
+php/subs.json
 php/*.log
 backend-node/node_modules/
 csharp/bin/

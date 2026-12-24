@@ -2,4 +2,5 @@
 # must never be committed.
 config.php
 data.json
+subs.json
 *.log

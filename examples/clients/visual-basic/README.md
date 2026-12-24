@@ -1,32 +1,43 @@
-# Visual Basic .NET client example
+# Visual Basic .NET — complete client
 
-Calls `GET /api/health` (public) and `GET /api/status` (Bearer token) on the
-agent API, prints both responses, and exits `1` if either fails or is not HTTP 200.
-.NET stdlib only (`HttpClient`) — no NuGet packages.
+A complete command-line client for the secure-vpn-panel agent API
+(not just a health check). Standard library only where the language
+allows it; see Notes for the honest exceptions.
 
-VB has no single-file script runner, so the file needs a small console project
-around it. The commands below create one and swap in this file.
+## Run
 
-## Prerequisites
-
-- .NET SDK 6+: https://dotnet.microsoft.com/download
-- A running agent (see `examples/install-agent.sh` in the project root)
-
-## Build and run
-
-```sh
-# from this directory (examples/clients/visual-basic/)
-dotnet new console --language VB --name SvpStatus --output app
-cp Status.vb app/Program.vb        # Windows: copy Status.vb app\Program.vb
-
-export SVP_AGENT_URL="http://127.0.0.1:8787"   # default if unset
-export SVP_AGENT_TOKEN="your-agent-token"
-dotnet run --project app
-echo "exit code: $?"
+```bash
+export SVP_AGENT_URL=http://127.0.0.1:8787   # or https://vpn.example.com
+export SVP_AGENT_TOKEN=<agent token>          # never printed by the client
+dotnet new console -lang VB -o status-client
+cp Status.vb status-client/Program.vb
+dotnet run --project status-client -- health
 ```
 
-On Windows PowerShell, set the variables with `$env:SVP_AGENT_URL = "..."` and
-`$env:SVP_AGENT_TOKEN = "..."` instead, and check `$LASTEXITCODE`.
-To produce a standalone binary: `dotnet publish app -c Release`.
-Use an `https://` URL when the agent is behind a TLS reverse proxy, so the
-token is not sent in clear text.
+## Subcommands
+
+| Command | Request |
+|---|---|
+| `health` | `GET /api/health` (public, no token sent) |
+| `status` | `GET /api/status` |
+| `peers` | `GET /api/peers` |
+| `logs` | `GET /api/logs` |
+| `add-peer <pubkey> <allowed-ips> [name]` | `POST /api/peers` JSON `{public_key, allowed_ips, name?}` |
+| `remove-peer <pubkey>` | `DELETE /api/peers/<url-encoded pubkey>` |
+| `sub <token> [plain\|clash\|singbox]` | `GET /sub/<token>?format=...` (default `plain`) |
+| `--help` | usage |
+
+`SVP_AGENT_URL` defaults to `http://127.0.0.1:8787`.
+`SVP_AGENT_TOKEN` is sent as `Authorization: Bearer ...` on `/api/*`
+requests except public `health`; it is required for
+`status`/`peers`/`logs`/`add-peer`/`remove-peer` and is never printed.
+The subscription token is a path secret: it is URL-encoded and not echoed
+in error messages.
+
+Exit codes: `0` success (HTTP 2xx), `1` request/HTTP failure,
+`2` usage error (unknown command, missing argument, bad format,
+missing `SVP_AGENT_TOKEN`).
+
+## Notes
+
+.NET stdlib only (`HttpClient`); HTTPS works.

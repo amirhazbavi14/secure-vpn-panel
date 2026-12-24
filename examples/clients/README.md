@@ -1,63 +1,87 @@
-# API client examples — all 40 languages
+# API clients — all 40 programming languages
 
 Every language from [docs/programming-languages.md](../../docs/programming-languages.md)
-has a real, runnable example here: most call the agent API
-(`GET /api/health` + `GET /api/status` with `Authorization: Bearer $SVP_AGENT_TOKEN`,
-base URL `$SVP_AGENT_URL`, default `http://127.0.0.1:8787`); where HTTP is
-impractical (Assembly, SQL, Solidity, Fortran, WebAssembly, HTML/CSS) the
-example is the closest real artifact (raw-syscall client, schema+queries,
-server-registry contract, config validator, Wasm CIDR module, status page).
+has a **complete client** here — not a thin health-check example.
+HTTP-capable languages implement the full CLI:
 
-Set the env vars first, then follow each folder's README:
+```
+health | status | peers | logs
+add-peer <pubkey> <allowed-ips> [name]
+remove-peer <pubkey>
+sub <token> [plain|clash|singbox]
+--help
+```
+
+with `SVP_AGENT_URL` (default `http://127.0.0.1:8787`) and
+`SVP_AGENT_TOKEN` (Bearer token for `/api/*` except public
+`health`; never printed), clear errors, and exit codes
+`0` ok / `1` request-or-HTTP failure / `2` usage error.
+Standard library only where the language allows it; each
+folder's README states the honest exceptions (LuaSocket for
+Lua, curl for Haskell, plain-HTTP-only raw sockets for
+C/C++/Rust/Assembly).
+
+Where HTTP is impractical, the folder is the closest real
+artifact instead: Assembly (raw-syscall GET client), SQL
+(schema + queries), Solidity (registry contract), Fortran
+(config validator + subscription builder), MATLAB (client +
+config/subscription functions), WebAssembly (CIDR/base64
+module + JS loader), HTML/CSS (agent console page).
 
 ```bash
 export SVP_AGENT_URL=https://vpn.example.com
-export SVP_AGENT_TOKEN=your-token
+export SVP_AGENT_TOKEN=<agent token>
 ```
 
-| # | Language folder |
-|---|---|
-| 1 | [assembly](assembly/README.md) |
-| 2 | [bash](bash/README.md) |
-| 3 | [c](c/README.md) |
-| 4 | [clojure](clojure/README.md) |
-| 5 | [cpp](cpp/README.md) |
-| 6 | [crystal](crystal/README.md) |
-| 7 | [csharp](csharp/README.md) |
-| 8 | [dart](dart/README.md) |
-| 9 | [delphi](delphi/README.md) |
-| 10 | [elixir](elixir/README.md) |
-| 11 | [erlang](erlang/README.md) |
-| 12 | [fortran](fortran/README.md) |
-| 13 | [fsharp](fsharp/README.md) |
-| 14 | [go](go/README.md) |
-| 15 | [groovy](groovy/README.md) |
-| 16 | [haskell](haskell/README.md) |
-| 17 | [html-css](html-css/README.md) |
-| 18 | [java](java/README.md) |
-| 19 | [javascript](javascript/README.md) |
-| 20 | [julia](julia/README.md) |
-| 21 | [kotlin](kotlin/README.md) |
-| 22 | [lua](lua/README.md) |
-| 23 | [matlab](matlab/README.md) |
-| 24 | [nim](nim/README.md) |
-| 25 | [objective-c](objective-c/README.md) |
-| 26 | [perl](perl/README.md) |
-| 27 | [php](php/README.md) |
-| 28 | [powershell](powershell/README.md) |
-| 29 | [python](python/README.md) |
-| 30 | [r](r/README.md) |
-| 31 | [ruby](ruby/README.md) |
-| 32 | [rust](rust/README.md) |
-| 33 | [scala](scala/README.md) |
-| 34 | [solidity](solidity/README.md) |
-| 35 | [sql](sql/README.md) |
-| 36 | [swift](swift/README.md) |
-| 37 | [typescript](typescript/README.md) |
-| 38 | [visual-basic](visual-basic/README.md) |
-| 39 | [webassembly](webassembly/README.md) |
-| 40 | [zig](zig/README.md) |
+The **Tested** column is honest about this repo's CI-less
+verification: ✅ means compiled/run against a live agent (or
+sqlite3/Node for artifacts) during the v2.1.0 pass; — means
+no toolchain was available in that environment, so the code
+is written to the language's standard library but uncompiled.
 
-Full editions (not just examples): web panel (JavaScript/HTML/CSS),
-`backend/` Python agent, `backend-node/` Node agent, `php/` PHP panel,
-`csharp/` C# CLI, `cpp/` C++ helper.
+| # | Language | Type | Tested |
+|---|---|---|---|
+| 1 | [Assembly](assembly/README.md) | raw-syscall GET client (artifact) | ✅ built + run vs agent |
+| 2 | [Bash](bash/README.md) | complete client | ✅ run vs agent |
+| 3 | [C](c/README.md) | complete client | ✅ compiled + run vs agent |
+| 4 | [Clojure](clojure/README.md) | complete client | — no toolchain here |
+| 5 | [C++](cpp/README.md) | complete client | ✅ compiled + run vs agent |
+| 6 | [Crystal](crystal/README.md) | complete client | — no toolchain here |
+| 7 | [C#](csharp/README.md) | complete client | — no toolchain here |
+| 8 | [Dart](dart/README.md) | complete client | — no toolchain here |
+| 9 | [Delphi/Pascal](delphi/README.md) | complete client | — no toolchain here |
+| 10 | [Elixir](elixir/README.md) | complete client | — no toolchain here |
+| 11 | [Erlang](erlang/README.md) | complete client | — no toolchain here |
+| 12 | [Fortran](fortran/README.md) | config/subscription tools (artifact) | — no toolchain here |
+| 13 | [F#](fsharp/README.md) | complete client | — no toolchain here |
+| 14 | [Go](go/README.md) | complete client | — no toolchain here |
+| 15 | [Groovy](groovy/README.md) | complete client | — no toolchain here |
+| 16 | [Haskell](haskell/README.md) | complete client (via curl) | — no toolchain here |
+| 17 | [HTML/CSS](html-css/README.md) | agent console page (artifact) | ◐ inline JS syntax-checked |
+| 18 | [Java](java/README.md) | complete client | — no toolchain here |
+| 19 | [JavaScript](javascript/README.md) | complete client | ✅ run vs agent |
+| 20 | [Julia](julia/README.md) | complete client | — no toolchain here |
+| 21 | [Kotlin](kotlin/README.md) | complete client | — no toolchain here |
+| 22 | [Lua](lua/README.md) | complete client (LuaSocket) | — no toolchain here |
+| 23 | [MATLAB](matlab/README.md) | complete client + config/sub tools | — no toolchain here |
+| 24 | [Nim](nim/README.md) | complete client | — no toolchain here |
+| 25 | [Objective-C](objective-c/README.md) | complete client | — no toolchain here |
+| 26 | [Perl](perl/README.md) | complete client | ✅ run vs agent |
+| 27 | [PHP](php/README.md) | complete client | — no toolchain here |
+| 28 | [PowerShell](powershell/README.md) | complete client | — no toolchain here |
+| 29 | [Python](python/README.md) | complete client | ✅ run vs agent |
+| 30 | [R](r/README.md) | complete client | — no toolchain here |
+| 31 | [Ruby](ruby/README.md) | complete client | — no toolchain here |
+| 32 | [Rust](rust/README.md) | complete client | — no toolchain here |
+| 33 | [Scala](scala/README.md) | complete client | — no toolchain here |
+| 34 | [Solidity](solidity/README.md) | registry contract (artifact) | — no toolchain here |
+| 35 | [SQL](sql/README.md) | schema + queries (artifact) | ✅ run in sqlite3 |
+| 36 | [Swift](swift/README.md) | complete client | — no toolchain here |
+| 37 | [TypeScript](typescript/README.md) | complete client | ✅ run vs agent (Bun) |
+| 38 | [Visual Basic .NET](visual-basic/README.md) | complete client | — no toolchain here |
+| 39 | [WebAssembly](webassembly/README.md) | CIDR/base64 module + loader (artifact) | ✅ .wasm run in Node (WAT uncompiled: no wat2wasm) |
+| 40 | [Zig](zig/README.md) | complete client | — no toolchain here |
+
+Full editions (not just clients): web panel (JavaScript/HTML/CSS),
+`backend/` Python agent, `backend-node/` Node agent, `php/` PHP
+panel, `csharp/` C# CLI, `cpp/` C++ helper.

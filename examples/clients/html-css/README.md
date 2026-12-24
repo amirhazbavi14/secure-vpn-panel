@@ -1,47 +1,36 @@
-# HTML + CSS status page example
+# HTML/CSS — agent console page
 
-A standalone status page (vanilla HTML/CSS/JS, no framework) that
-fetches `GET /api/health` and the authenticated `GET /api/status` from
-a secure-vpn-panel agent. You type the agent base URL and token into
-the page; the token is used for the `Authorization: Bearer` header and
-is **never stored** (only the base URL is remembered in localStorage).
+A complete agent client as a single static page (`index.html` +
+`style.css`, plain CSS, small inline `fetch` script — no framework,
+no build step). This is the same stack as the main web panel, scoped
+to one agent.
 
 ## Run
 
-Serve the folder over HTTP (opening via `file://` usually fails, see
-CORS below):
+Open `index.html` in a browser, or serve the folder:
 
-```sh
-cd examples/clients/html-css
-python3 -m http.server 8080
-# open http://127.0.0.1:8080
+```bash
+python3 -m http.server   # http://localhost:8000
 ```
 
-Then enter the agent URL (default `http://127.0.0.1:8787`) and token,
-and click **Check health** / **Check status**.
+Enter the agent base URL (remembered in `localStorage`) and the
+agent token (memory only, never stored), then:
 
-## CORS - read this first
+| Section | Requests |
+|---|---|
+| Read | `GET /api/health` (public), `GET /api/status`, `GET /api/peers`, `GET /api/logs` |
+| Add peer | `POST /api/peers` with public key, allowed IPs, optional name |
+| Remove peer | `DELETE /api/peers/<url-encoded pubkey>` (with confirm) |
+| Subscription | `GET /sub/<token>?format=plain\|clash\|singbox`, plus copy/download of the result |
 
-Browsers block cross-origin `fetch` unless the server sends CORS
-headers. The agent is meant to sit behind your reverse proxy, so:
+The subscription token is also memory-only and is redacted from the
+output header (`/sub/[token]`).
 
-- **Best:** serve this page from the same origin as the agent API
-  (same scheme + host + port, e.g. both behind your HTTPS proxy).
-  Then no CORS headers are needed at all.
-- **Otherwise:** add CORS headers for this page's origin in your
-  reverse proxy (e.g. nginx `add_header Access-Control-Allow-Origin
-  https://your-page-origin;` plus handling the `OPTIONS` preflight
-  for the `Authorization` header). Only allow origins you trust -
-  anyone who can load the page still needs the token, but do not
-  use `*` with credentials.
-- `file://` pages send `Origin: null` and are blocked by most setups;
-  use the local HTTP server above instead.
+## CORS note
 
-Mixed content also applies: an `https://` page cannot fetch an
-`http://127.0.0.1:8787` agent in most browsers. Put the agent behind
-HTTPS (as the docs recommend) or serve the page over plain HTTP on
-localhost for testing.
-
-The inline JavaScript was syntax-checked with `node --check` when this
-example was written; the page itself was not run against a live agent
-here.
+Browsers enforce CORS: if this page is served from a different
+origin than the agent, requests fail unless the agent allows the
+origin. Serve the page from the same origin/reverse proxy as the
+agent, or set `SVP_CORS_ORIGINS` on the agent to the page's origin.
+Never expose the agent plain-HTTP to the internet to make this work —
+put it behind HTTPS (see `../../docs/vps-connection.md`).

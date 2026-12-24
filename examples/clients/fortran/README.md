@@ -1,39 +1,30 @@
-# Fortran example: WireGuard config validator
+# Fortran — offline config/subscription tools
 
-Fortran's standard library has no HTTP client, so this is not a fake
-API client. It is a real offline tool: `status.f90` validates a
-WireGuard `.conf` file (the kind the panel generates) before you hand
-it to `wg-quick`.
+Fortran has no HTTP client in its standard library, so this is the
+real offline artifact instead of a fake API client: a WireGuard
+config validator, a subscription-body builder, and a config
+generator in one program.
 
-It checks that `[Interface]` exists with `PrivateKey` and `Address`,
-that at least one `[Peer]` exists with `PublicKey` and `AllowedIPs`,
-that keys look like 44-character base64, that addresses carry a
-`/prefix`, and it reports unknown sections/keys and malformed lines.
-Missing `Endpoint` is a warning only (server-side peers omit it).
+## Build & run
 
-## Prerequisites
-
-- gfortran (any recent version; the code is Fortran 2008).
-
-## Build and run
-
-```sh
-gfortran -O2 -Wall -o status status.f90
-./status ../../client.conf.example
-./status /etc/wireguard/wg0.conf
+```bash
+gfortran -O2 -std=f2018 -o status status.f90
+./status validate wg0.conf
+./status build-sub links.txt plain
+./status gen-config <private-key> 10.8.0.2/32 <peer-public-key> \
+    vpn.example.com:51820 0.0.0.0/0 1.1.1.1
+./status --help
 ```
 
-Example output for a good client config:
+## Subcommands
 
-```
-checked 1 peer(s): 0 error(s), 0 warning(s)
-OK
-```
+| Command | What it does |
+|---|---|
+| `validate <file>` (or bare `<file>`) | Validate a WireGuard config: sections, required keys, 44-char base64 keys, CIDR syntax, endpoint/port ranges, duplicate AllowedIPs, unknown keys. Exit 0 OK (warnings allowed), 1 errors, 2 usage/IO |
+| `build-sub <links.txt> [plain\|clash\|singbox]` | Build a `/sub/<token>` body from share links (one per line). `plain` = base64 of the joined links (the interoperable format); `clash`/`singbox` = valid config skeletons with links recorded as comments/metadata |
+| `gen-config <priv> <addr-cidr> <pub> <endpoint> <allowed-ips> [dns]` | Print a validated WireGuard client config |
 
-Exit code: `0` = OK (warnings allowed), `1` = errors found,
-`2` = usage or file-open error. Note the bundled
-`client.conf.example` contains placeholder keys, so expect key-format
-warnings for it - that is the validator doing its job.
-
-> Untested: no gfortran was available in the environment this example
-> was written in, so it has not been compiled here.
+No environment variables; no network access. The clash/singbox
+skeletons are labelled as such in their output: converting share
+links into native proxy objects is protocol-specific parsing for the
+panel backend.

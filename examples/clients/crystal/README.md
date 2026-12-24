@@ -1,31 +1,42 @@
-# Crystal client example
+# Crystal — complete client
 
-Calls `GET /api/health` and the authenticated `GET /api/status` on the
-secure-vpn-panel agent using only the Crystal standard library
-(`HTTP::Client`, `JSON`). HTTPS works out of the box via OpenSSL.
-
-## Prerequisites
-
-- Crystal 1.x (`crystal --version`).
-- A running agent (see `../../../docs/vps-connection.md`).
+A complete command-line client for the secure-vpn-panel agent API
+(not just a health check). Standard library only where the language
+allows it; see Notes for the honest exceptions.
 
 ## Run
 
-```sh
-export SVP_AGENT_URL=https://vpn.example.com   # default http://127.0.0.1:8787
-export SVP_AGENT_TOKEN=<your agent token>
-crystal run status.cr
+```bash
+export SVP_AGENT_URL=http://127.0.0.1:8787   # or https://vpn.example.com
+export SVP_AGENT_TOKEN=<agent token>          # never printed by the client
+crystal run status.cr -- health
+# or: crystal build status.cr -o status && ./status status
 ```
 
-Or build a native binary:
+## Subcommands
 
-```sh
-crystal build --release status.cr
-./status
-```
+| Command | Request |
+|---|---|
+| `health` | `GET /api/health` (public, no token sent) |
+| `status` | `GET /api/status` |
+| `peers` | `GET /api/peers` |
+| `logs` | `GET /api/logs` |
+| `add-peer <pubkey> <allowed-ips> [name]` | `POST /api/peers` JSON `{public_key, allowed_ips, name?}` |
+| `remove-peer <pubkey>` | `DELETE /api/peers/<url-encoded pubkey>` |
+| `sub <token> [plain\|clash\|singbox]` | `GET /sub/<token>?format=...` (default `plain`) |
+| `--help` | usage |
 
-Exit code is `0` only when `/api/status` returns HTTP 200, `2` when the
-token is missing, and `1` on any other failure.
+`SVP_AGENT_URL` defaults to `http://127.0.0.1:8787`.
+`SVP_AGENT_TOKEN` is sent as `Authorization: Bearer ...` on `/api/*`
+requests except public `health`; it is required for
+`status`/`peers`/`logs`/`add-peer`/`remove-peer` and is never printed.
+The subscription token is a path secret: it is URL-encoded and not echoed
+in error messages.
 
-> Untested: no Crystal compiler was available in the environment this
-> example was written in.
+Exit codes: `0` success (HTTP 2xx), `1` request/HTTP failure,
+`2` usage error (unknown command, missing argument, bad format,
+missing `SVP_AGENT_TOKEN`).
+
+## Notes
+
+Standard library only (`HTTP::Client`); HTTPS works.

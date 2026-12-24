@@ -1,42 +1,42 @@
-# Objective-C client example
+# Objective-C — complete client
 
-Calls `GET /api/health` (public) and `GET /api/status` (Bearer token) on the
-agent API, prints both responses, and exits `1` if either fails or is not HTTP 200.
-Foundation only. It uses `NSURLConnection`'s synchronous API (deprecated on
-macOS but still functional) because GNUstep's `NSURLSession` support is
-incomplete; the same source builds in both places.
+A complete command-line client for the secure-vpn-panel agent API
+(not just a health check). Standard library only where the language
+allows it; see Notes for the honest exceptions.
 
-## Prerequisites
+## Run
 
-- macOS: Xcode command-line tools (`xcode-select --install`), or
-- Linux: GNUstep Base + clang (`gnustep-devel` / `libgnustep-base-dev` package,
-  which provides `gnustep-config`)
-- A running agent (see `examples/install-agent.sh` in the project root)
-
-## Build and run
-
-macOS:
-
-```sh
-clang -fobjc-arc -framework Foundation status.m -o status
+```bash
+export SVP_AGENT_URL=http://127.0.0.1:8787   # or https://vpn.example.com
+export SVP_AGENT_TOKEN=<agent token>          # never printed by the client
+clang -framework Foundation status.m -o status   # macOS
+./status health
 ```
 
-Linux with GNUstep:
+## Subcommands
 
-```sh
-clang status.m $(gnustep-config --objc-flags) $(gnustep-config --base-libs) -o status
-# If linking/runtime errors mention the Objective-C runtime, add:
-#   -fobjc-runtime=gnustep-2.0   (matching how your GNUstep was built)
-```
+| Command | Request |
+|---|---|
+| `health` | `GET /api/health` (public, no token sent) |
+| `status` | `GET /api/status` |
+| `peers` | `GET /api/peers` |
+| `logs` | `GET /api/logs` |
+| `add-peer <pubkey> <allowed-ips> [name]` | `POST /api/peers` JSON `{public_key, allowed_ips, name?}` |
+| `remove-peer <pubkey>` | `DELETE /api/peers/<url-encoded pubkey>` |
+| `sub <token> [plain\|clash\|singbox]` | `GET /sub/<token>?format=...` (default `plain`) |
+| `--help` | usage |
 
-Then:
+`SVP_AGENT_URL` defaults to `http://127.0.0.1:8787`.
+`SVP_AGENT_TOKEN` is sent as `Authorization: Bearer ...` on `/api/*`
+requests except public `health`; it is required for
+`status`/`peers`/`logs`/`add-peer`/`remove-peer` and is never printed.
+The subscription token is a path secret: it is URL-encoded and not echoed
+in error messages.
 
-```sh
-export SVP_AGENT_URL="http://127.0.0.1:8787"   # default if unset
-export SVP_AGENT_TOKEN="your-agent-token"
-./status
-echo "exit code: $?"
-```
+Exit codes: `0` success (HTTP 2xx), `1` request/HTTP failure,
+`2` usage error (unknown command, missing argument, bad format,
+missing `SVP_AGENT_TOKEN`).
 
-Use an `https://` URL when the agent is behind a TLS reverse proxy, so the
-token is not sent in clear text.
+## Notes
+
+Foundation only. Uses `NSURLConnection` synchronous API for macOS + GNUstep compatibility (deprecated on macOS but functional); HTTPS works. GNUstep build command is in the file header.

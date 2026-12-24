@@ -10,12 +10,12 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v2.0.0 Multi-stack)
+## 📊 Status summary (v2.1.0 Subscription + domain + Cloudflare + locations + languages)
 
-- ✅ Done: **26**
-- 🟡 Partial / local-only / template: **78**
+- ✅ Done: **29**
+- 🟡 Partial / local-only / template: **80**
 - 🖥️ Needs backend/VPS: **39**
-- 📅 Planned: **57**
+- 📅 Planned: **52**
 - **Total: 200**
 
 Not all 200 are fully working yet — that is exactly what this roadmap tracks, and the weekly update keeps moving items to ✅.
@@ -36,7 +36,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 11–20 · Servers & protocols
 
-11. 🟡 Multi-country servers (multiple servers in panel)
+11. 🟡 Multi-country servers (51-location picker with flag/region, filter/sort; needs a VPS per country)
 12. 🖥️ Automatic best-server selection
 13. 🖥️ Server speed test
 14. 🖥️ Live server ping
@@ -105,7 +105,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 62. 📅 Monthly usage chart
 63. 🟡 Live per-user usage (agent counters)
 64. 🟡 Live online count (agent peers/handshakes)
-65. 📅 World server map
+65. 🟡 World server map (location picker + region filter today; visual map planned)
 66. 🖥️ Server-full alerts
 67. 🖥️ Outage alerts
 68. ✅ Error reporting (Logs & errors tab: capture, filter, search, export; self-check)
@@ -116,9 +116,9 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 71. ✅ Turkish UI (core strings)
 72. ✅ French UI (core strings)
-73. 📅 Chinese UI
-74. 📅 Hindi UI
-75. 📅 Urdu UI
+73. ✅ Chinese UI (core strings)
+74. ✅ Hindi UI (core strings)
+75. ✅ Urdu UI (core strings, RTL)
 76. ✅ Theme colors
 77. ✅ Custom logo (emoji)
 78. ✅ Custom panel name
@@ -140,7 +140,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 91–100 · Special features
 
-91. ✅ Subscription link generator (local)
+91. ✅ Subscription links (base64/Clash/sing-box/plain, secret token, QR, Worker/agent/PHP hosting)
 92. 🟡 Multi-server QR (bundle export today)
 93. 🟡 One-time configs (panel flag + config note; revoke on server after use)
 94. 🟡 Device limit (field; enforcement needs backend)
@@ -257,9 +257,9 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 181–190 · Service integrations (اتصال به سرویس‌ها)
 
-181. 📅 Cloudflare integration (اتصال Cloudflare)
-182. 🟡 Custom panel domain (reverse-proxy guide today) (دامنه اختصاصی پنل)
-183. 🟡 Automatic SSL certificate (Caddy guide today) (گواهی SSL خودکار)
+181. 🟡 Cloudflare integration (Worker + KV subscription hosting, DNS/Tunnel guide; needs Amir's Cloudflare account/domain) (اتصال Cloudflare)
+182. 🟡 Custom panel domain (panel settings + GitHub Pages/Cloudflare DNS guide; needs Amir's domain) (دامنه اختصاصی پنل)
+183. 🟡 Automatic SSL certificate (Cloudflare Full (Strict) + Caddy guides) (گواهی SSL خودکار)
 184. 🟡 GitHub update connection (repo + weekly updates today) (اتصال GitHub برای آپدیت)
 185. 📅 Automatic Release publishing (انتشار خودکار Release)
 186. 📅 Direct APK download from panel (دانلود مستقیم APK از پنل)

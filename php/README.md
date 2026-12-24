@@ -49,8 +49,8 @@ libraries, no database server required.
    `/home/youruser/private/secure-vpn-panel-data.json`, and make sure
    the web-server user can write that folder. If the data file stays in
    this folder, keep the bundled `.htaccess` (Apache) or add the Nginx
-   rules below. `config.php`, `data.json` and `*.log` are also listed
-   in `.gitignore` — never commit them.
+   rules below. `config.php`, `data.json`, `subs.json` and `*.log` are
+   also listed in `.gitignore` — never commit them.
 5. Open `index.php` over HTTPS and log in. Add a server, then users.
 
 ### Nginx deny rules
@@ -59,14 +59,20 @@ Add inside your `server { … }` block (adjust the path if the panel is
 in a subfolder), then reload Nginx:
 
 ```nginx
-location ~* ^/panel/(config\.php|config\.example\.php|data\.json|.*\.log)$ {
+location ~* ^/panel/(config\.php|config\.example\.php|data\.json|subs\.json|.*\.log)$ {
     deny all;
     return 404;
 }
+
+# Optional clean subscription links: /panel/sub/<token>
+location ~ ^/panel/sub/([^/]+)/?$ {
+    rewrite ^ /panel/index.php?sub=$1 last;
+}
 ```
 
-Verify afterwards that `https://your-domain/panel/data.json` and
-`…/panel/config.php` return 403/404, not file contents.
+Verify afterwards that `https://your-domain/panel/data.json`,
+`…/panel/config.php` and `…/panel/subs.json` return 403/404, not file
+contents.
 
 ## Features
 
@@ -91,6 +97,10 @@ Verify afterwards that `https://your-domain/panel/data.json` and
   placeholders with a warning.
 - Logs page: panel actions and login attempts (success and failure)
   with time and IP; newest 500 entries kept; clear-logs button.
+- Subscription links: `index.php?sub=<token>` (or clean `/sub/<token>`
+  with the rewrite below) serve per-user config bodies from
+  `subs.json` — no login, `?format=plain|clash|singbox`, with
+  `subscription-userinfo` / `profile-title` headers. See below.
 - All output escaped with `htmlspecialchars`; security headers
   (CSP, `X-Frame-Options`, `nosniff`, no-store).
 - Data in one JSON file (`data.json`, created at runtime,
@@ -132,10 +142,51 @@ you prefer not to store it, leave it blank and fill
    `[Peer]` block on the server the same way — the panel cannot do it
    for you.
 
+## Subscription links (`?sub=<token>` / `/sub/<token>`)
+
+Give each user a link their client (v2rayNG, Clash/Mihomo, sing-box, …)
+refreshes automatically. No login is needed — the unguessable token in
+the URL is the credential (`hash_equals` compared; unknown token →
+`404`). Setup:
+
+```sh
+cp subs.example.json subs.json   # then edit: real token + real bodies
+openssl rand -hex 24             # generate a token like this, per user
+chmod 600 subs.json              # never commit it (gitignored)
+```
+
+`subs.json` maps token → `{body, bodyClash?, bodySingbox?, upload,
+download, total, expire, filename, title?}` (bytes; `expire` is a Unix
+timestamp; `0` = unlimited/never). Then:
+
+```text
+https://your-domain/panel/index.php?sub=<token>
+https://your-domain/panel/index.php?sub=<token>&format=clash
+https://your-domain/panel/sub/<token>?format=singbox
+```
+
+`?format=clash|singbox` serves `bodyClash`/`bodySingbox` when present,
+otherwise falls back to `body`. Responses are `text/plain` with
+`subscription-userinfo`, `profile-title`, `Content-Disposition` and
+`Cache-Control: no-store`; each fetch is audit-logged to the PHP error
+log as `svp sub-fetch ok|fail format=…` — never the token.
+
+Clean `/sub/<token>` links need a rewrite to `index.php`: the bundled
+`.htaccess` already has one for Apache; for Nginx use the `location`
+block in the deny-rules section above. The `?sub=` form works everywhere
+with no rewrite. ⚠️ `subs.json` holds live credentials: the bundled
+`.htaccess` denies direct download on Apache — on Nginx you **must**
+add the deny rule above (or set the `SVP_SUB_FILE` env var to a path
+outside the web root; `SVP_SUB_TOKENS_JSON` inline JSON is also
+supported, same as the agents). Verify `…/panel/subs.json` returns
+403/404. Treat each link like a password: HTTPS only, rotate the token
+if it leaks. Note: this serves the bodies you put in `subs.json`; it
+does not create accounts or enforce the traffic/expiry numbers.
+
 ## Backups
 
-Back up `config.php` and the data file together, somewhere private.
-Restoring both restores the panel exactly.
+Back up `config.php`, the data file and `subs.json` (if used) together,
+somewhere private. Restoring them restores the panel exactly.
 
 ---
 

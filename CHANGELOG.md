@@ -2,6 +2,39 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [2.1.0] - 2026-12-24 — Subscription links, domain, Cloudflare, locations, all languages
+
+- **🔗 Subscription links**: new Subscription tab builds base64
+  (v2ray-style), Clash/Mihomo YAML, sing-box JSON and plain config lists
+  per user across selected servers/locations, with extra protocol links,
+  a crypto-random secret token (regenerate = revoke), subscription URL
+  `https://sub.<domain>/sub/<token>` + QR, and one-click Cloudflare KV /
+  agent hosting JSON.
+- **☁️ Cloudflare**: `cloudflare/worker.js` (+ wrangler example + README)
+  serves `/sub/<token>` from KV/env with `subscription-userinfo`,
+  profile title and no-store caching; `docs/domain-cloudflare.md` (EN +
+  FA steps) covers custom domain, DNS records (panel/VPS/sub/agent),
+  GitHub Pages domain, Cloudflare Tunnel, SSL Full (Strict), cache
+  bypass and WAF. Panel Settings gained domain/sub-domain/path/zone.
+- **Agent/PHP subscription endpoints**: `GET /sub/<token>` in the Node
+  and Python agents and the PHP edition (token map from env/file,
+  constant-time compare, format variants, no token in logs).
+- **📍 Server location picker**: 51 country—city locations with flag and
+  region (Europe/Middle East/Asia/America/Africa/Oceania), custom
+  location text, region filter + location sort, flag/city in server
+  lists and in config/subscription remarks. Honest note: location is
+  where the VPS actually is; picking it does not move the server.
+- **💻 All 40 programming languages deepened**: every
+  `examples/clients/<language>/` is now a complete client
+  (health/status/peers/logs, add/remove peer, subscription fetch) or an
+  expanded real artifact where HTTP is impractical, each with run
+  instructions; tested where toolchains exist, honestly marked otherwise.
+- **🌍 18 panel languages** (added Italian, Portuguese, Dutch, Polish,
+  Ukrainian, Japanese, Korean, Chinese, Hindi, Urdu RTL; core strings,
+  English fallback) and **18 README languages** with language buttons
+  linking all of them.
+- Roadmap: ✅ 29 done · 🟡 80 partial · 🖥️ 39 backend/VPS · 📅 52 planned.
+
 ## [2.0.0] - 2026-12-24 — Multi-stack
 
 - **Five stacks**: web panel + Python agent, **Node.js agent**

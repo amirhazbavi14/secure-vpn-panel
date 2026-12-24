@@ -1,37 +1,42 @@
-# Delphi / Free Pascal client example
+# Delphi / Free Pascal — complete client
 
-Calls `GET /api/health` and the authenticated `GET /api/status` on the
-secure-vpn-panel agent. One console source (`Status.dpr`), two
-compilers, selected with `{$IFDEF FPC}`:
+A complete command-line client for the secure-vpn-panel agent API
+(not just a health check). Standard library only where the language
+allows it; see Notes for the honest exceptions.
 
-- **Free Pascal:** `fphttpclient` (`TFPHTTPClient`) from fcl-web.
-- **Delphi:** `System.Net.HttpClient` (`THTTPClient`) from the RTL.
+## Run
 
-## Prerequisites
-
-- Free Pascal 3.2+ with fcl-web, **or** Delphi 10.4+ (any edition with
-  the RTL HTTP client).
-- A running agent (see `../../../docs/vps-connection.md`).
-- HTTPS: FPC needs the OpenSSL libraries installed at runtime
-  (`libssl`); Delphi uses the OS TLS stack.
-
-## Build and run
-
-Free Pascal:
-
-```sh
-fpc -O2 Status.dpr
-export SVP_AGENT_URL=https://vpn.example.com   # default http://127.0.0.1:8787
-export SVP_AGENT_TOKEN=<your agent token>
-./Status
+```bash
+export SVP_AGENT_URL=http://127.0.0.1:8787   # or https://vpn.example.com
+export SVP_AGENT_TOKEN=<agent token>          # never printed by the client
+fpc Status.dpr
+./Status health
 ```
 
-Delphi: open `Status.dpr` in the IDE (or `dcc64 Status.dpr` from a
-RAD Studio command prompt), set the same environment variables, and
-run `Status.exe`.
+## Subcommands
 
-Exit code is `0` only when `/api/status` returns HTTP 200, `2` when the
-token is missing, and `1` on any other failure.
+| Command | Request |
+|---|---|
+| `health` | `GET /api/health` (public, no token sent) |
+| `status` | `GET /api/status` |
+| `peers` | `GET /api/peers` |
+| `logs` | `GET /api/logs` |
+| `add-peer <pubkey> <allowed-ips> [name]` | `POST /api/peers` JSON `{public_key, allowed_ips, name?}` |
+| `remove-peer <pubkey>` | `DELETE /api/peers/<url-encoded pubkey>` |
+| `sub <token> [plain\|clash\|singbox]` | `GET /sub/<token>?format=...` (default `plain`) |
+| `--help` | usage |
 
-> Untested: neither Free Pascal nor Delphi was available in the
-> environment this example was written in.
+`SVP_AGENT_URL` defaults to `http://127.0.0.1:8787`.
+`SVP_AGENT_TOKEN` is sent as `Authorization: Bearer ...` on `/api/*`
+requests except public `health`; it is required for
+`status`/`peers`/`logs`/`add-peer`/`remove-peer` and is never printed.
+The subscription token is a path secret: it is URL-encoded and not echoed
+in error messages.
+
+Exit codes: `0` success (HTTP 2xx), `1` request/HTTP failure,
+`2` usage error (unknown command, missing argument, bad format,
+missing `SVP_AGENT_TOKEN`).
+
+## Notes
+
+One source for both compilers: Free Pascal uses `fphttpclient` (fcl-web; HTTPS needs the OpenSSL units available at runtime), Delphi uses `System.Net.HttpClient`. No third-party libraries.

@@ -1,74 +1,142 @@
-// Secure VPN Panel - WebAssembly loader + agent health check.
+// Secure VPN Panel - WebAssembly loader + demo wiring.
 //
-// Loads status.wasm (compiled from the hand-written status.wat),
-// uses its cidrHosts() export, and fetches the agent API with plain
-// fetch (WebAssembly has no networking of its own).
+// Loads status.wasm (built from status.wat, or the equivalent
+// svp_wasm.c - see build.sh) and exposes:
+//   cidrInfo(ipText, prefix)     -> {hosts, network, broadcast, contains}
+//   encodeSubscription(links)    -> plain /sub/<token> body (base64)
+// If the .wasm cannot load (file:// restrictions, old browser), the
+// same helpers run in plain JavaScript and the page says so - the
+// fallback is labelled, never silently passed off as Wasm.
 'use strict';
 
-const calcResult = document.getElementById('calc-result');
-const output = document.getElementById('output');
-let cidrHosts = null;   // Wasm export, once loaded
+const INPUT_PTR = 1024;
+const OUTPUT_PTR = 8192;
+let wasm = null; // exports, once loaded
 let usingFallback = false;
 
-// Equivalent JavaScript fallback, used ONLY if the .wasm cannot load.
-// It is labelled as a fallback in the UI - it is not WebAssembly.
+async function loadWasm() {
+  try {
+    const response = await fetch('status.wasm');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const bytes = await response.arrayBuffer();
+    const { instance } = await WebAssembly.instantiate(bytes, {});
+    wasm = instance.exports;
+    return true;
+  } catch (err) {
+    usingFallback = true;
+    return false;
+  }
+}
+
+// ---- JavaScript fallbacks (same semantics as the Wasm exports) ----
 function cidrHostsJs(prefix) {
   if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return -1;
   if (prefix === 32) return 1;
   if (prefix === 31) return 2;
   return 2 ** (32 - prefix) - 2;
 }
-
-async function loadWasm() {
-  try {
-    // Preferred: streaming compile (needs the server to send
-    // Content-Type: application/wasm).
-    const { instance } = await WebAssembly.instantiateStreaming(fetch('status.wasm'));
-    return instance.exports.cidrHosts;
-  } catch (streamErr) {
-    // Fall back to buffered compile (works with any MIME type).
-    const res = await fetch('status.wasm');
-    if (!res.ok) throw new Error('status.wasm HTTP ' + res.status);
-    const { instance } = await WebAssembly.instantiate(await res.arrayBuffer());
-    return instance.exports.cidrHosts;
+function parseIpv4Js(text) {
+  const parts = text.trim().split('.');
+  if (parts.length !== 4) return -1;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^\d+$/.test(part)) return -1;
+    const octet = Number(part);
+    if (octet > 255) return -1;
+    value = value * 256 + octet;
   }
+  return value;
+}
+function formatIpv4(value) {
+  return [24, 16, 8, 0].map((shift) => Math.floor(value / 2 ** shift) % 256)
+    .join('.');
+}
+function maskJs(prefix) {
+  return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
 }
 
-loadWasm()
-  .then((fn) => {
-    cidrHosts = fn;
-    calcResult.textContent = 'WebAssembly module loaded. Pick a prefix and count.';
-  })
-  .catch((err) => {
-    usingFallback = true;
-    calcResult.textContent =
-      'Could not load status.wasm (' + err.message + '). ' +
-      'Build it with: wat2wasm status.wat -o status.wasm ' +
-      '(and serve this folder over HTTP, not file://). ' +
-      'Until then the JavaScript fallback will be used.';
-  });
-
-document.getElementById('calc').addEventListener('click', () => {
-  const prefix = Number(document.getElementById('prefix').value);
-  if (cidrHosts) {
-    // i64 results come back as BigInt.
-    const hosts = cidrHosts(prefix);
-    calcResult.textContent = hosts < 0n
-      ? 'Invalid prefix: use 0-32.'
-      : '/' + prefix + ' has ' + hosts.toString() + ' usable host addresses (WebAssembly).';
-  } else if (usingFallback) {
-    const hosts = cidrHostsJs(prefix);
-    calcResult.textContent = hosts < 0
-      ? 'Invalid prefix: use 0-32.'
-      : '/' + prefix + ' has ' + hosts + ' usable host addresses (JavaScript fallback, not Wasm).';
+// ---- Public helpers ----
+function cidrInfo(ipText, prefix) {
+  let ip;
+  let hosts;
+  let network;
+  let broadcast;
+  if (wasm) {
+    const bytes = new TextEncoder().encode(ipText.trim());
+    const mem = new Uint8Array(wasm.memory.buffer);
+    mem.set(bytes, INPUT_PTR);
+    ip = Number(wasm.parseIpv4(INPUT_PTR, bytes.length));
+    hosts = Number(wasm.cidrHosts(prefix));
+    network = wasm.cidrNetwork(ip, prefix) >>> 0;
+    broadcast = wasm.cidrBroadcast(ip, prefix) >>> 0;
   } else {
-    calcResult.textContent = 'Module still loading...';
+    ip = parseIpv4Js(ipText);
+    hosts = cidrHostsJs(prefix);
+    network = (ip & maskJs(prefix)) >>> 0;
+    broadcast = (network | (~maskJs(prefix) >>> 0)) >>> 0;
   }
+  if (ip < 0) return { error: 'Invalid IPv4 address: ' + ipText };
+  if (hosts < 0) return { error: 'Invalid prefix: use 0-32.' };
+  return {
+    hosts,
+    network: formatIpv4(network),
+    broadcast: formatIpv4(broadcast),
+    engine: wasm ? 'WebAssembly' : 'JavaScript fallback (not Wasm)',
+  };
+}
+
+function encodeSubscription(links) {
+  const text = links.map((l) => l.trim()).filter(Boolean).join('\n') + '\n';
+  if (!wasm) {
+    // btoa handles Latin-1 only; encode UTF-8 bytes first.
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (const b of bytes) binary += String.fromCharCode(b);
+    return { body: btoa(binary), engine: 'JavaScript fallback (not Wasm)' };
+  }
+  const bytes = new TextEncoder().encode(text);
+  if (INPUT_PTR + bytes.length > OUTPUT_PTR) {
+    return { error: 'Links too long for the demo memory layout.' };
+  }
+  const mem = new Uint8Array(wasm.memory.buffer);
+  mem.set(bytes, INPUT_PTR);
+  const outLen = wasm.base64Encode(INPUT_PTR, bytes.length, OUTPUT_PTR);
+  const out = new Uint8Array(wasm.memory.buffer, OUTPUT_PTR, outLen);
+  return {
+    body: new TextDecoder().decode(out),
+    engine: 'WebAssembly',
+  };
+}
+
+// ---- Demo page wiring (ids from index.html) ----
+const $ = (id) => document.getElementById(id);
+
+loadWasm().then((ok) => {
+  $('engine').textContent = ok
+    ? 'WebAssembly module loaded (version ' + wasm.version() + ').'
+    : 'Could not load status.wasm; using the labelled JavaScript fallback.';
 });
 
-document.getElementById('check').addEventListener('click', async () => {
-  const base = document.getElementById('base').value.trim().replace(/\/+$/, '');
-  const token = document.getElementById('token').value;
+$('calc').addEventListener('click', () => {
+  const info = cidrInfo($('ip').value, Number($('prefix').value));
+  $('calc-result').textContent = info.error
+    ? info.error
+    : '/' + $('prefix').value + ' has ' + info.hosts +
+      ' usable host addresses; network ' + info.network +
+      ', broadcast ' + info.broadcast + ' (' + info.engine + ').';
+});
+
+$('encode').addEventListener('click', () => {
+  const links = $('links').value.split('\n');
+  const result = encodeSubscription(links);
+  $('encode-result').textContent = result.error
+    ? result.error
+    : result.body + '\n(' + result.engine + ')';
+});
+
+$('check').addEventListener('click', async () => {
+  const base = $('base').value.trim().replace(/\/+$/, '');
+  const token = $('token').value;
   const lines = [];
   try {
     const health = await fetch(base + '/api/health');
@@ -83,5 +151,5 @@ document.getElementById('check').addEventListener('click', async () => {
     lines.push('Request failed: ' + err.message +
       ' (agent unreachable, or CORS - see the html-css example README).');
   }
-  output.textContent = lines.join('\n');
+  $('output').textContent = lines.join('\n');
 });

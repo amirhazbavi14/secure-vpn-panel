@@ -1,11 +1,19 @@
 # Secure VPN Panel — PHP edition (Apache)
-# Deny direct web access to the config, the JSON data file and logs.
+# Deny direct web access to the config, the JSON data file, the
+# subscription token map (subs.json) and logs.
 # index.php reads them from disk; browsers must never download them.
 # Nginx does not read this file — use the rules in README.md instead.
 
 Options -Indexes
 
-<FilesMatch "^(config\.php|config\.example\.php|data\.json|.*\.log)$">
+# Clean subscription links: /sub/<token> -> index.php?sub=<token>
+# (use URL-safe tokens, e.g. `openssl rand -hex 24`).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^sub/([^/]+)/?$ index.php?sub=$1 [QSA,L]
+</IfModule>
+
+<FilesMatch "^(config\.php|config\.example\.php|data\.json|subs\.json|.*\.log)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

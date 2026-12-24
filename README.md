@@ -4,7 +4,7 @@
 
 <h1 align="center">Secure VPN Panel</h1>
 
-<p align="center"><strong>🔐 Your own VPN, beautifully managed — now in 5 stacks and 8 languages 🌍</strong></p>
+<p align="center"><strong>🔐 Your own VPN, beautifully managed — now in 5 stacks and 18 languages 🌍</strong></p>
 
 <p align="center">
   <a href="README.md" style="outline:3px solid #f59e0b;border-radius:6px"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
@@ -13,12 +13,24 @@
   <a href="README.es.md"><img alt="🇪🇸 Español" src="https://img.shields.io/badge/Espa%C3%B1ol-dc2626?style=for-the-badge"></a>
   <a href="README.de.md"><img alt="🇩🇪 Deutsch" src="https://img.shields.io/badge/Deutsch-334155?style=for-the-badge"></a>
   <a href="README.ru.md"><img alt="🇷🇺 Русский" src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-7c3aed?style=for-the-badge"></a>
+  <a href="README.tr.md"><img alt="🇹🇷 Türkçe" src="https://img.shields.io/badge/T%C3%BCrk%C3%A7e-e11d48?style=for-the-badge"></a>
+  <a href="README.fr.md"><img alt="🇫🇷 Français" src="https://img.shields.io/badge/Fran%C3%A7ais-2563eb?style=for-the-badge"></a>
+  <a href="README.it.md"><img alt="🇮🇹 Italiano" src="https://img.shields.io/badge/Italiano-16a34a?style=for-the-badge"></a>
+  <a href="README.pt.md"><img alt="🇵🇹 Português" src="https://img.shields.io/badge/Portugu%C3%AAs-0ea5a4?style=for-the-badge"></a>
+  <a href="README.nl.md"><img alt="🇳🇱 Nederlands" src="https://img.shields.io/badge/Nederlands-f97316?style=for-the-badge"></a>
+  <a href="README.pl.md"><img alt="🇵🇱 Polski" src="https://img.shields.io/badge/Polski-dc2626?style=for-the-badge"></a>
+  <a href="README.uk.md"><img alt="🇺🇦 Українська" src="https://img.shields.io/badge/%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-eab308?style=for-the-badge"></a>
+  <a href="README.ja.md"><img alt="🇯🇵 日本語" src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-e11d48?style=for-the-badge"></a>
+  <a href="README.ko.md"><img alt="🇰🇷 한국어" src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-2563eb?style=for-the-badge"></a>
+  <a href="README.zh.md"><img alt="🇨🇳 中文" src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-dc2626?style=for-the-badge"></a>
+  <a href="README.hi.md"><img alt="🇮🇳 हिन्दी" src="https://img.shields.io/badge/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-f97316?style=for-the-badge"></a>
+  <a href="README.ur.md"><img alt="🇵🇰 اردو" src="https://img.shields.io/badge/%D8%A7%D8%B1%D8%AF%D9%88-16a34a?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
-  <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
+  <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
@@ -28,9 +40,12 @@
 A multilingual, open-source **management panel for your own VPN server**:
 create WireGuard users, generate configs and QR codes, connect the panel to
 your VPS, build tunnels, and follow complete tutorials for every OS.
-**New in v2.0.0:** the same panel in **Node.js, PHP, C# and C++** editions
-plus a [complete installation tutorial](docs/install-complete.md) and a
-[40-programming-languages map](docs/programming-languages.md).
+**New in v2.1.0:** 🔗 **subscription links** (base64 / Clash-Mihomo YAML /
+sing-box JSON) on your **own domain via Cloudflare** (Worker + KV, or the
+VPS agent / PHP endpoint), 📍 a **51-location server picker** (country —
+city, flag, region), 🌍 **18 panel languages**, and complete clients in
+**all 40 programming languages**. Guide:
+[domain + Cloudflare + subscriptions](docs/domain-cloudflare.md).
 
 ## 🧩 Choose your stack
 
@@ -44,7 +59,7 @@ plus a [complete installation tutorial](docs/install-complete.md) and a
 | ⚙️ C++ helper | [`cpp/`](cpp/README.md) | Offline config/CIDR/log tools | `make -C cpp && cpp/svp-tool cidr 10.8.0.2/24` |
 
 Python and Node agents expose the **same API** ([docs/api.md](docs/api.md));
-the web panel and C# CLI are clients of it. Runnable client examples in **all 40 languages** live in [`examples/clients/`](examples/clients/README.md).
+the web panel and C# CLI are clients of it. Complete clients in **all 40 programming languages** (health/status/peers/logs, add/remove peer, subscription fetch) live in [`examples/clients/`](examples/clients/README.md).
 Full comparison of all 40 languages: [docs/programming-languages.md](docs/programming-languages.md).
 
 ## ✨ Features
@@ -54,12 +69,14 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 | 📊 | **Dashboard** | Users, active/expired/disabled counts, servers, expiring-soon warnings |
 | 👥 | **User & server management** | Bulk create, CSV import/export, plans, search/filter, expiry countdown |
 | 🖥️ | **VPS connection** | Live status, peers, traffic; push users to the server (Python or Node agent) |
-| 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR, subscription links |
+| 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR |
+| 🔗 | **Subscription links + domain + Cloudflare** | base64/Clash/sing-box subs, secret token + QR, Worker/agent/PHP hosting on your domain |
+| 📍 | **Server locations** | 51 country—city locations with flags/regions, filter/sort, location in config remarks |
 | 🚇 | **Tunnel builder** | SSH, WireGuard site-to-site, Cloudflare Tunnel, FRP, wstunnel |
 | 🧾 | **Logs & errors + self-check** | Error capture, filter/search/export, health checks, corrupt-data recovery |
 | 🧭 | **Split tunneling** | Domestic (national-network) routes direct, the rest via VPN |
 | 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leaks, firewall, fail2ban, key rotation |
-| 🌍 | **8 languages** | English (main), Persian, Arabic, Spanish, German, Russian, Turkish, French — RTL included |
+| 🌍 | **18 languages** | English (main), Persian, Arabic, Spanish, German, Russian, Turkish, French, Italian, Portuguese, Dutch, Polish, Ukrainian, Japanese, Korean, Chinese, Hindi, Urdu — RTL included |
 | 📲 | **Installable PWA** | Auto light/dark, mobile layout, shortcuts, offline cache |
 
 ## 🖼️ Panel preview
@@ -80,10 +97,12 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 |---|---|
 | [📦 Complete installation](docs/install-complete.md) | From zero: panel, agents, PHP/C#/C++, Docker, HTTPS, tunnels, clients, troubleshooting |
 | [💻 40 programming languages](docs/programming-languages.md) | Every language, its role here, honest status |
+| [🌐 Domain + Cloudflare + subscriptions](docs/domain-cloudflare.md) | Custom domain, DNS, Worker, subscription URL, SSL, cache/WAF |
+| [☁️ Cloudflare Worker](cloudflare/README.md) | Serve `/sub/<token>` from KV on your domain |
 | [🖥️ VPS connection](docs/vps-connection.md) | Install the agent, HTTPS proxy, connect the panel |
 | [🔌 Agent API](docs/api.md) | Endpoints, auth, examples |
 | [🚇 Tunnels](docs/tunnels.md) | SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel |
-| [🗺️ Roadmap](ROADMAP.md) | All 200 features: ✅ 26 done · 🟡 78 partial · 🖥️ 39 backend · 📅 57 planned |
+| [🗺️ Roadmap](ROADMAP.md) | All 200 features: ✅ 29 done · 🟡 80 partial · 🖥️ 39 backend · 📅 52 planned |
 | [Server setup](docs/server-setup.md) | WireGuard on a VPS, Docker, install script |
 | [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt |
 | [Security hardening](docs/security-hardening.md) | Firewall, kill switch, DNS/IPv6 leaks, backups |
@@ -104,7 +123,7 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 
 - This panel **does not provide a VPN connection, servers, or accounts by itself** — you need your own server/VPS.
 - The web panel is a **static app**: data stays in your browser, there is no real login in it, so deploy it behind proper authentication and **never publish real private keys**. The PHP edition has a real login; the agents need a strong token + HTTPS.
-- C# and C++ editions are **clients/helpers**, not servers. All 40 languages have code here, but only six are full editions — the rest are clients/examples. Not all 200 roadmap features are done yet; statuses are marked honestly.
+- C# and C++ editions are **clients/helpers**, not servers. All 40 languages have code here, but only six are full editions — the rest are complete clients/artifacts. Not all 200 roadmap features are done yet; statuses are marked honestly.
 - No tool can guarantee bypassing filtering, guaranteed national-network access, or absolute security. Templates contain placeholders only.
 
 ## 🗓️ Weekly updates

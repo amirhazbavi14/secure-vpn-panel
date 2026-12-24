@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Secure VPN Panel - Agent Status</title>
+  <title>Secure VPN Panel - Agent Console</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="card">
-    <h1>Agent status</h1>
+    <h1>Agent console</h1>
     <p class="hint">
-      Checks <code>GET /api/health</code> and the authenticated
-      <code>GET /api/status</code> of a secure-vpn-panel agent.
-      The token is kept in memory only - it is never stored.
+      Full client for a secure-vpn-panel agent, in plain HTML/CSS with
+      a small inline script (fetch): health, status, peers, logs,
+      add/remove peer, and subscription fetch. The agent token and the
+      subscription token are kept in memory only - never stored.
+      Only the base URL is remembered.
     </p>
 
     <label>
@@ -26,29 +28,74 @@
              autocomplete="off">
     </label>
 
+    <h2>Read</h2>
     <div class="row">
-      <button id="check-health" type="button">Check health</button>
-      <button id="check-status" type="button">Check status</button>
+      <button id="check-health" type="button">Health</button>
+      <button id="check-status" type="button">Status</button>
+      <button id="check-peers" type="button">Peers</button>
+      <button id="check-logs" type="button">Logs</button>
       <span id="badge" class="badge badge-idle">idle</span>
     </div>
 
-    <pre id="output" aria-live="polite">No check yet.</pre>
+    <h2>Add peer</h2>
+    <label>
+      Public key (44-char base64)
+      <input id="peer-pubkey" placeholder="peer public key" autocomplete="off">
+    </label>
+    <div class="row">
+      <label class="grow">
+        Allowed IPs
+        <input id="peer-allowed" placeholder="10.8.0.2/32" autocomplete="off">
+      </label>
+      <label class="grow">
+        Name (optional)
+        <input id="peer-name" placeholder="phone" autocomplete="off">
+      </label>
+    </div>
+    <div class="row">
+      <button id="add-peer" type="button">Add peer</button>
+      <button id="remove-peer" type="button" class="danger">Remove peer</button>
+    </div>
+
+    <h2>Subscription</h2>
+    <label>
+      Subscription token
+      <input id="sub-token" type="password" placeholder="paste subscription token"
+             autocomplete="off">
+    </label>
+    <div class="row">
+      <label class="grow">
+        Format
+        <select id="sub-format">
+          <option value="plain">plain</option>
+          <option value="clash">clash</option>
+          <option value="singbox">singbox</option>
+        </select>
+      </label>
+      <button id="fetch-sub" type="button">Fetch subscription</button>
+      <button id="copy-sub" type="button">Copy result</button>
+      <button id="download-sub" type="button">Download result</button>
+    </div>
+
+    <pre id="output" aria-live="polite">No request yet.</pre>
     <p class="hint">
       If requests fail with a CORS error, the page origin is not allowed
       by the agent. Serve this page from the same origin as the agent
-      (or behind the same reverse proxy), or allow the origin in your
-      proxy - see README.md.
+      (or behind the same reverse proxy), or allow the origin in
+      <code>SVP_CORS_ORIGINS</code> - see README.md.
     </p>
   </main>
 
   <script>
     'use strict';
-    const baseInput = document.getElementById('base');
-    const tokenInput = document.getElementById('token');
-    const output = document.getElementById('output');
-    const badge = document.getElementById('badge');
+    const $ = (id) => document.getElementById(id);
+    const baseInput = $('base');
+    const tokenInput = $('token');
+    const output = $('output');
+    const badge = $('badge');
+    let lastBody = '';
 
-    // Remember only the base URL, never the token.
+    // Remember only the base URL, never any token.
     const savedBase = localStorage.getItem('svp-agent-url');
     if (savedBase) baseInput.value = savedBase;
     baseInput.addEventListener('change', () => {
@@ -60,24 +107,38 @@
       badge.className = 'badge badge-' + kind;
     }
 
-    async function check(path, withToken) {
+    // One agent request. auth=true sends the Bearer token (required
+    // for /api/* except public health); payload is JSON-encoded.
+    async function request(method, path, auth, payload) {
       const base = baseInput.value.trim().replace(/\/+$/, '');
       if (!base) { output.textContent = 'Enter the agent base URL first.'; return; }
-      if (withToken && !tokenInput.value) {
+      if (auth && !tokenInput.value) {
         output.textContent = 'Enter the agent token first.';
         return;
       }
-      setBadge('checking...', 'idle');
+      setBadge('working...', 'idle');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
-        const headers = {};
-        if (withToken) headers['Authorization'] = 'Bearer ' + tokenInput.value;
-        const res = await fetch(base + path, { headers, signal: controller.signal });
+        const headers = { Accept: 'application/json' };
+        if (auth) headers.Authorization = 'Bearer ' + tokenInput.value;
+        let body;
+        if (payload !== undefined) {
+          headers['Content-Type'] = 'application/json';
+          body = JSON.stringify(payload);
+        }
+        const res = await fetch(base + path, {
+          method, headers, body, signal: controller.signal,
+        });
         const text = await res.text();
+        lastBody = text;
         let shown = text;
-        try { shown = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* keep raw */ }
-        output.textContent = 'HTTP ' + res.status + ' ' + path + '\n' + shown;
+        try { shown = JSON.stringify(JSON.parse(text), null, 2); }
+        catch (e) { /* keep raw (subscription bodies are not JSON) */ }
+        // Never echo the subscription token back into the page.
+        const cleanPath = path.split('?')[0].replace(/\/sub\/[^/]+/, '/sub/[token]');
+        output.textContent = method + ' ' + cleanPath + ' -> HTTP ' +
+          res.status + '\n' + shown;
         setBadge(res.ok ? 'ok' : 'HTTP ' + res.status, res.ok ? 'ok' : 'err');
       } catch (err) {
         output.textContent = 'Request failed: ' + err.message +
@@ -89,10 +150,72 @@
       }
     }
 
-    document.getElementById('check-health')
-      .addEventListener('click', () => check('/api/health', false));
-    document.getElementById('check-status')
-      .addEventListener('click', () => check('/api/status', true));
+    $('check-health').addEventListener('click',
+      () => request('GET', '/api/health', false));
+    $('check-status').addEventListener('click',
+      () => request('GET', '/api/status', true));
+    $('check-peers').addEventListener('click',
+      () => request('GET', '/api/peers', true));
+    $('check-logs').addEventListener('click',
+      () => request('GET', '/api/logs', true));
+
+    $('add-peer').addEventListener('click', () => {
+      const pubkey = $('peer-pubkey').value.trim();
+      const allowed = $('peer-allowed').value.trim();
+      const name = $('peer-name').value.trim();
+      if (!pubkey || !allowed) {
+        output.textContent = 'Enter the peer public key and allowed IPs first.';
+        return;
+      }
+      const payload = { public_key: pubkey, allowed_ips: allowed };
+      if (name) payload.name = name;
+      request('POST', '/api/peers', true, payload);
+    });
+
+    $('remove-peer').addEventListener('click', () => {
+      const pubkey = $('peer-pubkey').value.trim();
+      if (!pubkey) {
+        output.textContent = 'Enter the peer public key to remove first.';
+        return;
+      }
+      if (!confirm('Remove this peer from the agent?')) return;
+      request('DELETE', '/api/peers/' + encodeURIComponent(pubkey), true);
+    });
+
+    $('fetch-sub').addEventListener('click', () => {
+      const subToken = $('sub-token').value.trim();
+      if (!subToken) {
+        output.textContent = 'Enter the subscription token first.';
+        return;
+      }
+      const format = $('sub-format').value;
+      request('GET', '/sub/' + encodeURIComponent(subToken) +
+        '?format=' + format, false);
+    });
+
+    $('copy-sub').addEventListener('click', async () => {
+      if (!lastBody) { output.textContent = 'Nothing to copy yet.'; return; }
+      try {
+        await navigator.clipboard.writeText(lastBody);
+        setBadge('copied', 'ok');
+      } catch (err) {
+        setBadge('copy failed', 'err');
+      }
+    });
+
+    $('download-sub').addEventListener('click', () => {
+      if (!lastBody) { output.textContent = 'Nothing to download yet.'; return; }
+      const format = $('sub-format').value;
+      const ext = format === 'clash' ? 'yaml'
+        : format === 'singbox' ? 'json' : 'txt';
+      const blob = new Blob([lastBody], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'subscription.' + ext;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   </script>
 </body>
 </html>

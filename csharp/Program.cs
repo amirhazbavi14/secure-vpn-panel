@@ -1,4 +1,4 @@
-// Secure VPN Panel — C# edition (v2.0.0)
+// Secure VPN Panel — C# edition (v2.1.0)
 //
 // A small command-line client for the Secure VPN Panel agent API
 // (see ../backend/agent.py) plus a local WireGuard client-config
@@ -26,7 +26,7 @@ namespace SecureVpnPanel;
 
 internal static class Program
 {
-    private const string Version = "2.0.0";
+    private const string Version = "2.1.0";
     private const string DefaultAgentUrl = "http://127.0.0.1:8787";
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
