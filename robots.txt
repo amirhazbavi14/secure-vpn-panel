@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://amirhazbavi14.github.io/secure-vpn-panel/sitemap.xml
