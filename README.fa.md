@@ -28,19 +28,18 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.5.0" src="https://img.shields.io/badge/version-2.5.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
-<p align="center"><strong>🌐 Live panel: <a href=""></a></strong></p>
 
 **پنل VPN امن** یک پنل مدیریت فیلترشکن رایگان، متن‌باز و چندزبانه برای
 سرور WireGuard و VPS خودت است: ساخت کاربر، کانفیگ و QR کد، اتصال پنل به
 VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عامل‌ها.
-**جدید در نسخه 2.4.0 — 🟢 آنلاین / VPS Live:** کاربرها حالا روی **VPS
+**جدید در نسخه 2.5.0 — 🟢 آنلاین / VPS Live:** کاربرها حالا روی **VPS
 خودت** ساخته می‌شن: **UUID آنلاین روی سرور تولید می‌شه** و **کانفیگ هم
 آنلاین از ایجنت میاد** — لینک VLESS+REALITY با SNI پیش‌فرض
 `www.speedtest.net`، فایل WireGuard، JSON ایکس‌ری و لینک ساب از
@@ -52,8 +51,37 @@ VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عا
 لوکیشن ۵۱تایی، ۱۸ زبان و کلاینت ۴۰ زبان برنامه‌نویسی در 2.1.0.)
 
 <p align="center">
-  <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.4.0 — داشبورد و تب آنلاین VPS" width="100%">
+  <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.5.0 — داشبورد و تب آنلاین VPS" width="100%">
 </p>
+
+## 🐍 نسخه 2.5.0 — پایتون‌محور + Node.js (رفع همه خطاها)
+
+**برنامه اصلی حالا پایتون است** (`panel.py`، گرافیکی Tkinter، بدون pip و
+بدون HTML/مرورگر) با **CLI دوقلوی Node.js** (`panel-cli.js`). نسخه‌های
+PowerShell قبلی به‌عنوان جایگزین **legacy** ماندند.
+
+نصب/آپدیت در ویندوز (PowerShell، یک خط، بدون ZIP و بدون ادمین):
+
+```powershell
+irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
+```
+
+خودش Git/Python/Node را با winget نصب می‌کند، برنامه را روی **دسکتاپ**
+می‌گذارد، آپدیت خودکار روزانه می‌سازد و پنل گرافیکی را باز می‌کند.
+
+### 🤖 هوش مصنوعی آفلاین رفع لاگ (بدون کلید)
+تب **AI رفع لاگ** در برنامه + دستور `python panel.py ai-log`:
+خطا را بچسبان یا لاگ پنل را خودکار بخوان؛ علت را فارسی توضیح می‌دهد و
+قدم‌های دقیق رفع را می‌گوید (خطای PowerShell/BOM، Git/winget، نبود
+Python/Node، اشغال پورت، 401/تایم‌اوت VPS، توکن Cloudflare، Xray،
+DNS، TLS و...). موتور محلی قانون‌محور است، مدل ابری نیست و آفلاین کار می‌کند.
+
+### 💻 دستورها
+`python panel.py help` همه دستورها را نشان می‌دهد؛ معادل Node:
+`node panel-cli.js help`. قابلیت‌ها: ساخت Worker کلادفلر ۵۰ کاربره
+۹۰ روزه، NetworkHome، ۳۵ مدل تانل، نت ملی، ۵۱ لوکیشن، VPS آنلاین،
+ترمینال واقعی، فروش و ساب. محدودیت صادقانه: سقف رایگان Cloudflare و
+نیاز به VPS خودت برای خروجی واقعی VPN سر جایش است.
 
 ## 🧩 نسخه‌ات را انتخاب کن
 
@@ -216,4 +244,4 @@ irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/instal
 
 دستورهای جدید ترمینال: `install`، `update`، `cf-50`، `networkhome`، `tunnels35`، `national`، `proxy`. لوکیشن کامل ۵۱تایی و کشیدن همه‌چیز از VPS هم در برنامه گرافیکی هست.
 
-> توجه: سایت گیت‌هاب پیجز در نسخه 2.4.0 به درخواست مالک حذف شد؛ فقط برنامه ماند (گرافیکی + ترمینال + ایجنت‌ها + Worker کلادفلر).
+> توجه: سایت گیت‌هاب پیجز در نسخه 2.5.0 به درخواست مالک حذف شد؛ فقط برنامه ماند (گرافیکی + ترمینال + ایجنت‌ها + Worker کلادفلر).

@@ -1,4 +1,4 @@
-# 🏠 NetworkHome instant tunnel + 35 tunnel models + national network (v2.4.0)
+# 🏠 NetworkHome instant tunnel + 35 tunnel models + national network (v2.5.0)
 
 ## English
 **NetworkHome** is the new one-click instant tunnel: press the button (GUI 🏠 tab, web panel, or `.\panel.ps1 networkhome -HostName home.example.com`) and it auto-picks the best model — **VLESS+REALITY by default, SNI `www.speedtest.net`** — generates the link, a home LAN profile (192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12 direct), national-network split rules, and `networkhome.json` Xray config with local SOCKS `127.0.0.1:10808`. GUI can run/stop the proxy if `xray` is installed; otherwise it tells you where to download Xray-core.

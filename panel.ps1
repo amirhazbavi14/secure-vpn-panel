@@ -1,4 +1,5 @@
-﻿<#
+﻿# LEGACY alternative (v2.5.0 main app is panel.py Python GUI + panel-cli.js Node CLI)
+<#
 .SYNOPSIS
     Secure VPN Panel - terminal edition for Windows (no HTML, no browser).
 

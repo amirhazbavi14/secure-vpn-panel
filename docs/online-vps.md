@@ -1,6 +1,6 @@
-# 🟢 Online VPS users — server UUID + online config (v2.4.0)
+# 🟢 Online VPS users — server UUID + online config (v2.5.0)
 
-New in **v2.4.0**: users can live **on your VPS itself**. The panel's
+New in **v2.5.0**: users can live **on your VPS itself**. The panel's
 **🟢 Online / VPS Live** tab talks to the agent (Python `backend/` or
 Node.js `backend-node/` — same API) and:
 
@@ -116,7 +116,7 @@ file `chmod 600`, HTTPS only in front.
 
 ## 🇮🇷 فارسی — کاربر آنلاین، UUID و کانفیگ روی VPS
 
-در نسخه **2.4.0** کاربرها روی **VPS خودت** ساخته می‌شن: توی تب
+در نسخه **2.5.0** کاربرها روی **VPS خودت** ساخته می‌شن: توی تب
 **🟢 Online / VPS Live** پنل، کاربر رو می‌سازی و **UUID آنلاین روی سرور
 تولید می‌شه**، کانفیگ (لینک VLESS با SNI پیش‌فرض `www.speedtest.net`،
 فایل WireGuard، JSON ایکس‌ری و لینک ساب) هم **از خود سرور** میاد و

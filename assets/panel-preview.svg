@@ -5,7 +5,7 @@
 <rect x="28" y="28" width="1144" height="76" rx="22" fill="url(#top)"/>
 <circle cx="78" cy="66" r="10" fill="#f87171"/><circle cx="112" cy="66" r="10" fill="#fbbf24"/><circle cx="146" cy="66" r="10" fill="#34d399"/>
 <text x="190" y="76" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="800" fill="#fff">🔐 Secure VPN Panel</text>
-<text x="1125" y="76" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#dbeafe">v2.4.0 · Online VPS Live</text>
+<text x="1125" y="76" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#dbeafe">v2.5.0 · Online VPS Live</text>
 <rect x="28" y="104" width="220" height="568" fill="#0f172a"/>
 <g font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#cbd5e1">
 <rect x="48" y="132" width="180" height="48" rx="12" fill="#2563eb"/><text x="70" y="164" fill="#fff" font-weight="700">📊 Dashboard</text>
@@ -28,4 +28,4 @@
 <text x="992" y="556" text-anchor="middle" font-size="19" fill="#cbd5e1">VLESS QR · UUID on VPS</text>
 <rect x="896" y="580" width="192" height="40" rx="20" fill="#22c55e"/><text x="992" y="607" text-anchor="middle" font-size="18" font-weight="800" fill="#052e16">Online config</text>
 </g>
-<text x="24" y="24" font-size="15" fill="#fff">v2.4.0 Cloudflare 50 · NetworkHome · 35 tunnels · VLESS</text></svg>
+<text x="24" y="24" font-size="15" fill="#fff">v2.5.0 Cloudflare 50 · NetworkHome · 35 tunnels · VLESS</text></svg>

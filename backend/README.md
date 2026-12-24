@@ -30,7 +30,7 @@ curl http://127.0.0.1:8787/api/health
 curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" http://127.0.0.1:8787/api/status
 ```
 
-## 🟢 Online users / UUID / config (v2.4.0)
+## 🟢 Online users / UUID / config (v2.5.0)
 
 This agent stores users **on the VPS** (`SVP_ONLINE_STORE` JSON, atomic
 writes): server-generated UUIDs, online VLESS/WireGuard/Xray configs,

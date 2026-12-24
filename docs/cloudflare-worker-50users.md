@@ -1,4 +1,4 @@
-# ☁️ Cloudflare Worker — 50 users, 90 days, VLESS default (v2.4.0)
+# ☁️ Cloudflare Worker — 50 users, 90 days, VLESS default (v2.5.0)
 
 ## English
 Build a free Cloudflare Worker that serves **50 user configs**: each user gets a UUID, a subscription token, a **90-day expiry** enforced by the Worker date check, and an **unlimited-traffic label** (the Worker does not meter traffic). Default protocol everywhere: **VLESS** (WS+TLS on the Worker, REALITY+SNI `www.speedtest.net` on your VPS).

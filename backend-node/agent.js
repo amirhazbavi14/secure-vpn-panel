@@ -66,7 +66,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFile } = require("node:child_process");
 
-const VERSION = "2.4.0";
+const VERSION = "2.5.0";
 const TOKEN = process.env.SVP_AGENT_TOKEN || "";
 const HOST = process.env.SVP_AGENT_HOST || "127.0.0.1";
 const PORT = parseInt(process.env.SVP_AGENT_PORT || "8787", 10);
@@ -395,7 +395,7 @@ function handleSub(req, res, givenToken, formatRaw) {
     const knownHash = crypto.createHash("sha256").update(known).digest();
     if (crypto.timingSafeEqual(givenHash, knownHash)) entry = tokens[known]; // no early break
   }
-  if (entry === null || entry === undefined) entry = onlineSubEntry(givenToken); // v2.4.0
+  if (entry === null || entry === undefined) entry = onlineSubEntry(givenToken); // v2.5.0
   if (entry === null || entry === undefined) {
     audit("sub-fetch", `fail format=${logFormat}`);
     sendSubText(req, res, 404, "not found\n");
@@ -432,7 +432,7 @@ function handleSub(req, res, givenToken, formatRaw) {
 }
 
 
-/* -------- online users / UUID / config (v2.4.0) -------- */
+/* -------- online users / UUID / config (v2.5.0) -------- */
 // Users live ON the VPS in a JSON store: UUID + config are generated and
 // served online by the server itself, not by the browser.
 const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;

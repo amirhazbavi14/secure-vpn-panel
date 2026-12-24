@@ -2,6 +2,19 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [2.5.0] - 2026-12-24
+### Added
+- Python-first graphical desktop app `panel.py` (Tkinter, stdlib only, no pip): Dashboard, Users, Servers, VLESS (default, SNI www.speedtest.net), WireGuard, Subscription, Sales, VPS Online, Cloudflare 50-users/90-day builder, NetworkHome instant tunnel, 35 tunnel models, national-net split, 51 locations, real Terminal tab, Logs, Help, auto-update check.
+- Offline AI log doctor (no API key, no cloud): GUI tab "AI رفع لاگ" + `python panel.py ai-log` + `node panel-cli.js ai-log`; pattern-matches PowerShell/BOM, Git/winget, Python/Node missing, port-in-use, VPS 401/timeout/CORS, Cloudflare token, Xray, DNS, TLS, permission and JSON errors; Persian cause + exact fix steps. Rule-based local engine, not a cloud LLM.
+- Node.js CLI `panel-cli.js` (zero deps) mirroring all commands; Python CLI mode in panel.py.
+- `install.py` bootstrap alternative.
+### Fixed
+- install.ps1 rewritten minimal/bulletproof: pure ASCII, no BOM, no block comment (root cause of the irm|iex ParserError), line comments only; installs Git/Python/Node via winget, Desktop+Start shortcut to `pythonw panel.py`, daily auto-update task.
+- Legacy PowerShell GUI/terminal (panel-gui.ps1/panel.ps1) clearly marked LEGACY; main path is Python + Node.
+- Removed empty live-site link left after website deletion; version badges 2.5.0; DNS 1.1.1.1 untouched.
+### Honest limits
+- Tkinter GUI not display-tested in the Linux build env (compile + CLI/logic tested live); Cloudflare free limits/ToS and VPS-origin requirement unchanged.
+
 ## [2.4.0] - 2026-12-24
 ### Added
 - Graphical complete edition: Cloudflare tab (API token in memory only) builds a Worker via Cloudflare API with 50 users, 90-day expiry, unlimited-traffic label, VLESS default; copy/export/revoke-by-rebuild.
