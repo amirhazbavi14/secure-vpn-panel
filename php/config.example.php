@@ -1,6 +1,6 @@
 <?php
 /**
- * Secure VPN Panel — PHP edition (v2.2.0) — example configuration.
+ * Secure VPN Panel — PHP edition (v2.3.0) — example configuration.
  *
  * INSTALL:
  *   1. Copy this file to "config.php" in the same folder:

@@ -10,10 +10,10 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v2.2.0 Xray + sales panel)
+## 📊 Status summary (v2.3.0 Online VPS Live — server UUID + online config)
 
-- ✅ Done: **34**
-- 🟡 Partial / local-only / template: **82**
+- ✅ Done: **37**
+- 🟡 Partial / local-only / template: **79**
 - 🖥️ Needs backend/VPS: **34**
 - 📅 Planned: **50**
 - **Total: 200**
@@ -40,7 +40,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 12. 🖥️ Automatic best-server selection
 13. 🖥️ Server speed test
 14. 🖥️ Live server ping
-15. 🟡 Server online/offline status (via agent/manual)
+15. ✅ Server online/offline status (agent status + Online/VPS Live tab, v2.3.0)
 16. 🟡 Hysteria2 (template)
 17. 🟡 TUIC (template)
 18. 🟡 Trojan (template)
@@ -92,7 +92,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 52. 🟡 Automatic server updates (guide)
 53. 🖥️ Daily automatic backups
 54. 🟡 One-click restore (panel JSON restore)
-55. ✅ Create users/peers via API (agent)
+55. ✅ Create users/peers via API (agent; v2.3.0 online users with server-generated UUID)
 56. 📅 Event webhooks
 57. 📅 Telegram management bot
 58. 📅 Telegram sales bot
@@ -104,7 +104,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 61. 📅 Daily usage chart
 62. 📅 Monthly usage chart
 63. 🟡 Live per-user usage (agent counters)
-64. 🟡 Live online count (agent peers/handshakes)
+64. ✅ Live online count (v2.3.0 /api/online: Xray stats proxy / WireGuard handshake / heartbeat, honest unknown)
 65. 🟡 World server map (location picker + region filter today; visual map planned)
 66. 🖥️ Server-full alerts
 67. 🖥️ Outage alerts
@@ -218,7 +218,7 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 ## 151–160 · Developer (توسعه‌دهنده)
 
-151. 🟡 Full REST API (agent API today) (API کامل REST)
+151. ✅ Full REST API (agent CRUD: peers + online users/UUID/config/online/heartbeat/subscription, docs/api.md) (API کامل REST)
 152. 🖥️ Separate API key per admin (کلید API جدا برای هر مدیر)
 153. 🟡 API documentation (docs/api.md; OpenAPI file planned) (مستندات Swagger)
 154. 📅 Python SDK (SDK پایتون)

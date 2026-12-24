@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
@@ -40,14 +40,20 @@
 **پنل VPN امن** یک پنل مدیریت فیلترشکن رایگان، متن‌باز و چندزبانه برای
 سرور WireGuard و VPS خودت است: ساخت کاربر، کانفیگ و QR کد، اتصال پنل به
 VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عامل‌ها.
-**جدید در نسخه 2.2.0:** ⚡ **Xray داخل پنل** — لینک VLESS+REALITY با SNI
-پیش‌فرض **`www.speedtest.net`**، سازنده VMess و Trojan و Shadowsocks و
-کانفیگ کامل سرور Xray (با اسکریپت نصب)، و 🛒 **پنل فروش**: پلن، سفارش با
-فاکتور قابل چاپ، کد تخفیف، نماینده با کمیسیون، تست رایگان، تمدید، داشبورد
-درآمد و نمودار، قالب فروشگاه و صفحه مشتری. راهنما:
-[Xray](docs/xray.md) · [فروش](docs/sales.md).
-(لینک ساب روی دامنه با کلافلر، انتخاب لوکیشن ۵۱تایی، ۱۸ زبان و کلاینت
-۴۰ زبان برنامه‌نویسی در نسخه 2.1.0 آمدند.)
+**جدید در نسخه 2.3.0 — 🟢 آنلاین / VPS Live:** کاربرها حالا روی **VPS
+خودت** ساخته می‌شن: **UUID آنلاین روی سرور تولید می‌شه** و **کانفیگ هم
+آنلاین از ایجنت میاد** — لینک VLESS+REALITY با SNI پیش‌فرض
+`www.speedtest.net`، فایل WireGuard، JSON ایکس‌ری و لینک ساب از
+ذخیره‌ساز آنلاین — با **وضعیت آنلاین زنده** (🟢/⚪/🟡/🔴، آخرین
+مشاهده، رفرش خودکار) و فعال/غیرفعال/حذف آنلاین، در هر دو ایجنت Python
+و Node.js. راهنما: [docs/online-vps.md](docs/online-vps.md).
+وضعیت نقشه راه: ✅ 37 done · 🟡 79 partial · 🖥️ 34 needs backend/VPS · 📅 50 planned ([ROADMAP.md](ROADMAP.md)).
+(Xray و پنل فروش در 2.2.0 آمدند؛ لینک ساب روی دامنه با کلافلر، انتخاب
+لوکیشن ۵۱تایی، ۱۸ زبان و کلاینت ۴۰ زبان برنامه‌نویسی در 2.1.0.)
+
+<p align="center">
+  <img src="assets/panel-preview.svg" alt="پیش‌نمایش پنل نسخه 2.3.0 — داشبورد و تب آنلاین VPS" width="100%">
+</p>
 
 ## 🧩 نسخه‌ات را انتخاب کن
 

@@ -48,7 +48,18 @@ SVP_WG_CONF=/etc/wireguard/wg0.conf
 SVP_AUDIT_LOG=/var/log/svp-agent.log
 # Set this to your panel origin, e.g. https://amirhazbavi14.github.io
 SVP_CORS_ORIGINS=
+# v2.3.0 online users / UUID / config (docs/online-vps.md) — fill these in:
+SVP_ONLINE_STORE=/var/lib/secure-vpn-panel/store.json
+SVP_PUBLIC_HOST=vpn.example.com
+SVP_XRAY_PORT=443
+SVP_XRAY_SNI=www.speedtest.net
+SVP_REALITY_PBK=
+SVP_REALITY_SID=
+SVP_WG_PUBLIC_KEY=
+SVP_WG_PORT=51820
+SVP_DNS=1.1.1.1
 EOF
+mkdir -p /var/lib/secure-vpn-panel
 chmod 600 "$ENV_FILE"
 
 cat > "$UNIT" <<'EOF'

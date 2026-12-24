@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Free open-source panel to manage your own WireGuard VPN server: users, configs, QR codes, VPS connection, split tunneling, 8 languages.">
 <meta name="twitter:image" content="https://amirhazbavi14.github.io/secure-vpn-panel/assets/banner.svg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"2.2.0"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"2.3.0"}
 </script>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -54,6 +54,7 @@
   <button class="tab active" data-tab="dashboard" data-i18n="dashboard">Dashboard</button>
   <button class="tab" data-tab="servers" data-i18n="servers">Servers</button>
   <button class="tab" data-tab="vps" data-i18n="vps">🖥️ VPS</button>
+  <button class="tab" data-tab="online">🟢 Online / VPS Live</button>
   <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
   <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
   <button class="tab" data-tab="subs" data-i18n="subs">🔗 Subscription / لینک ساب</button>
@@ -127,6 +128,44 @@
     <div class="row wrap"><label>User <select id="vpsPushClient"></select></label>
     <button class="btn primary" type="button" id="vpsPushBtn">Push user to VPS</button></div>
     <p class="muted">Adds the user as a live WireGuard peer via the agent (and persists it in wg0.conf when configured).</p>
+  </div>
+</section>
+
+<section id="tab-online" class="panel-section">
+  <h2>🟢 Online / VPS Live — UUID &amp; config آنلاین</h2>
+  <div class="banner warn" style="margin:0 0 1rem">Users here live <b>on your VPS</b>: the
+  <b>UUID is generated online by the server</b> and the config/VLESS link is served by the agent
+  (<a href="docs/online-vps.md">docs/online-vps.md</a>). Uses the same agent URL + token as the VPS tab.
+  <span lang="fa" dir="rtl">کاربرها روی VPS خودت ساخته می‌شن؛ UUID آنلاین روی سرور تولید می‌شه و کانفیگ هم از همون سرور میاد. بدون VPS واقعی، این بخش وصل نمی‌شه.</span></div>
+  <div class="card form">
+    <div class="row wrap">
+      <button class="btn primary" type="button" id="onlineRefreshBtn">🔄 Refresh online users</button>
+      <label><input type="checkbox" id="onlineAuto"> Auto-refresh (15s)</label>
+      <button class="btn" type="button" id="onlineUuidBtn">🎲 Generate UUID on VPS</button>
+      <span id="onlineUuidOut" class="meta" dir="ltr"></span>
+    </div>
+    <p id="onlineStatus" class="muted" role="status">Not connected yet — set the agent URL + token in the VPS tab, then refresh.</p>
+  </div>
+  <form id="onlineCreateForm" class="card form">
+    <h3>➕ Create user online (UUID on VPS)</h3>
+    <label><span>Name</span><input id="onlineName" placeholder="e.g. Amir-phone" required></label>
+    <label><span>Expiry date (optional)</span><input id="onlineExpiry" type="date"></label>
+    <label><span>Traffic limit GB (0 = unlimited)</span><input id="onlineTraffic" type="number" min="0" step="1" value="0"></label>
+    <div class="row"><button class="btn primary" type="submit">Create on VPS</button></div>
+  </form>
+  <div class="card"><h3>Online users on the VPS</h3><div id="onlineList" class="list"><p class="muted">Nothing loaded yet.</p></div></div>
+  <div class="card" id="onlineConfigCard" hidden>
+    <h3>📄 Online config</h3>
+    <p id="onlineConfigMeta" class="muted"></p>
+    <label><span>VLESS link</span><textarea id="onlineVless" rows="3" dir="ltr" readonly></textarea></label>
+    <div class="row wrap">
+      <button class="btn" type="button" id="onlineCopyVless">Copy VLESS</button>
+      <button class="btn" type="button" id="onlineCopySub">Copy subscription URL</button>
+      <button class="btn" type="button" id="onlineDlWg">Download WireGuard .conf</button>
+      <button class="btn" type="button" id="onlineDlXray">Download Xray client JSON</button>
+    </div>
+    <div id="onlineQr" style="margin-top:1rem"></div>
+    <label><span>WireGuard config (from VPS)</span><textarea id="onlineWg" rows="10" dir="ltr" readonly></textarea></label>
   </div>
 </section>
 
@@ -411,7 +450,7 @@
 </section>
 
 <section id="tab-stacks" class="panel-section">
-  <h2>🧩 Stacks / نسخه‌ها — v2.2.0</h2>
+  <h2>🧩 Stacks / نسخه‌ها — v2.3.0</h2>
   <p>One panel, five editions. Pick the stack that fits your server — they all speak the same agent API where it applies. <span lang="fa" dir="rtl">یک پنل، پنج نسخه؛ هرکدام برای یک نوع سرور.</span></p>
   <div class="card"><h3>🌐 Web panel (this page)</h3><p>Zero-install management in your browser: users, WireGuard configs + QR, tunnels, logs &amp; self-check, VPS tab. Best for: everyone, start here.</p><p><a href="https://amirhazbavi14.github.io/secure-vpn-panel/">Open live panel</a></p></div>
   <div class="card"><h3>🐍 Python agent — <code>backend/</code></h3><p>Token-authenticated VPS backend (stdlib only): live status, peers, traffic, logs. Best for: a Linux VPS with Python 3.</p><p><a href="backend/README.md">backend/README.md</a> · <a href="docs/vps-connection.md">VPS connection guide</a></p></div>
@@ -478,6 +517,7 @@
   <ul class="docs">
     <li><a href="docs/install-complete.md">📦 Complete installation tutorial (آموزش نصب کامل)</a></li>
     <li><a href="docs/programming-languages.md">💻 40 programming languages</a> · <a href="docs/api.md">🔌 Agent API</a></li>
+    <li><a href="docs/online-vps.md">🟢 Online users / UUID / config on your VPS (v2.3.0)</a></li>
     <li><a href="docs/vps-connection.md">🖥️ Connect the panel to your VPS (backend agent)</a></li>
     <li><a href="backend-node/README.md">🟢 Node.js agent</a> · <a href="php/README.md">🐘 PHP edition</a> · <a href="csharp/README.md">🟣 C# CLI</a> · <a href="cpp/README.md">⚙️ C++ helper</a></li>
     <li><a href="docs/xray.md">⚡ Xray — VLESS+REALITY (SNI www.speedtest.net), VMess, Trojan, Shadowsocks</a> · <a href="docs/sales.md">🛒 Sales panel guide (پنل فروش)</a></li>

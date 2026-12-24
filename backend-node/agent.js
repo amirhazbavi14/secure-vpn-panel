@@ -30,6 +30,21 @@
  *   GET    /api/logs              -> recent audit-log entries (token required)
  *   GET    /sub/<token>           -> subscription body (public; token = secret)
  *                                    ?format=plain|clash|singbox (default plain)
+ *   POST   /api/uuid              -> server-generated UUID {uuid}
+ *   GET    /api/online-users      -> online users stored on this VPS
+ *   POST   /api/online-users      -> create user; UUID generated on the VPS
+ *   PUT/PATCH /api/online-users/<uuid> -> update (name/enabled/expiry/...)
+ *   DELETE /api/online-users/<uuid>    -> delete online user
+ *   GET    /api/online-users/<uuid>/config -> VLESS link + WG/Xray config
+ *   GET    /api/online            -> live online status per user
+ *   POST   /api/heartbeat         -> {uuid} (+ admin token, or sub_token)
+ *
+ * Online users persist in SVP_ONLINE_STORE (JSON, atomic writes; default
+ * ./svp-online-store.json — set e.g. /var/lib/secure-vpn-panel/store.json
+ * on a real VPS and keep it private). Config generation uses
+ * SVP_PUBLIC_HOST, SVP_XRAY_PORT, SVP_XRAY_SNI, SVP_REALITY_PBK,
+ * SVP_REALITY_SID, SVP_WG_PUBLIC_KEY, SVP_WG_PORT, SVP_DNS. /sub/<token>
+ * also serves subscriptions from the online store.
  *
  * Subscriptions come from SVP_SUB_TOKENS_JSON (inline JSON) and/or the
  * SVP_SUB_FILE JSON file: an object mapping token -> {body, bodyClash?,
@@ -51,7 +66,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFile } = require("node:child_process");
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const TOKEN = process.env.SVP_AGENT_TOKEN || "";
 const HOST = process.env.SVP_AGENT_HOST || "127.0.0.1";
 const PORT = parseInt(process.env.SVP_AGENT_PORT || "8787", 10);
@@ -65,6 +80,16 @@ const CORS_ORIGINS = (process.env.SVP_CORS_ORIGINS || "")
 const RATE_LIMIT = parseInt(process.env.SVP_RATE_LIMIT || "60", 10); // requests / minute / IP
 const SUB_TOKENS_JSON = process.env.SVP_SUB_TOKENS_JSON || ""; // inline token map JSON
 const SUB_FILE = process.env.SVP_SUB_FILE || ""; // path to token map JSON file
+const ONLINE_STORE = process.env.SVP_ONLINE_STORE || "svp-online-store.json";
+const PUBLIC_HOST = process.env.SVP_PUBLIC_HOST || "vpn.example.com";
+const XRAY_PORT = process.env.SVP_XRAY_PORT || "443";
+const XRAY_SNI = process.env.SVP_XRAY_SNI || "www.speedtest.net";
+const REALITY_PBK = process.env.SVP_REALITY_PBK || "";
+const REALITY_SID = process.env.SVP_REALITY_SID || "";
+const WG_PUBLIC_KEY = process.env.SVP_WG_PUBLIC_KEY || "";
+const WG_PORT = process.env.SVP_WG_PORT || "51820";
+const ONLINE_DNS = process.env.SVP_DNS || "1.1.1.1";
+const XRAY_STATS_URL = process.env.SVP_XRAY_STATS_URL || ""; // optional JSON proxy
 const STARTED = Date.now();
 const MAX_BODY = 65536; // 64 KB JSON body cap
 
@@ -190,6 +215,7 @@ async function status() {
       peers,
     },
     xray,
+    online: await onlineSummary(),
   };
 }
 
@@ -369,6 +395,7 @@ function handleSub(req, res, givenToken, formatRaw) {
     const knownHash = crypto.createHash("sha256").update(known).digest();
     if (crypto.timingSafeEqual(givenHash, knownHash)) entry = tokens[known]; // no early break
   }
+  if (entry === null || entry === undefined) entry = onlineSubEntry(givenToken); // v2.3.0
   if (entry === null || entry === undefined) {
     audit("sub-fetch", `fail format=${logFormat}`);
     sendSubText(req, res, 404, "not found\n");
@@ -402,6 +429,203 @@ function handleSub(req, res, givenToken, formatRaw) {
     "profile-title": safeSubTitle(entry, filename),
     "Content-Disposition": `attachment; filename="${filename}"`,
   });
+}
+
+
+/* -------- online users / UUID / config (v2.3.0) -------- */
+// Users live ON the VPS in a JSON store: UUID + config are generated and
+// served online by the server itself, not by the browser.
+const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+function nowIso() { return new Date().toISOString().replace(/\.\d{3}Z$/, "Z"); }
+
+function loadStore() {
+  try {
+    const data = JSON.parse(fs.readFileSync(ONLINE_STORE, "utf8"));
+    if (data && typeof data === "object" && Array.isArray(data.users)) return data;
+  } catch { /* missing/corrupt -> empty store */ }
+  return { users: [] };
+}
+
+function saveStore(store) {
+  fs.mkdirSync(path.dirname(path.resolve(ONLINE_STORE)), { recursive: true });
+  const tmp = ONLINE_STORE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(store, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+  fs.renameSync(tmp, ONLINE_STORE); // atomic on POSIX
+}
+
+function userExpired(u) {
+  const exp = String(u.expires_at || "");
+  return !!exp && exp.slice(0, 10) < new Date().toISOString().slice(0, 10);
+}
+
+function publicUser(u, includeSecret = false) {
+  const out = {};
+  for (const k of ["uuid","name","enabled","created_at","updated_at","expires_at",
+                   "traffic_limit_gb","note","wg_address","wg_public_key",
+                   "last_seen","last_heartbeat"]) out[k] = u[k] ?? null;
+  out.expired = userExpired(u);
+  out.subscription_path = "/sub/" + (u.sub_token || "");
+  if (includeSecret) out.sub_token = u.sub_token || "";
+  return out;
+}
+
+function nextWgAddress(users) {
+  const used = new Set(users.map((u) => String(u.wg_address || "").split("/")[0]));
+  for (let i = 2; i < 250; i++) if (!used.has(`10.8.0.${i}`)) return `10.8.0.${i}/32`;
+  return "10.8.0.2/32";
+}
+
+function cleanUserFields(data, base = null) {
+  const u = { ...(base || {}) };
+  const str = (v) => (v === null || v === undefined ? "" : String(v));
+  if ("name" in data || !base) u.name = str(data.name ?? "user").trim().slice(0, 80) || "user";
+  if ("enabled" in data) u.enabled = !!data.enabled;
+  else if (!base) u.enabled = true;
+  for (const [key, limit] of [["expires_at",32],["note",200],["wg_public_key",64]]) {
+    if (key in data) u[key] = str(data[key]).trim().slice(0, limit);
+    else if (!base) u[key] = "";
+  }
+  if (u.wg_public_key && !KEY_RE.test(u.wg_public_key))
+    throw new Error("wg_public_key must be a 44-char base64 WireGuard key");
+  if ("traffic_limit_gb" in data || !base) {
+    const n = Number(data.traffic_limit_gb || 0);
+    if (!Number.isFinite(n)) throw new Error("traffic_limit_gb must be a number");
+    u.traffic_limit_gb = Math.max(0, n);
+  }
+  return u;
+}
+
+function vlessLink(u) {
+  const remark = encodeURIComponent(String(u.name || "Secure-VPN"));
+  const pbk = REALITY_PBK || "REPLACE_WITH_REALITY_PUBLIC_KEY";
+  const sid = REALITY_SID || "0123456789abcdef";
+  return `vless://${u.uuid}@${PUBLIC_HOST}:${XRAY_PORT}?encryption=none&security=reality` +
+    `&sni=${XRAY_SNI}&fp=chrome&pbk=${pbk}&sid=${sid}&type=tcp&flow=xtls-rprx-vision#${remark}`;
+}
+
+function configFor(u) {
+  const port = /^\d+$/.test(XRAY_PORT) ? parseInt(XRAY_PORT, 10) : 443;
+  const wgConf = "[Interface]\n" +
+    "# PrivateKey stays on the client device — generate it there and\n" +
+    "# send only the public key to the panel (wg_public_key).\n" +
+    "PrivateKey = REPLACE_WITH_CLIENT_PRIVATE_KEY\n" +
+    `Address = ${u.wg_address || "10.8.0.2/32"}\nDNS = ${ONLINE_DNS}\n\n[Peer]\n` +
+    `PublicKey = ${WG_PUBLIC_KEY || "REPLACE_WITH_SERVER_PUBLIC_KEY"}\n` +
+    `AllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = ${PUBLIC_HOST}:${WG_PORT}\nPersistentKeepalive = 25\n`;
+  const xrayClient = {
+    log: { loglevel: "warning" },
+    inbounds: [{ tag: "socks", port: 10808, protocol: "socks", settings: { udp: true } }],
+    outbounds: [{ tag: "proxy", protocol: "vless",
+      settings: { vnext: [{ address: PUBLIC_HOST, port,
+        users: [{ id: u.uuid, encryption: "none", flow: "xtls-rprx-vision" }] }] },
+      streamSettings: { network: "tcp", security: "reality",
+        realitySettings: { serverName: XRAY_SNI, fingerprint: "chrome",
+          publicKey: REALITY_PBK || "REPLACE_WITH_REALITY_PUBLIC_KEY",
+          shortId: REALITY_SID || "0123456789abcdef" } } }],
+  };
+  return {
+    ok: true, user: publicUser(u, true), uuid: u.uuid, vless_link: vlessLink(u),
+    wireguard_config: wgConf, xray_client_config: JSON.stringify(xrayClient, null, 2),
+    xray_server_client_entry: { id: u.uuid, email: String(u.name || u.uuid), flow: "xtls-rprx-vision" },
+    subscription_path: "/sub/" + (u.sub_token || ""),
+    host_configured: PUBLIC_HOST !== "vpn.example.com",
+    reality_configured: !!REALITY_PBK,
+    note: "Generated on the VPS. Set SVP_PUBLIC_HOST / SVP_REALITY_PBK / SVP_WG_PUBLIC_KEY " +
+      "in the agent env for a ready-to-connect config; add xray_server_client_entry to your " +
+      "Xray server inbound clients.",
+  };
+}
+
+function onlineSubEntry(givenToken) {
+  const givenHash = crypto.createHash("sha256").update(String(givenToken || "")).digest();
+  let found = null;
+  for (const u of loadStore().users) {
+    const knownHash = crypto.createHash("sha256").update(String(u.sub_token || "")).digest();
+    if (crypto.timingSafeEqual(givenHash, knownHash)) found = u; // no early break
+  }
+  if (!found || found.enabled === false || userExpired(found)) return null;
+  const port = /^\d+$/.test(XRAY_PORT) ? parseInt(XRAY_PORT, 10) : 443;
+  const clash = "proxies:\n  - name: \"" + String(found.name || "Secure-VPN").replace(/"/g, "'") +
+    "\"\n    type: vless\n    server: " + PUBLIC_HOST + "\n    port: " + XRAY_PORT +
+    "\n    uuid: " + found.uuid + "\n    network: tcp\n    tls: true\n    udp: true" +
+    "\n    flow: xtls-rprx-vision\n    servername: " + XRAY_SNI +
+    "\n    reality-opts:\n      public-key: " + (REALITY_PBK || "REPLACE_WITH_REALITY_PUBLIC_KEY") +
+    "\n      short-id: " + (REALITY_SID || "0123456789abcdef") + "\n    client-fingerprint: chrome\n";
+  const singbox = JSON.stringify({ outbounds: [{ type: "vless", tag: "proxy", server: PUBLIC_HOST,
+    server_port: port, uuid: found.uuid, flow: "xtls-rprx-vision",
+    tls: { enabled: true, server_name: XRAY_SNI,
+      reality: { enabled: true, public_key: REALITY_PBK || "REPLACE_WITH_REALITY_PUBLIC_KEY",
+        short_id: REALITY_SID || "0123456789abcdef" } } }] }, null, 2);
+  let expire = 0;
+  if (found.expires_at) {
+    const t = Date.parse(String(found.expires_at).slice(0, 10) + "T00:00:00Z");
+    if (Number.isFinite(t)) expire = Math.floor(t / 1000);
+  }
+  return { body: Buffer.from(vlessLink(found), "utf8").toString("base64"), bodyClash: clash,
+    bodySingbox: singbox, title: String(found.name || "Secure VPN Panel"),
+    filename: "subscription.txt",
+    total: Math.floor(Number(found.traffic_limit_gb || 0) * 1024 ** 3), expire };
+}
+
+async function xrayOnlineIds() {
+  // Xray's native stats API is gRPC; without a JSON proxy (SVP_XRAY_STATS_URL)
+  // the honest answer is "unknown" and heartbeat/WireGuard decide instead.
+  if (!XRAY_STATS_URL || typeof fetch !== "function") return null;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 3000);
+    const resp = await fetch(XRAY_STATS_URL, { signal: ctl.signal });
+    clearTimeout(timer);
+    const data = await resp.json();
+    const raw = Array.isArray(data) ? data : data.online || data.users || [];
+    const ids = new Set();
+    for (const item of raw || []) {
+      if (typeof item === "string") ids.add(item);
+      else if (item && typeof item === "object")
+        for (const k of ["uuid","id","email","name"]) if (item[k]) ids.add(String(item[k]));
+    }
+    return ids;
+  } catch { return null; }
+}
+
+async function onlineRows() {
+  const users = loadStore().users;
+  const { peers } = await wgPeers();
+  const handshake = {};
+  for (const peer of peers) handshake[peer.public_key] = peer.latest_handshake;
+  const xrayIds = await xrayOnlineIds();
+  const now = Math.floor(Date.now() / 1000);
+  return users.map((u) => {
+    const hb = u.last_heartbeat || 0;
+    const wgHs = handshake[u.wg_public_key || ""] || 0;
+    const last = Math.max(hb, wgHs);
+    let state, source;
+    if (u.enabled === false || userExpired(u)) { state = "disabled"; source = "store"; }
+    else if (xrayIds && (xrayIds.has(u.uuid) || xrayIds.has(String(u.name)))) { state = "online"; source = "xray-stats"; }
+    else if (last && now - last <= 180) { state = "online"; source = hb >= wgHs ? "heartbeat" : "wireguard-handshake"; }
+    else if (last) { state = "offline"; source = "last-seen"; }
+    else { state = "unknown"; source = "no-signal-yet"; }
+    return { uuid: u.uuid, name: u.name, enabled: u.enabled !== false, expired: userExpired(u),
+      status: state, source,
+      last_seen: last ? new Date(last * 1000).toISOString().replace(/\.\d{3}Z$/, "Z") : null,
+      wg_address: u.wg_address || null };
+  });
+}
+
+async function onlineSummary() {
+  try {
+    const rows = await onlineRows();
+    return { users: rows.length, online: rows.filter((r) => r.status === "online").length, store: ONLINE_STORE };
+  } catch { return { users: 0, online: 0, store: ONLINE_STORE }; }
+}
+
+async function readJsonBody(req) {
+  const raw = await readBody(req);
+  const data = JSON.parse(raw.length ? raw.toString("utf8") : "{}");
+  if (data === null || typeof data !== "object" || Array.isArray(data))
+    throw new Error("JSON body must be an object");
+  return data;
 }
 
 function readBody(req) {
@@ -459,7 +683,25 @@ async function handleGet(req, res) {
     return;
   }
   if (!guard(req, res)) return;
-  if (p === "/api/status") {
+  if (p === "/api/online-users") {
+    const users = loadStore().users;
+    sendJson(req, res, 200, { ok: true, count: users.length, users: users.map((u) => publicUser(u)) });
+  } else if (p === "/api/online") {
+    const rows = await onlineRows();
+    sendJson(req, res, 200, { ok: true, count: rows.length,
+      online: rows.filter((r) => r.status === "online").length, users: rows,
+      xray_stats: XRAY_STATS_URL ? "configured" : "not-configured (heartbeat/WireGuard used)" });
+  } else if (p.startsWith("/api/online-users/")) {
+    const rest = p.slice("/api/online-users/".length);
+    const isConfig = rest.endsWith("/config");
+    let uid = "";
+    try { uid = decodeURIComponent(isConfig ? rest.slice(0, -"/config".length) : rest).replace(/^\/+|\/+$/g, ""); } catch { uid = ""; }
+    if (!UUID_RE.test(uid)) { sendJson(req, res, 400, { ok: false, error: "invalid uuid" }); return; }
+    const u = loadStore().users.find((x) => x.uuid === uid);
+    if (!u) { sendJson(req, res, 404, { ok: false, error: "online user not found" }); return; }
+    if (isConfig) { audit("online-config", uid); sendJson(req, res, 200, configFor(u)); }
+    else sendJson(req, res, 200, { ok: true, user: publicUser(u) });
+  } else if (p === "/api/status") {
     sendJson(req, res, 200, await status());
   } else if (p === "/api/peers") {
     const { available, peers } = await wgPeers();
@@ -479,23 +721,88 @@ async function handleGet(req, res) {
   }
 }
 
-async function handlePost(req, res) {
+async function handleHeartbeat(req, res) {
+  // Admin token, or the user's own subscription token as credential.
+  if (rateLimited(req)) { sendJson(req, res, 429, { ok: false, error: "rate limited" }); return; }
+  let data;
+  try { data = await readJsonBody(req); }
+  catch { sendJson(req, res, 400, { ok: false, error: "invalid JSON body" }); return; }
+  const uid = String(data.uuid || "").trim();
+  if (!UUID_RE.test(uid)) { sendJson(req, res, 400, { ok: false, error: "invalid uuid" }); return; }
+  const store = loadStore();
+  const u = store.users.find((x) => x.uuid === uid);
+  if (!u) { sendJson(req, res, 404, { ok: false, error: "online user not found" }); return; }
+  const subOk = !!data.sub_token && crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(String(data.sub_token)).digest(),
+    crypto.createHash("sha256").update(String(u.sub_token || "")).digest());
+  if (!authorized(req) && !subOk) {
+    audit("auth-failed", clientIp(req));
+    sendJson(req, res, 401, { ok: false, error: "unauthorized: bad or missing token" });
+    return;
+  }
+  u.last_heartbeat = Math.floor(Date.now() / 1000);
+  u.last_seen = nowIso();
+  saveStore(store);
+  audit("heartbeat", uid);
+  sendJson(req, res, 200, { ok: true, uuid: uid, status: "online", last_seen: u.last_seen });
+}
+
+async function handleUpdate(req, res) {
   const p = requestPath(req).replace(/\/+$/, "");
   if (!guard(req, res)) return;
-  if (p !== "/api/peers") {
+  const prefix = "/api/online-users/";
+  if (!p.startsWith(prefix)) { req.resume(); sendJson(req, res, 404, { ok: false, error: "not found" }); return; }
+  let uid = "";
+  try { uid = decodeURIComponent(p.slice(prefix.length)).replace(/^\/+|\/+$/g, ""); } catch { uid = ""; }
+  if (!UUID_RE.test(uid)) { sendJson(req, res, 400, { ok: false, error: "invalid uuid" }); return; }
+  let data;
+  try { data = await readJsonBody(req); }
+  catch { sendJson(req, res, 400, { ok: false, error: "invalid JSON body" }); return; }
+  const store = loadStore();
+  const idx = store.users.findIndex((x) => x.uuid === uid);
+  if (idx < 0) { sendJson(req, res, 404, { ok: false, error: "online user not found" }); return; }
+  let updated;
+  try { updated = cleanUserFields(data, store.users[idx]); }
+  catch (exc) { sendJson(req, res, 400, { ok: false, error: exc.message }); return; }
+  if (data.regenerate_sub_token) updated.sub_token = crypto.randomBytes(24).toString("base64url");
+  updated.updated_at = nowIso();
+  store.users[idx] = updated;
+  saveStore(store);
+  audit("online-user-update", uid);
+  sendJson(req, res, 200, { ok: true, user: publicUser(updated, true) });
+}
+
+async function handlePost(req, res) {
+  const p = requestPath(req).replace(/\/+$/, "");
+  if (p === "/api/heartbeat") { await handleHeartbeat(req, res); return; }
+  if (!guard(req, res)) return;
+  if (p === "/api/uuid") {
     req.resume();
-    sendJson(req, res, 404, { ok: false, error: "not found" });
+    const uid = crypto.randomUUID();
+    audit("uuid-generated", uid);
+    sendJson(req, res, 200, { ok: true, uuid: uid, generated_on: "vps" });
     return;
   }
   let data;
-  try {
-    const raw = await readBody(req);
-    data = JSON.parse(raw.length ? raw.toString("utf8") : "{}");
-    if (data === null || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error("JSON body must be an object");
-    }
-  } catch {
-    sendJson(req, res, 400, { ok: false, error: "invalid JSON body" });
+  try { data = await readJsonBody(req); }
+  catch { sendJson(req, res, 400, { ok: false, error: "invalid JSON body" }); return; }
+  if (p === "/api/online-users") {
+    let fields;
+    try { fields = cleanUserFields(data); }
+    catch (exc) { sendJson(req, res, 400, { ok: false, error: exc.message }); return; }
+    const store = loadStore();
+    const u = { ...fields, uuid: crypto.randomUUID(),
+      sub_token: crypto.randomBytes(24).toString("base64url"),
+      wg_address: nextWgAddress(store.users),
+      created_at: nowIso(), updated_at: nowIso(), last_seen: null, last_heartbeat: null };
+    store.users.push(u);
+    saveStore(store);
+    audit("online-user-create", u.uuid);
+    sendJson(req, res, 201, { ok: true, user: publicUser(u, true), config: configFor(u) });
+    return;
+  }
+  if (p !== "/api/peers") {
+    sendJson(req, res, 404, { ok: false, error: "not found" });
     return;
   }
   const str = (v) => (v === null || v === undefined ? "" : String(v));
@@ -526,6 +833,19 @@ async function handlePost(req, res) {
 async function handleDelete(req, res) {
   const p = requestPath(req);
   if (!guard(req, res)) return;
+  if (p.startsWith("/api/online-users/")) {
+    let uid = "";
+    try { uid = decodeURIComponent(p.slice("/api/online-users/".length)).replace(/^\/+|\/+$/g, ""); } catch { uid = ""; }
+    if (!UUID_RE.test(uid)) { sendJson(req, res, 400, { ok: false, error: "invalid uuid" }); return; }
+    const store = loadStore();
+    const before = store.users.length;
+    store.users = store.users.filter((x) => x.uuid !== uid);
+    if (store.users.length === before) { sendJson(req, res, 404, { ok: false, error: "online user not found" }); return; }
+    saveStore(store);
+    audit("online-user-delete", uid);
+    sendJson(req, res, 200, { ok: true, deleted: uid });
+    return;
+  }
   const prefix = "/api/peers/";
   if (!p.startsWith(prefix)) {
     sendJson(req, res, 404, { ok: false, error: "not found" });
@@ -557,7 +877,7 @@ function handleOptions(req, res) {
   const headers = { "Content-Length": "0", Server: "SVPAgent/" + VERSION };
   if (origin && CORS_ORIGINS.includes(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, X-SVP-Token";
     headers["Vary"] = "Origin";
   }
@@ -572,6 +892,7 @@ async function handle(req, res) {
     else if (req.method === "GET") await handleGet(req, res);
     else if (req.method === "POST") await handlePost(req, res);
     else if (req.method === "DELETE") await handleDelete(req, res);
+    else if (req.method === "PUT" || req.method === "PATCH") await handleUpdate(req, res);
     else {
       req.resume();
       sendJson(req, res, 404, { ok: false, error: "not found" });

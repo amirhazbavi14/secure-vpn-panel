@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0%20Multi--stack-blue?style=for-the-badge">
+  <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="18 languages" src="https://img.shields.io/badge/languages-18-orange?style=for-the-badge">
   <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
@@ -40,14 +40,17 @@
 A multilingual, open-source **management panel for your own VPN server**:
 create WireGuard users, generate configs and QR codes, connect the panel to
 your VPS, build tunnels, and follow complete tutorials for every OS.
-**New in v2.2.0:** ⚡ **Xray built in** — VLESS+REALITY links with default
-SNI **`www.speedtest.net`**, VMess/Trojan/Shadowsocks generators and a full
-Xray server `config.json` generator (+ install script), and a 🛒 **sales
-panel**: plans, orders with printable invoices, coupons, resellers,
-free trials, renewals, revenue dashboard/chart, storefront and customer
-page templates. Guides: [Xray](docs/xray.md) · [sales](docs/sales.md).
-(Subscription links on your domain via Cloudflare, 51-location picker,
-18 languages and 40 programming-language clients arrived in v2.1.0.)
+**New in v2.3.0 — 🟢 Online / VPS Live:** users now live **on your VPS**:
+the **UUID is generated online by the server** and the **config is served
+online by the agent** — VLESS+REALITY link (default SNI
+`www.speedtest.net`), WireGuard `.conf`, Xray client JSON and a
+subscription URL from the online store — with **live online status**
+(🟢/⚪/🟡/🔴, last seen, auto-refresh), enable/disable/delete online,
+in both the Python and Node.js agents. Guide (EN + FA):
+[docs/online-vps.md](docs/online-vps.md). Roadmap: ✅ 37 done · 🟡 79 partial · 🖥️ 34 needs backend/VPS · 📅 50 planned
+([ROADMAP.md](ROADMAP.md)). (Xray + sales panel arrived in v2.2.0;
+subscription links on your domain via Cloudflare, 51-location picker,
+18 languages and 40 programming-language clients in v2.1.0.)
 
 ## 🧩 Choose your stack
 
@@ -71,6 +74,7 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 | 📊 | **Dashboard** | Users, active/expired/disabled counts, servers, expiring-soon warnings |
 | 👥 | **User & server management** | Bulk create, CSV import/export, plans, search/filter, expiry countdown |
 | 🖥️ | **VPS connection** | Live status, peers, traffic; push users to the server (Python or Node agent) |
+| 🟢 | **Online / VPS Live (v2.3.0)** | Users stored on the VPS, **server-generated UUID**, online VLESS/WireGuard/Xray config + subscription, live online status |
 | 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR |
 | ⚡ | **Xray** | VLESS+REALITY (default SNI `www.speedtest.net`), VMess, Trojan, Shadowsocks links + full server config generator, install script |
 | 🛒 | **Sales panel** | Plans, orders/invoices, coupons, resellers + commission, free trials, renewals, revenue dashboard, storefront/customer templates |
@@ -86,7 +90,7 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 ## 🖼️ Panel preview
 
 <p align="center">
-  <img src="assets/panel-preview.svg" alt="Secure VPN Panel dashboard preview" width="100%">
+  <img src="assets/panel-preview.svg" alt="Secure VPN Panel v2.3.0 preview — dashboard and Online VPS Live tab" width="100%">
 </p>
 
 ## 🚀 Quick start

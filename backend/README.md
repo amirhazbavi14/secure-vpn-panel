@@ -30,6 +30,14 @@ curl http://127.0.0.1:8787/api/health
 curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" http://127.0.0.1:8787/api/status
 ```
 
+## 🟢 Online users / UUID / config (v2.3.0)
+
+This agent stores users **on the VPS** (`SVP_ONLINE_STORE` JSON, atomic
+writes): server-generated UUIDs, online VLESS/WireGuard/Xray configs,
+subscription serving from the store, and live online status
+(`/api/online-users`, `/api/online`, `/api/heartbeat`, `/api/uuid`).
+Full guide: [`../docs/online-vps.md`](../docs/online-vps.md).
+
 ## Configuration (environment variables)
 
 | Variable | Default | Meaning |
@@ -43,6 +51,10 @@ curl -H "Authorization: Bearer $SVP_AGENT_TOKEN" http://127.0.0.1:8787/api/statu
 | `SVP_AUDIT_LOG` | *(stdout only)* | Append-only audit log file path. |
 | `SVP_RATE_LIMIT` | `60` | Max requests per minute per IP. |
 | `SVP_SUB_TOKENS_JSON` | *(empty)* | Inline subscription token map JSON (see below). |
+| `SVP_ONLINE_STORE` | `./svp-online-store.json` | Online-users JSON store on the VPS (keep private). |
+| `SVP_PUBLIC_HOST` | `vpn.example.com` | Public host/IP used in generated configs. |
+| `SVP_XRAY_SNI` / `SVP_REALITY_PBK` / `SVP_REALITY_SID` | `www.speedtest.net` / — / — | REALITY settings for VLESS links. |
+| `SVP_WG_PUBLIC_KEY` / `SVP_WG_PORT` / `SVP_DNS` | — / `51820` / `1.1.1.1` | WireGuard config generation. |
 | `SVP_SUB_FILE` | *(empty)* | Path to a subscription token map JSON file. |
 
 ## API

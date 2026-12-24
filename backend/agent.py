@@ -25,6 +25,21 @@ Endpoints:
   GET    /api/logs              -> recent audit-log entries (token required)
   GET    /sub/<token>           -> subscription body (public; token = secret)
                                    ?format=plain|clash|singbox (default plain)
+  POST   /api/uuid              -> server-generated UUID {uuid}
+  GET    /api/online-users      -> online users stored on this VPS
+  POST   /api/online-users      -> create user; UUID generated on the VPS
+  PUT/PATCH /api/online-users/<uuid> -> update (name/enabled/expiry/...)
+  DELETE /api/online-users/<uuid>    -> delete online user
+  GET    /api/online-users/<uuid>/config -> VLESS link + WG/Xray config text
+  GET    /api/online            -> live online status per user
+  POST   /api/heartbeat         -> {uuid} (+ admin token, or sub_token)
+
+Online users persist in SVP_ONLINE_STORE (JSON, atomic writes; default
+./svp-online-store.json — set it to e.g. /var/lib/secure-vpn-panel/store.json
+on a real VPS and keep that file private). Config generation uses
+SVP_PUBLIC_HOST, SVP_XRAY_PORT, SVP_XRAY_SNI, SVP_REALITY_PBK,
+SVP_REALITY_SID, SVP_WG_PUBLIC_KEY, SVP_WG_PORT, SVP_DNS. The same
+/sub/<token> endpoint also serves subscriptions from the online store.
 
 Subscriptions come from SVP_SUB_TOKENS_JSON (inline JSON) and/or the
 SVP_SUB_FILE JSON file: an object mapping token -> {body, bodyClash?,
@@ -44,15 +59,19 @@ import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
+import threading
 import time
+import urllib.request
+import uuid as uuid_mod
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))
@@ -63,6 +82,16 @@ CORS_ORIGINS = [o.strip() for o in os.environ.get("SVP_CORS_ORIGINS", "").split(
 RATE_LIMIT = int(os.environ.get("SVP_RATE_LIMIT", "60"))  # requests / minute / IP
 SUB_TOKENS_JSON = os.environ.get("SVP_SUB_TOKENS_JSON", "")  # inline token map JSON
 SUB_FILE = os.environ.get("SVP_SUB_FILE", "")  # path to token map JSON file
+ONLINE_STORE = os.environ.get("SVP_ONLINE_STORE", "svp-online-store.json")
+PUBLIC_HOST = os.environ.get("SVP_PUBLIC_HOST", "vpn.example.com")
+XRAY_PORT = os.environ.get("SVP_XRAY_PORT", "443")
+XRAY_SNI = os.environ.get("SVP_XRAY_SNI", "www.speedtest.net")
+REALITY_PBK = os.environ.get("SVP_REALITY_PBK", "")
+REALITY_SID = os.environ.get("SVP_REALITY_SID", "")
+WG_PUBLIC_KEY = os.environ.get("SVP_WG_PUBLIC_KEY", "")
+WG_PORT = os.environ.get("SVP_WG_PORT", "51820")
+ONLINE_DNS = os.environ.get("SVP_DNS", "1.1.1.1")
+XRAY_STATS_URL = os.environ.get("SVP_XRAY_STATS_URL", "")  # optional JSON proxy
 STARTED = time.time()
 
 _hits = defaultdict(deque)
@@ -155,6 +184,7 @@ def status():
             "peers": peers,
         },
         "xray": xray_status(),
+        "online": online_summary(),
     }
 
 
@@ -255,6 +285,249 @@ def safe_sub_title(entry, filename):
     return "base64:" + base64.b64encode(title.encode("utf-8")).decode("ascii")
 
 
+# -- online users / UUID / config (v2.3.0) --------------------------------
+# Users live ON the VPS in a JSON store, so the UUID and the config are
+# generated and served online by the server itself, not by the browser.
+
+_store_lock = threading.Lock()
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def _now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def load_store():
+    try:
+        with open(ONLINE_STORE, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if isinstance(data, dict) and isinstance(data.get("users"), list):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {"users": []}
+
+
+def save_store(store):
+    folder = os.path.dirname(os.path.abspath(ONLINE_STORE))
+    os.makedirs(folder, exist_ok=True)
+    tmp = ONLINE_STORE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(store, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, ONLINE_STORE)  # atomic on POSIX
+
+
+def user_expired(u):
+    exp = str(u.get("expires_at") or "")
+    return bool(exp) and exp[:10] < time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def public_user(u, include_secret=False):
+    out = {k: u.get(k) for k in (
+        "uuid", "name", "enabled", "created_at", "updated_at", "expires_at",
+        "traffic_limit_gb", "note", "wg_address", "wg_public_key",
+        "last_seen", "last_heartbeat")}
+    out["expired"] = user_expired(u)
+    out["subscription_path"] = "/sub/" + str(u.get("sub_token", ""))
+    if include_secret:
+        out["sub_token"] = u.get("sub_token", "")
+    return out
+
+
+def next_wg_address(users):
+    used = {str(u.get("wg_address", "")).split("/")[0] for u in users}
+    for i in range(2, 250):
+        if f"10.8.0.{i}" not in used:
+            return f"10.8.0.{i}/32"
+    return "10.8.0.2/32"
+
+
+def clean_user_fields(data, base=None):
+    u = dict(base or {})
+    if "name" in data or base is None:
+        u["name"] = str(data.get("name", "user")).strip()[:80] or "user"
+    if "enabled" in data:
+        u["enabled"] = bool(data["enabled"])
+    elif base is None:
+        u["enabled"] = True
+    for key, limit in (("expires_at", 32), ("note", 200), ("wg_public_key", 64)):
+        if key in data:
+            u[key] = str(data.get(key) or "").strip()[:limit]
+        elif base is None:
+            u[key] = ""
+    if u.get("wg_public_key") and not KEY_RE.match(u["wg_public_key"]):
+        raise ValueError("wg_public_key must be a 44-char base64 WireGuard key")
+    if "traffic_limit_gb" in data or base is None:
+        try:
+            u["traffic_limit_gb"] = max(0, float(data.get("traffic_limit_gb") or 0))
+        except (TypeError, ValueError):
+            raise ValueError("traffic_limit_gb must be a number")
+    return u
+
+
+def vless_link(u):
+    remark = quote(str(u.get("name") or "Secure-VPN"), safe="")
+    pbk = REALITY_PBK or "REPLACE_WITH_REALITY_PUBLIC_KEY"
+    sid = REALITY_SID or "0123456789abcdef"
+    return (f"vless://{u['uuid']}@{PUBLIC_HOST}:{XRAY_PORT}"
+            f"?encryption=none&security=reality&sni={XRAY_SNI}"
+            f"&fp=chrome&pbk={pbk}&sid={sid}&type=tcp"
+            f"&flow=xtls-rprx-vision#{remark}")
+
+
+def config_for(u):
+    link = vless_link(u)
+    wg_conf = (
+        "[Interface]\n"
+        "# PrivateKey stays on the client device — generate it there and\n"
+        "# send only the public key to the panel (wg_public_key).\n"
+        "PrivateKey = REPLACE_WITH_CLIENT_PRIVATE_KEY\n"
+        f"Address = {u.get('wg_address') or '10.8.0.2/32'}\n"
+        f"DNS = {ONLINE_DNS}\n\n"
+        "[Peer]\n"
+        f"PublicKey = {WG_PUBLIC_KEY or 'REPLACE_WITH_SERVER_PUBLIC_KEY'}\n"
+        "AllowedIPs = 0.0.0.0/0, ::/0\n"
+        f"Endpoint = {PUBLIC_HOST}:{WG_PORT}\n"
+        "PersistentKeepalive = 25\n")
+    xray_client = {
+        "log": {"loglevel": "warning"},
+        "inbounds": [{"tag": "socks", "port": 10808, "protocol": "socks",
+                      "settings": {"udp": True}}],
+        "outbounds": [{"tag": "proxy", "protocol": "vless", "settings": {
+            "vnext": [{"address": PUBLIC_HOST, "port": int(XRAY_PORT) if XRAY_PORT.isdigit() else 443,
+                       "users": [{"id": u["uuid"], "encryption": "none",
+                                  "flow": "xtls-rprx-vision"}]}]},
+            "streamSettings": {"network": "tcp", "security": "reality",
+                               "realitySettings": {"serverName": XRAY_SNI,
+                                                   "fingerprint": "chrome",
+                                                   "publicKey": REALITY_PBK or "REPLACE_WITH_REALITY_PUBLIC_KEY",
+                                                   "shortId": REALITY_SID or "0123456789abcdef"}}}],
+    }
+    return {
+        "ok": True,
+        "user": public_user(u, include_secret=True),
+        "uuid": u["uuid"],
+        "vless_link": link,
+        "wireguard_config": wg_conf,
+        "xray_client_config": json.dumps(xray_client, indent=2),
+        "xray_server_client_entry": {"id": u["uuid"], "email": str(u.get("name") or u["uuid"]),
+                                     "flow": "xtls-rprx-vision"},
+        "subscription_path": "/sub/" + str(u.get("sub_token", "")),
+        "host_configured": PUBLIC_HOST != "vpn.example.com",
+        "reality_configured": bool(REALITY_PBK),
+        "note": ("Generated on the VPS. Set SVP_PUBLIC_HOST / SVP_REALITY_PBK / "
+                 "SVP_WG_PUBLIC_KEY in the agent env for a ready-to-connect config; "
+                 "add xray_server_client_entry to your Xray server inbound clients."),
+    }
+
+
+def online_sub_entry(given_token):
+    """Subscription entry from the online store, or None (constant-time)."""
+    given_hash = hashlib.sha256(str(given_token or "").encode("utf-8")).digest()
+    found = None
+    for u in load_store()["users"]:
+        known_hash = hashlib.sha256(str(u.get("sub_token", "")).encode("utf-8")).digest()
+        if hmac.compare_digest(given_hash, known_hash):
+            found = u  # no early break
+    if not found or not found.get("enabled", True) or user_expired(found):
+        return None
+    link = vless_link(found)
+    clash = ("proxies:\n  - name: \"" + str(found.get("name") or "Secure-VPN").replace('"', "'") +
+             "\"\n    type: vless\n    server: " + PUBLIC_HOST +
+             "\n    port: " + str(XRAY_PORT) + "\n    uuid: " + found["uuid"] +
+             "\n    network: tcp\n    tls: true\n    udp: true\n    flow: xtls-rprx-vision" +
+             "\n    servername: " + XRAY_SNI + "\n    reality-opts:\n      public-key: " +
+             (REALITY_PBK or "REPLACE_WITH_REALITY_PUBLIC_KEY") +
+             "\n      short-id: " + (REALITY_SID or "0123456789abcdef") +
+             "\n    client-fingerprint: chrome\n")
+    singbox = json.dumps({"outbounds": [{"type": "vless", "tag": "proxy",
+        "server": PUBLIC_HOST, "server_port": int(XRAY_PORT) if XRAY_PORT.isdigit() else 443,
+        "uuid": found["uuid"], "flow": "xtls-rprx-vision",
+        "tls": {"enabled": True, "server_name": XRAY_SNI,
+                "reality": {"enabled": True, "public_key": REALITY_PBK or "REPLACE_WITH_REALITY_PUBLIC_KEY",
+                            "short_id": REALITY_SID or "0123456789abcdef"}}}]}, indent=2)
+    expire = 0
+    if found.get("expires_at"):
+        try:
+            expire = int(time.mktime(time.strptime(str(found["expires_at"])[:10], "%Y-%m-%d")))
+        except ValueError:
+            expire = 0
+    return {"body": base64.b64encode(link.encode()).decode(), "bodyClash": clash,
+            "bodySingbox": singbox, "title": str(found.get("name") or "Secure VPN Panel"),
+            "filename": "subscription.txt",
+            "total": int(float(found.get("traffic_limit_gb") or 0) * 1024 ** 3),
+            "expire": expire}
+
+
+def xray_online_ids():
+    """Optional: JSON stats proxy (SVP_XRAY_STATS_URL) -> set of uuid/email.
+
+    Xray's native stats API is gRPC, so without a small JSON proxy the
+    honest answer is 'unknown' and heartbeat/WireGuard decide instead.
+    """
+    if not XRAY_STATS_URL:
+        return None
+    try:
+        with urllib.request.urlopen(XRAY_STATS_URL, timeout=3) as resp:
+            data = json.loads(resp.read(65536).decode("utf-8", "replace"))
+        ids = set()
+        raw = data.get("online") or data.get("users") or data if isinstance(data, dict) else data
+        for item in raw or []:
+            if isinstance(item, str):
+                ids.add(item)
+            elif isinstance(item, dict):
+                for k in ("uuid", "id", "email", "name"):
+                    if item.get(k):
+                        ids.add(str(item[k]))
+        return ids
+    except Exception:
+        return None
+
+
+def online_rows():
+    users = load_store()["users"]
+    _, peers = wg_peers()
+    handshake = {p["public_key"]: p["latest_handshake"] for p in peers}
+    xray_ids = xray_online_ids()
+    now = time.time()
+    rows = []
+    for u in users:
+        hb = u.get("last_heartbeat") or 0
+        wg_hs = handshake.get(u.get("wg_public_key") or "", 0)
+        last = max(hb or 0, wg_hs or 0)
+        if not u.get("enabled", True) or user_expired(u):
+            state, source = "disabled", "store"
+        elif xray_ids is not None and (u["uuid"] in xray_ids or str(u.get("name")) in xray_ids):
+            state, source = "online", "xray-stats"
+        elif last and now - last <= 180:
+            state = "online"
+            source = "heartbeat" if (hb or 0) >= (wg_hs or 0) else "wireguard-handshake"
+        elif last:
+            state, source = "offline", "last-seen"
+        else:
+            state, source = "unknown", "no-signal-yet"
+        rows.append({"uuid": u["uuid"], "name": u.get("name"), "enabled": bool(u.get("enabled", True)),
+                     "expired": user_expired(u), "status": state, "source": source,
+                     "last_seen": (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(last)) if last else None),
+                     "wg_address": u.get("wg_address")})
+    return rows
+
+
+def online_summary():
+    try:
+        rows = online_rows()
+        return {"users": len(rows),
+                "online": sum(1 for r in rows if r["status"] == "online"),
+                "store": ONLINE_STORE}
+    except Exception:
+        return {"users": 0, "online": 0, "store": ONLINE_STORE}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "SVPAgent/" + VERSION
 
@@ -333,6 +606,8 @@ class Handler(BaseHTTPRequestHandler):
             if hmac.compare_digest(given_hash, known_hash):
                 entry = value  # no early break
         if entry is None:
+            entry = online_sub_entry(given_token)  # v2.3.0: online store
+        if entry is None:
             audit("sub-fetch", f"fail format={log_format}")
             self.send_sub_text(404, "not found\n")
             return
@@ -382,12 +657,31 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+
+    def read_json_body(self):
+        length = max(0, min(int(self.headers.get("Content-Length", "0") or 0), 65536))
+        data = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("JSON body must be an object")
+        return data
+
+    def online_user_or_404(self, uid):
+        if not UUID_RE.match(uid or ""):
+            self.send_json(400, {"ok": False, "error": "invalid uuid"})
+            return None, None
+        store = load_store()
+        for u in store["users"]:
+            if u.get("uuid") == uid:
+                return store, u
+        self.send_json(404, {"ok": False, "error": "online user not found"})
+        return None, None
+
     def do_OPTIONS(self):
         origin = self.headers.get("Origin", "")
         self.send_response(204)
         if origin and origin in CORS_ORIGINS:
             self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-SVP-Token")
             self.send_header("Vary", "Origin")
         self.send_header("Content-Length", "0")
@@ -417,6 +711,27 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/peers":
             avail, peers = wg_peers()
             self.send_json(200, {"ok": True, "wireguard_available": avail, "peers": peers})
+        elif path == "/api/online-users":
+            users = load_store()["users"]
+            self.send_json(200, {"ok": True, "count": len(users),
+                                 "users": [public_user(u) for u in users]})
+        elif path == "/api/online":
+            rows = online_rows()
+            self.send_json(200, {"ok": True, "count": len(rows),
+                                 "online": sum(1 for r in rows if r["status"] == "online"),
+                                 "users": rows,
+                                 "xray_stats": "configured" if XRAY_STATS_URL else "not-configured (heartbeat/WireGuard used)"})
+        elif path.startswith("/api/online-users/") and path.endswith("/config"):
+            uid = unquote(path[len("/api/online-users/"):-len("/config")]).strip("/")
+            _, u = self.online_user_or_404(uid)
+            if u:
+                audit("online-config", uid)
+                self.send_json(200, config_for(u))
+        elif path.startswith("/api/online-users/"):
+            uid = unquote(path[len("/api/online-users/"):]).strip("/")
+            _, u = self.online_user_or_404(uid)
+            if u:
+                self.send_json(200, {"ok": True, "user": public_user(u)})
         elif path == "/api/logs":
             entries = list(_recent_audit)
             if AUDIT_LOG and os.path.exists(AUDIT_LOG):
@@ -434,18 +749,43 @@ class Handler(BaseHTTPRequestHandler):
 
     def _do_POST(self):
         path = urlparse(self.path).path.rstrip("/")
+        if path == "/api/heartbeat":
+            self.handle_heartbeat()
+            return
         if not self.guard():
+            return
+        if path == "/api/uuid":
+            uid = str(uuid_mod.uuid4())
+            audit("uuid-generated", uid)
+            self.send_json(200, {"ok": True, "uuid": uid, "generated_on": "vps"})
+            return
+        try:
+            data = self.read_json_body()
+        except (ValueError, json.JSONDecodeError):
+            self.send_json(400, {"ok": False, "error": "invalid JSON body"})
+            return
+        if path == "/api/online-users":
+            try:
+                fields = clean_user_fields(data)
+            except ValueError as exc:
+                self.send_json(400, {"ok": False, "error": str(exc)})
+                return
+            with _store_lock:
+                store = load_store()
+                u = dict(fields)
+                u.update({"uuid": str(uuid_mod.uuid4()),
+                          "sub_token": secrets.token_urlsafe(24),
+                          "wg_address": next_wg_address(store["users"]),
+                          "created_at": _now_iso(), "updated_at": _now_iso(),
+                          "last_seen": None, "last_heartbeat": None})
+                store["users"].append(u)
+                save_store(store)
+            audit("online-user-create", u["uuid"])
+            self.send_json(201, {"ok": True, "user": public_user(u, include_secret=True),
+                                 "config": config_for(u)})
             return
         if path != "/api/peers":
             self.send_json(404, {"ok": False, "error": "not found"})
-            return
-        try:
-            length = max(0, min(int(self.headers.get("Content-Length", "0")), 65536))
-            data = json.loads(self.rfile.read(length) or b"{}")
-            if not isinstance(data, dict):
-                raise ValueError("JSON body must be an object")
-        except (ValueError, json.JSONDecodeError):
-            self.send_json(400, {"ok": False, "error": "invalid JSON body"})
             return
         pub = str(data.get("public_key", "")).strip()
         allowed = str(data.get("allowed_ips", "")).strip()
@@ -467,12 +807,99 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, {"ok": True, "applied": applied, "persisted": persisted,
                              "public_key": pub, "allowed_ips": allowed})
 
+
+    def handle_heartbeat(self):
+        # Admin token, or the user's own subscription token as credential.
+        if self.rate_limited():
+            self.send_json(429, {"ok": False, "error": "rate limited"})
+            return
+        try:
+            data = self.read_json_body()
+        except (ValueError, json.JSONDecodeError):
+            self.send_json(400, {"ok": False, "error": "invalid JSON body"})
+            return
+        uid = str(data.get("uuid", "")).strip()
+        if not UUID_RE.match(uid):
+            self.send_json(400, {"ok": False, "error": "invalid uuid"})
+            return
+        with _store_lock:
+            store = load_store()
+            u = next((x for x in store["users"] if x.get("uuid") == uid), None)
+            if u is None:
+                self.send_json(404, {"ok": False, "error": "online user not found"})
+                return
+            sub_ok = hmac.compare_digest(
+                hashlib.sha256(str(data.get("sub_token", "")).encode()).digest(),
+                hashlib.sha256(str(u.get("sub_token", "")).encode()).digest())
+            if not (self.authorized() or (data.get("sub_token") and sub_ok)):
+                audit("auth-failed", self.client_address[0])
+                self.send_json(401, {"ok": False, "error": "unauthorized: bad or missing token"})
+                return
+            u["last_heartbeat"] = int(time.time())
+            u["last_seen"] = _now_iso()
+            save_store(store)
+        audit("heartbeat", uid)
+        self.send_json(200, {"ok": True, "uuid": uid, "status": "online", "last_seen": u["last_seen"]})
+
+    def do_PUT(self):
+        self._safe(lambda: self._do_update())
+
+    def do_PATCH(self):
+        self._safe(lambda: self._do_update())
+
+    def _do_update(self):
+        path = urlparse(self.path).path.rstrip("/")
+        if not self.guard():
+            return
+        prefix = "/api/online-users/"
+        if not path.startswith(prefix):
+            self.send_json(404, {"ok": False, "error": "not found"})
+            return
+        uid = unquote(path[len(prefix):]).strip("/")
+        try:
+            data = self.read_json_body()
+        except (ValueError, json.JSONDecodeError):
+            self.send_json(400, {"ok": False, "error": "invalid JSON body"})
+            return
+        with _store_lock:
+            store, u = self.online_user_or_404(uid)
+            if not u:
+                return
+            try:
+                updated = clean_user_fields(data, base=u)
+            except ValueError as exc:
+                self.send_json(400, {"ok": False, "error": str(exc)})
+                return
+            if data.get("regenerate_sub_token"):
+                updated["sub_token"] = secrets.token_urlsafe(24)
+            updated["updated_at"] = _now_iso()
+            store["users"] = [updated if x.get("uuid") == uid else x for x in store["users"]]
+            save_store(store)
+        audit("online-user-update", uid)
+        self.send_json(200, {"ok": True, "user": public_user(updated, include_secret=True)})
+
     def do_DELETE(self):
         self._safe(self._do_DELETE)
 
     def _do_DELETE(self):
         path = urlparse(self.path).path
         if not self.guard():
+            return
+        if path.startswith("/api/online-users/"):
+            uid = unquote(path[len("/api/online-users/"):]).strip("/")
+            if not UUID_RE.match(uid):
+                self.send_json(400, {"ok": False, "error": "invalid uuid"})
+                return
+            with _store_lock:
+                store = load_store()
+                before = len(store["users"])
+                store["users"] = [x for x in store["users"] if x.get("uuid") != uid]
+                if len(store["users"]) == before:
+                    self.send_json(404, {"ok": False, "error": "online user not found"})
+                    return
+                save_store(store)
+            audit("online-user-delete", uid)
+            self.send_json(200, {"ok": True, "deleted": uid})
             return
         prefix = "/api/peers/"
         if not path.startswith(prefix):

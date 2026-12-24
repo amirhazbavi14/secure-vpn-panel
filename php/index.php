@@ -1,6 +1,6 @@
 <?php
 /**
- * Secure VPN Panel — PHP edition v2.2.0
+ * Secure VPN Panel — PHP edition v2.3.0
  * Single-file panel for shared hosting / VPS. PHP 8+, no Composer,
  * no external libraries. Data lives in a flock-protected JSON file
  * (see config.php 'data_file'); PDO/SQLite would be an alternative
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-const PANEL_VERSION = '2.2.0';
+const PANEL_VERSION = '2.3.0';
 
 /* ------------------------------------------------------------------ */
 /* Subscription endpoint (public; the token in the URL is the secret)  */

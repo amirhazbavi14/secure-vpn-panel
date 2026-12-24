@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="2.2.0"; // Xray (VLESS-REALITY, SNI speedtest.net) + sales panel
+const VERSION="2.3.0"; // Online VPS users: server UUID + online config + live status
 const $=id=>document.getElementById(id);
 const I18N={
 en:{xray:"⚡ Xray",sales:"🛒 Sales",subs:"🔗 Subscription",stacks:"🧩 Stacks",tunnels:"🚇 Tunnels",vps:"🖥️ VPS",tagline:"Manage your own VPN server",warnTitle:"Honest scope:",warnBody:"This panel does not provide a VPN connection or servers by itself — you need your own server/VPS. All data stays in this browser (localStorage); there is no real login here, so deploy it behind proper authentication and never publish real private keys.",dashboard:"Dashboard",servers:"Servers",clients:"Users / Clients",config:"Config & QR",activity:"Logs & errors",settings:"Settings",help:"Help & docs",expiringSoon:"Expiring within 7 days",quickActions:"Quick actions",addServer:"Add server",addClient:"Add user",bulkExport:"Bulk export configs",backup:"Backup (JSON)",localNote:"Everything you enter is stored only in this browser. Export a backup before clearing browser data.",searchServers:"Search servers…",name:"Name",endpoint:"Endpoint (host:port)",serverPubKey:"Server public key",dns:"DNS",subnet:"Client subnet",location:"Location / notes",statusNote:"Status / ping note (manual placeholder)",pingNote:"A static page cannot really ping your server; this field is a manual note. Real monitoring needs a backend — see docs.",save:"Save",cancel:"Cancel",searchClients:"Search users…",allStatuses:"All statuses",active:"Active",expired:"Expired",disabled:"Disabled",server:"Server",clientIp:"Client IP (inside VPN)",privKey:"Client private key",pubKey:"Client public key (for server config)",genKeys:"Generate key pair in browser",expiry:"Expiry date",trafficLimit:"Traffic limit (GB, 0 = unlimited)",trafficUsed:"Traffic used (GB, manual)",routing:"Routing mode",fullTunnel:"Full tunnel (all traffic via VPN)",splitTunnel:"Split tunnel (custom AllowedIPs)",allowedIps:"AllowedIPs (split mode)",notes:"Notes",enforceNote:"Expiry, traffic limits and disabling are records in this panel only. Enforcing them automatically needs a backend on the server — see docs.",client:"User",copy:"Copy config",downloadConf:"Download .conf",qrNote:"QR is generated locally in your browser. Scan it with the WireGuard mobile app. Never share it publicly — it contains the private key.",serverPeer:"Server-side peer block (paste into server wg0.conf)",copyPeer:"Copy peer block",clearLog:"Clear log",logNote:"Stored locally in this browser only.",panelName:"Panel name",defaultDns:"Default DNS",defaultMtu:"Default MTU",defaultPort:"Default WireGuard port",keepalive:"PersistentKeepalive (seconds)",backupRestore:"Backup / restore",exportJson:"Export JSON",importJson:"Import JSON",resetAll:"Erase all local data",backupWarn:"Backups contain private keys. Store them encrypted and never upload them publicly.",footer:"Secure VPN Panel — open source (MIT). Your data never leaves this browser.",totalUsers:"Total users",totalServers:"Servers",edit:"Edit",del:"Delete",showConfig:"Config",none:"None",copied:"Copied!",saved:"Saved",deleted:"Deleted",confirmDelete:"Delete this item?",daysLeft:"days left",expiredAgo:"expired",unlimited:"unlimited",usedOf:"used of",noServer:"Add a server first",demo:"Load demo data",printCard:"Print user card",validate:"Validate",validOk:"Config looks valid",shortcuts:"Shortcuts: 1–9 tabs, s stacks, / search, d dark, l logs, b backup, ? help",estimator:"Data estimator",speedGuide:"Speed-test guidance"},
@@ -1167,3 +1167,108 @@ function initSales(){if(!$("planForm"))return;ensureSales();
   save();render();toast("🎁 Trial user created — generate its config in Config/Xray tab");};
  renderSales();}
 document.addEventListener("DOMContentLoaded",initSales);
+
+/* ===== v2.3.0: Online / VPS Live (server UUID + online config) ===== */
+let onlineUsersCache=[],onlineStatusCache={},onlineConfigCache=null,onlineTimer=null;
+function onlineDot(st){return st==="online"?"🟢":st==="offline"?"⚪":st==="disabled"?"🔴":"🟡";}
+function renderOnlineList(){
+  const el=$("onlineList");if(!el)return;
+  if(!onlineUsersCache.length){el.innerHTML=`<p class="muted">No online users on the VPS yet — create one above.</p>`;return;}
+  el.innerHTML=onlineUsersCache.map(u=>{
+    const st=onlineStatusCache[u.uuid]||{};
+    const status=st.status||(u.enabled===false||u.expired?"disabled":"unknown");
+    return `<div class="item">
+    <div><b>${onlineDot(status)} ${esc(u.name||"user")}</b> <span class="meta">${esc(status)}${st.source?" · "+esc(st.source):""}</span></div>
+    <div class="meta" dir="ltr">UUID ${esc(u.uuid)}</div>
+    <div class="meta">WG ${esc(u.wg_address||"—")} · expiry ${esc(u.expires_at||"—")} · traffic ${esc(u.traffic_limit_gb||0)} GB · last seen ${esc(st.last_seen||u.last_seen||"never")}</div>
+    <div class="row wrap">
+      <button class="btn small primary" data-online-config="${esc(u.uuid)}">📄 Config + QR</button>
+      <button class="btn small" data-online-toggle="${esc(u.uuid)}" data-enabled="${u.enabled===false?"1":"0"}">${u.enabled===false?"Enable":"Disable"}</button>
+      <button class="btn small danger" data-online-del="${esc(u.uuid)}">Delete</button>
+    </div></div>`;}).join("");
+  el.querySelectorAll("[data-online-config]").forEach(b=>b.onclick=()=>loadOnlineConfig(b.dataset.onlineConfig));
+  el.querySelectorAll("[data-online-toggle]").forEach(b=>b.onclick=async()=>{
+    try{await vpsFetch("/api/online-users/"+encodeURIComponent(b.dataset.onlineToggle),
+      {method:"PUT",body:JSON.stringify({enabled:b.dataset.enabled==="1"})});
+      toast("Updated on VPS");log("Online user toggled on VPS");refreshOnline();}
+    catch(e){$("onlineStatus").textContent="⚠️ "+e.message;log("Online toggle failed: "+e.message,"error");}});
+  el.querySelectorAll("[data-online-del]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete this online user from the VPS? Their config/subscription will stop working."))return;
+    try{await vpsFetch("/api/online-users/"+encodeURIComponent(b.dataset.onlineDel),{method:"DELETE"});
+      toast("Deleted from VPS");log("Online user deleted from VPS");refreshOnline();}
+    catch(e){$("onlineStatus").textContent="⚠️ "+e.message;log("Online delete failed: "+e.message,"error");}});
+}
+async function refreshOnline(){
+  const st=$("onlineStatus");if(!st)return;
+  st.textContent="Connecting to VPS agent…";
+  try{
+    const [list,online]=await Promise.all([vpsFetch("/api/online-users"),vpsFetch("/api/online")]);
+    onlineUsersCache=list.users||[];
+    onlineStatusCache={};(online.users||[]).forEach(r=>onlineStatusCache[r.uuid]=r);
+    renderOnlineList();
+    st.textContent=`✅ Connected — ${onlineUsersCache.length} user(s) on VPS, ${online.online||0} online now.`;
+    log("Online users refreshed from VPS: "+onlineUsersCache.length);
+  }catch(e){
+    st.textContent="⚠️ "+e.message+" (Online tab needs the agent running on your VPS — see docs/online-vps.md)";
+    log("Online refresh failed: "+e.message,"error");
+  }
+}
+async function loadOnlineConfig(uid){
+  try{
+    const cfg=await vpsFetch("/api/online-users/"+encodeURIComponent(uid)+"/config");
+    onlineConfigCache=cfg;
+    $("onlineConfigCard").hidden=false;
+    $("onlineVless").value=cfg.vless_link||"";
+    $("onlineWg").value=cfg.wireguard_config||"";
+    const base=(vpsCfg().url||"").replace(/\/+$/,"");
+    $("onlineConfigMeta").textContent=
+      `${cfg.user.name} · UUID ${cfg.uuid} · subscription ${base}${cfg.subscription_path}`+
+      (cfg.host_configured?"":" · ⚠️ SVP_PUBLIC_HOST not set on VPS (placeholder host)")+
+      (cfg.reality_configured?"":" · ⚠️ SVP_REALITY_PBK not set on VPS (placeholder key)");
+    $("onlineQr").innerHTML="";
+    try{const qr=qrcode(0,"M");qr.addData(cfg.vless_link);qr.make();
+      $("onlineQr").innerHTML=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+      const svg=$("onlineQr").querySelector("svg");if(svg){svg.style.width="220px";svg.style.height="220px";svg.style.background="#fff";}}
+    catch(e){$("onlineQr").innerHTML=`<p class="muted">QR unavailable: ${esc(e.message||e)}</p>`;}
+    log("Online config loaded from VPS for "+cfg.user.name);
+    $("onlineConfigCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){$("onlineStatus").textContent="⚠️ "+e.message;log("Online config failed: "+e.message,"error");}
+}
+function initOnline(){
+  if(!$("onlineRefreshBtn"))return;
+  $("onlineRefreshBtn").onclick=refreshOnline;
+  $("onlineUuidBtn").onclick=async()=>{
+    try{const r=await vpsFetch("/api/uuid",{method:"POST",body:"{}"});
+      $("onlineUuidOut").textContent=r.uuid;copyText(r.uuid);
+      log("UUID generated on VPS");}
+    catch(e){$("onlineStatus").textContent="⚠️ "+e.message;log("UUID generation failed: "+e.message,"error");}};
+  $("onlineCreateForm").onsubmit=async e=>{
+    e.preventDefault();
+    const body={name:$("onlineName").value.trim(),
+      expires_at:$("onlineExpiry").value||"",
+      traffic_limit_gb:parseFloat($("onlineTraffic").value)||0};
+    if(!body.name){toast("Enter a name");return;}
+    try{
+      const r=await vpsFetch("/api/online-users",{method:"POST",body:JSON.stringify(body)});
+      toast("✅ Created on VPS — UUID "+r.user.uuid);
+      log("Online user created on VPS: "+body.name);
+      $("onlineName").value="";
+      await refreshOnline();
+      if(r.config){onlineConfigCache=r.config;loadOnlineConfig(r.user.uuid);}
+    }catch(err){$("onlineStatus").textContent="⚠️ "+err.message;
+      log("Online create failed: "+err.message,"error");}};
+  $("onlineAuto").onchange=e=>{
+    clearInterval(onlineTimer);onlineTimer=null;
+    if(e.target.checked){onlineTimer=setInterval(()=>{
+      const sec=$("tab-online");
+      if(sec&&sec.classList.contains("active"))refreshOnline();},15000);
+      log("Online auto-refresh on (15s)");}};
+  $("onlineCopyVless").onclick=()=>onlineConfigCache&&copyText(onlineConfigCache.vless_link);
+  $("onlineCopySub").onclick=()=>onlineConfigCache&&
+    copyText((vpsCfg().url||"").replace(/\/+$/,"")+onlineConfigCache.subscription_path);
+  $("onlineDlWg").onclick=()=>onlineConfigCache&&
+    download((onlineConfigCache.user.name||"user")+".conf",onlineConfigCache.wireguard_config);
+  $("onlineDlXray").onclick=()=>onlineConfigCache&&
+    download((onlineConfigCache.user.name||"user")+"-xray.json",onlineConfigCache.xray_client_config,"application/json");
+}
+document.addEventListener("DOMContentLoaded",initOnline);

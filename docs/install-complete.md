@@ -162,3 +162,12 @@ longer need it, delete panel local data (Settings → Erase all local data).
 8. **کلاینت‌ها:** فایل `.conf` یا QR را در اپ WireGuard هر سیستم‌عامل وارد کن.
 9. **تانل:** از تب Tunnels دستور آماده SSH/Cloudflare/FRP بگیر.
 10. **مشکل داشتی؟** جدول عیب‌یابی بالا و تب «Logs & errors» پنل را چک کن.
+
+## 🟢 Online users / UUID / config on the VPS (v2.3.0)
+
+After the agent + HTTPS steps above, set the `SVP_ONLINE_STORE`,
+`SVP_PUBLIC_HOST`, `SVP_REALITY_PBK/SID` and `SVP_WG_PUBLIC_KEY` env
+values, restart the agent, and use the panel's **🟢 Online / VPS Live**
+tab: users and UUIDs are created online on your VPS and their
+VLESS/WireGuard configs + subscription links are served by the server.
+Step-by-step (EN + FA): [online-vps.md](online-vps.md).

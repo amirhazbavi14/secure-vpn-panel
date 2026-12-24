@@ -2,6 +2,33 @@
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
 
+## [2.3.0] - 2026-12-24 — Online / VPS Live: server UUID + online config
+
+- **🟢 Online users on the VPS** (Python + Node agents, same API): users
+  persist in a JSON store on the server (`SVP_ONLINE_STORE`, atomic
+  writes, chmod 600). `POST /api/online-users` creates a user with a
+  **UUID generated online by the VPS**; `POST /api/uuid` generates a bare
+  UUID; full CRUD (`GET/PUT/PATCH/DELETE /api/online-users/<uuid>`).
+- **📄 Online config from the server**
+  (`GET /api/online-users/<uuid>/config`): VLESS+REALITY link (default
+  SNI `www.speedtest.net`, env `SVP_PUBLIC_HOST/SVP_REALITY_PBK/SID`),
+  WireGuard `.conf` text, Xray client JSON, server client entry, and a
+  subscription path — `/sub/<token>` now also serves plain/clash/singbox
+  subscriptions **from the online store** (disabled/expired → 404).
+- **Live online status** (`GET /api/online` + `POST /api/heartbeat`):
+  Xray stats JSON proxy (`SVP_XRAY_STATS_URL`) / WireGuard handshake /
+  heartbeat signals; honest `unknown` when no signal exists.
+- **Panel 🟢 Online / VPS Live tab**: create user online, list with
+  status dot + last seen, config + QR, copy VLESS/subscription, download
+  WireGuard/Xray config, enable/disable/delete online, auto-refresh.
+- **Docs/install**: new `docs/online-vps.md` (EN + FA), API reference and
+  agent READMEs updated, `install-agent.sh` writes the online env vars,
+  fresh panel preview (v2.3.0), README EN/FA + badges refreshed.
+- **Roadmap**: ✅ 37 done · 🟡 79 partial · 🖥️ 34 needs backend/VPS · 📅 50 planned (#15, #64, #151 → ✅).
+- Honest scope: real online operation needs your own VPS with the agent
+  (HTTPS) + Xray/WireGuard installed; placeholders are shown until
+  `SVP_PUBLIC_HOST`/`SVP_REALITY_PBK` are set on the server.
+
 ## [2.2.0] - 2026-12-24 — Xray (SNI speedtest.net) + sales panel
 
 - **⚡ Xray tab**: VLESS+REALITY link generator with **default SNI

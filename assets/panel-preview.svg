@@ -5,15 +5,15 @@
 <rect x="28" y="28" width="1144" height="76" rx="22" fill="url(#top)"/>
 <circle cx="78" cy="66" r="10" fill="#f87171"/><circle cx="112" cy="66" r="10" fill="#fbbf24"/><circle cx="146" cy="66" r="10" fill="#34d399"/>
 <text x="190" y="76" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="800" fill="#fff">🔐 Secure VPN Panel</text>
-<text x="1125" y="76" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#dbeafe">EN · فارسی · العربية · ES · DE · RU</text>
+<text x="1125" y="76" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#dbeafe">v2.3.0 · Online VPS Live</text>
 <rect x="28" y="104" width="220" height="568" fill="#0f172a"/>
 <g font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#cbd5e1">
 <rect x="48" y="132" width="180" height="48" rx="12" fill="#2563eb"/><text x="70" y="164" fill="#fff" font-weight="700">📊 Dashboard</text>
-<text x="70" y="226">🖥️ Servers</text><text x="70" y="282">👥 Users</text><text x="70" y="338">🔑 Configs</text>
-<text x="70" y="394">📚 Tutorials</text><text x="70" y="450">⚙️ Settings</text>
+<text x="70" y="226">🖥️ VPS</text><text x="70" y="282" fill="#22c55e" font-weight="700">🟢 Online Live</text><text x="70" y="338">⚡ Xray</text>
+<text x="70" y="394">🛒 Sales</text><text x="70" y="450">🔗 Subscription</text><text x="70" y="506">⚙️ Settings</text>
 </g>
 <g font-family="Segoe UI,Arial,sans-serif">
-<g><rect x="282" y="138" width="196" height="118" rx="18" fill="#fff" stroke="#e2e8f0"/><text x="306" y="176" font-size="19" fill="#64748b">👥 Total users</text><text x="306" y="226" font-size="44" font-weight="800" fill="#0f172a">128</text></g>
+<g><rect x="282" y="138" width="196" height="118" rx="18" fill="#fff" stroke="#e2e8f0"/><text x="306" y="176" font-size="19" fill="#64748b">👥 Online users</text><text x="306" y="226" font-size="44" font-weight="800" fill="#0f172a">128</text></g>
 <g><rect x="502" y="138" width="196" height="118" rx="18" fill="#fff" stroke="#e2e8f0"/><text x="526" y="176" font-size="19" fill="#64748b">✅ Active</text><text x="526" y="226" font-size="44" font-weight="800" fill="#16a34a">112</text></g>
 <g><rect x="722" y="138" width="196" height="118" rx="18" fill="#fff" stroke="#e2e8f0"/><text x="746" y="176" font-size="19" fill="#64748b">⏳ Expiring</text><text x="746" y="226" font-size="44" font-weight="800" fill="#d97706">9</text></g>
 <g><rect x="942" y="138" width="196" height="118" rx="18" fill="#fff" stroke="#e2e8f0"/><text x="966" y="176" font-size="19" fill="#64748b">🖥️ Servers</text><text x="966" y="226" font-size="44" font-weight="800" fill="#2563eb">6</text></g>
@@ -25,7 +25,7 @@
 <text x="876" y="332" font-size="23" font-weight="800" fill="#fff">📱 Scan to connect</text>
 <g fill="#fff"><rect x="916" y="362" width="152" height="152" rx="12"/></g>
 <g fill="#0f172a"><rect x="932" y="378" width="34" height="34"/><rect x="1018" y="378" width="34" height="34"/><rect x="932" y="464" width="34" height="34"/><rect x="982" y="402" width="20" height="20"/><rect x="982" y="452" width="20" height="20"/><rect x="1018" y="452" width="16" height="16"/><rect x="966" y="486" width="16" height="16"/><rect x="1034" y="486" width="18" height="18"/></g>
-<text x="992" y="556" text-anchor="middle" font-size="19" fill="#cbd5e1">WireGuard QR config</text>
-<rect x="896" y="580" width="192" height="40" rx="20" fill="#22c55e"/><text x="992" y="607" text-anchor="middle" font-size="18" font-weight="800" fill="#052e16">Download .conf</text>
+<text x="992" y="556" text-anchor="middle" font-size="19" fill="#cbd5e1">VLESS QR · UUID on VPS</text>
+<rect x="896" y="580" width="192" height="40" rx="20" fill="#22c55e"/><text x="992" y="607" text-anchor="middle" font-size="18" font-weight="800" fill="#052e16">Online config</text>
 </g>
 </svg>
