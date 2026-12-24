@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Free open-source panel to manage your own WireGuard VPN server: users, configs, QR codes, VPS connection, split tunneling, 8 languages.">
 <meta name="twitter:image" content="https://amirhazbavi14.github.io/secure-vpn-panel/assets/banner.svg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"1.2.0"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Secure VPN Panel","url":"https://amirhazbavi14.github.io/secure-vpn-panel/","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt","inLanguage":["en","fa","ar","es","de","ru","tr","fr"],"description":"Multilingual open-source management panel for your own WireGuard VPN server: user management, config and QR generation, VPS connection, split tunneling for domestic routes, and setup tutorials for every major operating system. The panel itself does not provide a VPN connection; you need your own server/VPS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/amirhazbavi14/secure-vpn-panel","softwareVersion":"2.0.0"}
 </script>
 <link rel="stylesheet" href="assets/style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -56,6 +56,7 @@
   <button class="tab" data-tab="clients" data-i18n="clients">Users / Clients</button>
   <button class="tab" data-tab="config" data-i18n="config">Config &amp; QR</button>
   <button class="tab" data-tab="tunnels" data-i18n="tunnels">🚇 Tunnels</button>
+  <button class="tab" data-tab="stacks" data-i18n="stacks">🧩 Stacks / نسخه‌ها</button>
   <button class="tab" data-tab="activity" data-i18n="activity">Logs &amp; errors</button>
   <button class="tab" data-tab="settings" data-i18n="settings">Settings</button>
   <button class="tab" data-tab="help" data-i18n="help">Help &amp; docs</button>
@@ -225,6 +226,18 @@
   <pre id="tunOut" class="code" dir="ltr">Pick a tunnel type, fill the fields, then Generate.</pre>
 </section>
 
+<section id="tab-stacks" class="panel-section">
+  <h2>🧩 Stacks / نسخه‌ها — v2.0.0</h2>
+  <p>One panel, five editions. Pick the stack that fits your server — they all speak the same agent API where it applies. <span lang="fa" dir="rtl">یک پنل، پنج نسخه؛ هرکدام برای یک نوع سرور.</span></p>
+  <div class="card"><h3>🌐 Web panel (this page)</h3><p>Zero-install management in your browser: users, WireGuard configs + QR, tunnels, logs &amp; self-check, VPS tab. Best for: everyone, start here.</p><p><a href="https://amirhazbavi14.github.io/secure-vpn-panel/">Open live panel</a></p></div>
+  <div class="card"><h3>🐍 Python agent — <code>backend/</code></h3><p>Token-authenticated VPS backend (stdlib only): live status, peers, traffic, logs. Best for: a Linux VPS with Python 3.</p><p><a href="backend/README.md">backend/README.md</a> · <a href="docs/vps-connection.md">VPS connection guide</a></p></div>
+  <div class="card"><h3>🟢 Node.js agent — <code>backend-node/</code></h3><p>Same API as the Python agent, zero dependencies, Node 18+. Best for: VPS already running Node.</p><p><a href="backend-node/README.md">backend-node/README.md</a></p></div>
+  <div class="card"><h3>🐘 PHP edition — <code>php/</code></h3><p>Self-contained PHP 8 panel with login, CSRF and user/server CRUD for shared hosting. Best for: cheap PHP hosting without a VPS shell.</p><p><a href="php/README.md">php/README.md</a></p></div>
+  <div class="card"><h3>🟣 C# CLI — <code>csharp/</code></h3><p>.NET 8 console client: status, peers, logs and config generation against the agent API. Best for: Windows/Linux admins who like a terminal.</p><p><a href="csharp/README.md">csharp/README.md</a></p></div>
+  <div class="card"><h3>⚙️ C++ helper — <code>cpp/</code></h3><p>Native <code>svp-tool</code>: config generator/validator, CIDR calculator, next-free-IP, log viewer. Best for: offline checks and scripts.</p><p><a href="cpp/README.md">cpp/README.md</a></p></div>
+  <p class="muted">Honest scope: none of these editions provides a VPN by itself — you still need your own server/VPS. The C#/C++ editions are clients/helpers, not servers.</p>
+</section>
+
 <section id="tab-activity" class="panel-section">
   <div class="row space"><h2 data-i18n="activity">Logs &amp; errors</h2>
     <div class="row wrap"><button class="btn" id="exportLogBtn" type="button">Export log</button>
@@ -273,7 +286,10 @@
 <section id="tab-help" class="panel-section">
   <h2 data-i18n="help">Help &amp; docs</h2>
   <ul class="docs">
+    <li><a href="docs/install-complete.md">📦 Complete installation tutorial (آموزش نصب کامل)</a></li>
+    <li><a href="docs/programming-languages.md">💻 40 programming languages</a> · <a href="docs/api.md">🔌 Agent API</a></li>
     <li><a href="docs/vps-connection.md">🖥️ Connect the panel to your VPS (backend agent)</a></li>
+    <li><a href="backend-node/README.md">🟢 Node.js agent</a> · <a href="php/README.md">🐘 PHP edition</a> · <a href="csharp/README.md">🟣 C# CLI</a> · <a href="cpp/README.md">⚙️ C++ helper</a></li>
     <li><a href="docs/tunnels.md">🚇 Tunnels — SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel</a></li>
     <li><a href="ROADMAP.md">🗺️ Roadmap — all 200 features &amp; their status</a></li>
     <li><a href="docs/server-setup.md">Server setup (WireGuard + Docker + install script)</a></li>
@@ -290,7 +306,7 @@
 <section class="card" id="about-panel" aria-label="About Secure VPN Panel">
   <h2>Secure VPN Panel — manage your own VPN server</h2>
   <p><strong>Secure VPN Panel</strong> is a free, open-source, <strong>multilingual VPN management panel</strong> (English, Persian, Arabic, Spanish, German, Russian, Turkish and French) for running <strong>your own WireGuard VPN server</strong>. Create and manage VPN users, generate client configs and QR codes, track expiry dates and traffic limits, export backups, and <strong>connect the panel to your own VPS</strong> through its backend agent to see live server status and add or remove peers.</p>
-  <p>It includes <strong>split tunneling</strong> so domestic (national-network) routes stay direct while everything else goes through the VPN, security guides (kill switch, DNS/IPv6 leak prevention), protocol templates (WireGuard, OpenVPN, Xray/VLESS, Shadowsocks, AmneziaWG, Hysteria2, TUIC, Trojan) and complete setup tutorials for <strong>Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers</strong>. Honest scope: the panel does not provide a VPN connection or servers by itself — you need your own server/VPS.</p>
+  <p>It includes <strong>split tunneling</strong> so domestic (national-network) routes stay direct while everything else goes through the VPN, security guides (kill switch, DNS/IPv6 leak prevention), protocol templates (WireGuard, OpenVPN, Xray/VLESS, Shadowsocks, AmneziaWG, Hysteria2, TUIC, Trojan) and five editions (web, Python, Node.js, PHP, C#, C++) and complete setup tutorials for <strong>Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers</strong>. Honest scope: the panel does not provide a VPN connection or servers by itself — you need your own server/VPS.</p>
   <p lang="fa" dir="rtl"><strong>پنل VPN امن</strong> یک پنل مدیریت فیلترشکن رایگان، متن‌باز و چندزبانه است برای مدیریت سرور WireGuard و VPS خودتان: ساخت کاربر، تولید کانفیگ و QR کد، اتصال پنل به VPS، تونل تقسیم‌شده برای نت ملی و آموزش کامل برای همه سیستم‌عامل‌ها. خود پنل به‌تنهایی VPN نمی‌دهد و به سرور یا VPS خودتان نیاز دارید.</p>
 </section>
 </main>

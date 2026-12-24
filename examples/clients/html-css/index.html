@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure VPN Panel - Agent Status</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Agent status</h1>
+    <p class="hint">
+      Checks <code>GET /api/health</code> and the authenticated
+      <code>GET /api/status</code> of a secure-vpn-panel agent.
+      The token is kept in memory only - it is never stored.
+    </p>
+
+    <label>
+      Agent base URL
+      <input id="base" type="url" value="http://127.0.0.1:8787"
+             placeholder="https://vpn.example.com" autocomplete="off">
+    </label>
+    <label>
+      Agent token (SVP_AGENT_TOKEN)
+      <input id="token" type="password" placeholder="paste token"
+             autocomplete="off">
+    </label>
+
+    <div class="row">
+      <button id="check-health" type="button">Check health</button>
+      <button id="check-status" type="button">Check status</button>
+      <span id="badge" class="badge badge-idle">idle</span>
+    </div>
+
+    <pre id="output" aria-live="polite">No check yet.</pre>
+    <p class="hint">
+      If requests fail with a CORS error, the page origin is not allowed
+      by the agent. Serve this page from the same origin as the agent
+      (or behind the same reverse proxy), or allow the origin in your
+      proxy - see README.md.
+    </p>
+  </main>
+
+  <script>
+    'use strict';
+    const baseInput = document.getElementById('base');
+    const tokenInput = document.getElementById('token');
+    const output = document.getElementById('output');
+    const badge = document.getElementById('badge');
+
+    // Remember only the base URL, never the token.
+    const savedBase = localStorage.getItem('svp-agent-url');
+    if (savedBase) baseInput.value = savedBase;
+    baseInput.addEventListener('change', () => {
+      localStorage.setItem('svp-agent-url', baseInput.value.trim());
+    });
+
+    function setBadge(text, kind) {
+      badge.textContent = text;
+      badge.className = 'badge badge-' + kind;
+    }
+
+    async function check(path, withToken) {
+      const base = baseInput.value.trim().replace(/\/+$/, '');
+      if (!base) { output.textContent = 'Enter the agent base URL first.'; return; }
+      if (withToken && !tokenInput.value) {
+        output.textContent = 'Enter the agent token first.';
+        return;
+      }
+      setBadge('checking...', 'idle');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const headers = {};
+        if (withToken) headers['Authorization'] = 'Bearer ' + tokenInput.value;
+        const res = await fetch(base + path, { headers, signal: controller.signal });
+        const text = await res.text();
+        let shown = text;
+        try { shown = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* keep raw */ }
+        output.textContent = 'HTTP ' + res.status + ' ' + path + '\n' + shown;
+        setBadge(res.ok ? 'ok' : 'HTTP ' + res.status, res.ok ? 'ok' : 'err');
+      } catch (err) {
+        output.textContent = 'Request failed: ' + err.message +
+          '\n\nCommon causes: agent unreachable, wrong URL, or CORS ' +
+          '(page origin not allowed by the agent/proxy). See README.md.';
+        setBadge('failed', 'err');
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    document.getElementById('check-health')
+      .addEventListener('click', () => check('/api/health', false));
+    document.getElementById('check-status')
+      .addEventListener('click', () => check('/api/status', true));
+  </script>
+</body>
+</html>

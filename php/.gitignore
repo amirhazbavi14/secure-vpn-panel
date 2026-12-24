@@ -1,0 +1,5 @@
+# Real config (contains the admin password hash) and runtime data
+# must never be committed.
+config.php
+data.json
+*.log

@@ -10,12 +10,12 @@ Every feature requested for Secure VPN Panel, with an honest status. New items s
 | 📅 | Planned |
 
 
-## 📊 Status summary (v1.2.0 Stable)
+## 📊 Status summary (v2.0.0 Multi-stack)
 
 - ✅ Done: **26**
-- 🟡 Partial / local-only / template: **74**
+- 🟡 Partial / local-only / template: **78**
 - 🖥️ Needs backend/VPS: **39**
-- 📅 Planned: **61**
+- 📅 Planned: **57**
 - **Total: 200**
 
 Not all 200 are fully working yet — that is exactly what this roadmap tracks, and the weekly update keeps moving items to ✅.
@@ -76,9 +76,9 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 ## 41–50 · Apps for every OS
 
 41. 📅 Android APK app
-42. 📅 Windows EXE app
-43. 📅 macOS app
-44. 📅 Linux app
+42. 🟡 Windows app (C# CLI publishes to .exe; no GUI yet)
+43. 🟡 macOS app (C# CLI + C++ helper build; no GUI yet)
+44. 🟡 Linux app (C# CLI + C++ helper; no GUI yet)
 45. ✅ iOS setup guide
 46. 📅 Browser extension
 47. 📅 Android TV app
@@ -220,10 +220,10 @@ Not all 200 are fully working yet — that is exactly what this roadmap tracks, 
 
 151. 🟡 Full REST API (agent API today) (API کامل REST)
 152. 🖥️ Separate API key per admin (کلید API جدا برای هر مدیر)
-153. 📅 Swagger documentation (مستندات Swagger)
+153. 🟡 API documentation (docs/api.md; OpenAPI file planned) (مستندات Swagger)
 154. 📅 Python SDK (SDK پایتون)
 155. 📅 JavaScript SDK (SDK جاوااسکریپت)
-156. 🟡 Server-management CLI (install scripts today) (CLI مدیریت سرور)
+156. 🟡 Server-management CLI (C# CLI + C++ svp-tool; C# not yet compiled in CI) (CLI مدیریت سرور)
 157. 📅 WordPress sales plugin (افزونه وردپرس فروش)
 158. 📅 WHMCS integration (اتصال به WHMCS)
 159. 🟡 Import from other panels (CSV/JSON import today) (ایمپورت از پنل‌های دیگر)

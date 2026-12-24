@@ -39,7 +39,7 @@ from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
-VERSION = "1.2.0"
+VERSION = "2.0.0"
 TOKEN = os.environ.get("SVP_AGENT_TOKEN", "")
 HOST = os.environ.get("SVP_AGENT_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SVP_AGENT_PORT", "8787"))

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure VPN Panel - WebAssembly example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 560px; padding: 0 1rem; }
+    label { display: block; margin: 1rem 0; }
+    input { display: block; width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
+    pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; white-space: pre-wrap; }
+    button { padding: 0.5rem 1rem; margin-right: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>WebAssembly CIDR calculator + agent health</h1>
+  <p>
+    The usable-host count is computed by a hand-written WebAssembly
+    module (<code>status.wat</code> / <code>status.wasm</code>). If the
+    .wasm file cannot be loaded, the page falls back to an equivalent
+    JavaScript function and says so. The health check below calls the
+    agent's <code>GET /api/health</code> (and <code>/api/status</code>
+    when a token is given) with plain <code>fetch</code> - WebAssembly
+    itself has no networking.
+  </p>
+
+  <label>
+    CIDR prefix length (0-32)
+    <input id="prefix" type="number" min="0" max="32" value="24">
+  </label>
+  <button id="calc" type="button">Count usable hosts</button>
+  <p id="calc-result">Module not loaded yet.</p>
+
+  <label>
+    Agent base URL
+    <input id="base" type="url" value="http://127.0.0.1:8787">
+  </label>
+  <label>
+    Agent token (optional, for /api/status)
+    <input id="token" type="password" autocomplete="off">
+  </label>
+  <button id="check" type="button">Check agent</button>
+  <pre id="output">No check yet.</pre>
+
+  <script src="loader.js"></script>
+</body>
+</html>

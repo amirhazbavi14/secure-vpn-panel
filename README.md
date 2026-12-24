@@ -4,7 +4,7 @@
 
 <h1 align="center">Secure VPN Panel</h1>
 
-<p align="center"><strong>🔐 Your own VPN, beautifully managed — in 8 languages 🌍</strong></p>
+<p align="center"><strong>🔐 Your own VPN, beautifully managed — now in 5 stacks and 8 languages 🌍</strong></p>
 
 <p align="center">
   <a href="README.md" style="outline:3px solid #f59e0b;border-radius:6px"><img alt="🇬🇧 English" src="https://img.shields.io/badge/English-2563eb?style=for-the-badge"></a>
@@ -16,31 +16,51 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.2.0 Stable" src="https://img.shields.io/badge/version-1.2.0%20Stable-blue?style=for-the-badge">
+  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0%20Multi--stack-blue?style=for-the-badge">
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge">
   <img alt="8 languages" src="https://img.shields.io/badge/languages-8-orange?style=for-the-badge">
-  <img alt="All platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-0ea5a4?style=for-the-badge">
+  <img alt="5 stacks" src="https://img.shields.io/badge/stacks-Web%20%7C%20Python%20%7C%20Node%20%7C%20PHP%20%7C%20C%23%20%7C%20C%2B%2B-0ea5a4?style=for-the-badge">
   <img alt="Weekly updates" src="https://img.shields.io/badge/updates-weekly-purple?style=for-the-badge">
 </p>
 
 <p align="center"><strong>🌐 Live panel: <a href="https://amirhazbavi14.github.io/secure-vpn-panel/">https://amirhazbavi14.github.io/secure-vpn-panel/</a></strong></p>
 
-A multilingual, open-source **management panel for your own VPN server**: create WireGuard users, generate client configs and QR codes, track expiry dates and traffic limits, and follow complete setup tutorials for every major operating system.
+A multilingual, open-source **management panel for your own VPN server**:
+create WireGuard users, generate configs and QR codes, connect the panel to
+your VPS, build tunnels, and follow complete tutorials for every OS.
+**New in v2.0.0:** the same panel in **Node.js, PHP, C# and C++** editions
+plus a [complete installation tutorial](docs/install-complete.md) and a
+[40-programming-languages map](docs/programming-languages.md).
+
+## 🧩 Choose your stack
+
+| Edition | Folder | Best for | Quick start |
+|---|---|---|---|
+| 🌐 Web panel | `index.html` | Everyone — zero install | Open the [live site](https://amirhazbavi14.github.io/secure-vpn-panel/) |
+| 🐍 Python agent | [`backend/`](backend/README.md) | Linux VPS with Python 3 | `SVP_AGENT_TOKEN=... python3 backend/agent.py` |
+| 🟢 Node.js agent | [`backend-node/`](backend-node/README.md) | VPS already running Node 18+ | `SVP_AGENT_TOKEN=... node backend-node/agent.js` |
+| 🐘 PHP panel | [`php/`](php/README.md) | Shared PHP hosting, login + CRUD | Copy `php/config.example.php` → `config.php` |
+| 🟣 C# CLI | [`csharp/`](csharp/README.md) | Terminal admins, Windows/Linux | `dotnet run --project csharp -- status` |
+| ⚙️ C++ helper | [`cpp/`](cpp/README.md) | Offline config/CIDR/log tools | `make -C cpp && cpp/svp-tool cidr 10.8.0.2/24` |
+
+Python and Node agents expose the **same API** ([docs/api.md](docs/api.md));
+the web panel and C# CLI are clients of it. Runnable client examples in **all 40 languages** live in [`examples/clients/`](examples/clients/README.md).
+Full comparison of all 40 languages: [docs/programming-languages.md](docs/programming-languages.md).
 
 ## ✨ Features
 
 | | | |
 |---|---|---|
-| 📊 | **Dashboard** | Users, active/expired/disabled counts, servers and expiring-soon warnings at a glance |
-| 👥 | **User & server management** | Add, edit, search, filter, notes, status and expiry countdown |
-| 🔑 | **WireGuard config generator** | `.conf` download, copy buttons, server `[Peer]` block and in-browser key generation |
-| 📱 | **QR codes, offline** | Generated locally in your browser — no CDN, no tracking, works offline |
-| 🧭 | **Split tunneling** | Domestic (national-network) routes direct, everything else through the VPN |
-| 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leak prevention, firewall, fail2ban and key rotation |
-| 🌍 | **8 languages** | English (main), Persian, Arabic, Spanish, German and Russian — RTL included |
-| 📲 | **Installable PWA** | Auto light/dark, mobile layout, keyboard shortcuts and offline cache |
-| 🧾 | **Logs & errors + self-check** | Error capture with filter/search/export, health checks, corrupt-data recovery |
-| 🚇 | **Tunnel builder** | SSH, WireGuard site-to-site, Cloudflare Tunnel, FRP and wstunnel configs |
+| 📊 | **Dashboard** | Users, active/expired/disabled counts, servers, expiring-soon warnings |
+| 👥 | **User & server management** | Bulk create, CSV import/export, plans, search/filter, expiry countdown |
+| 🖥️ | **VPS connection** | Live status, peers, traffic; push users to the server (Python or Node agent) |
+| 🔑 | **WireGuard configs + QR** | `.conf` download, in-browser keys, offline QR, subscription links |
+| 🚇 | **Tunnel builder** | SSH, WireGuard site-to-site, Cloudflare Tunnel, FRP, wstunnel |
+| 🧾 | **Logs & errors + self-check** | Error capture, filter/search/export, health checks, corrupt-data recovery |
+| 🧭 | **Split tunneling** | Domestic (national-network) routes direct, the rest via VPN |
+| 🛡️ | **Security guides** | Kill switch, DNS/IPv6 leaks, firewall, fail2ban, key rotation |
+| 🌍 | **8 languages** | English (main), Persian, Arabic, Spanish, German, Russian, Turkish, French — RTL included |
+| 📲 | **Installable PWA** | Auto light/dark, mobile layout, shortcuts, offline cache |
 
 ## 🖼️ Panel preview
 
@@ -50,45 +70,50 @@ A multilingual, open-source **management panel for your own VPN server**: create
 
 ## 🚀 Quick start
 
-1. **Get a server** — a small Linux VPS is enough — and install WireGuard with the [server setup tutorial](docs/server-setup.md).
-2. **Open the panel** on the GitHub Pages site for this repo, or download the repo and open `index.html` locally.
-3. Add your server and a user, then download the `.conf` file or scan the QR code with the WireGuard app.
-4. Paste the generated `[Peer]` block into the server `wg0.conf` and restart WireGuard — **or connect the panel to your VPS** with the backend agent and push users with one click: [VPS connection guide](docs/vps-connection.md).
+1. **Install everything** with the [complete installation tutorial](docs/install-complete.md) — panel, WireGuard server, agent, HTTPS, clients.
+2. Or just open the [live panel](https://amirhazbavi14.github.io/secure-vpn-panel/), add a server and a user, and scan the QR code.
+3. Connect the panel to your VPS ([guide](docs/vps-connection.md)) to push users with one click.
 
 ## 📚 Documentation
 
 | | |
 |---|---|
-| [🖥️ VPS connection](docs/vps-connection.md) | Install the backend agent, HTTPS proxy, connect the panel, push users as peers |
-| [🚇 Tunnels](docs/tunnels.md) | SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel — setup + security |
+| [📦 Complete installation](docs/install-complete.md) | From zero: panel, agents, PHP/C#/C++, Docker, HTTPS, tunnels, clients, troubleshooting |
+| [💻 40 programming languages](docs/programming-languages.md) | Every language, its role here, honest status |
+| [🖥️ VPS connection](docs/vps-connection.md) | Install the agent, HTTPS proxy, connect the panel |
+| [🔌 Agent API](docs/api.md) | Endpoints, auth, examples |
+| [🚇 Tunnels](docs/tunnels.md) | SSH, WireGuard site-to-site, Cloudflare, FRP, wstunnel |
+| [🗺️ Roadmap](ROADMAP.md) | All 200 features: ✅ 26 done · 🟡 78 partial · 🖥️ 39 backend · 📅 57 planned |
+| [Server setup](docs/server-setup.md) | WireGuard on a VPS, Docker, install script |
+| [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS, OpenWrt |
+| [Security hardening](docs/security-hardening.md) | Firewall, kill switch, DNS/IPv6 leaks, backups |
+| [Split tunneling & national network](docs/split-tunneling-national-network.md) | Domestic routes, per-app tunneling |
+| [Other protocols](docs/protocols.md) | OpenVPN, Xray/VLESS, Shadowsocks, AmneziaWG, Hysteria2, TUIC, Trojan |
+| [FAQ & troubleshooting](docs/faq-troubleshooting.md) | Handshake errors, speed, MTU |
 | [📖 Glossary](docs/glossary.md) | Plain-language terms (EN + FA) |
-| [🗺️ Roadmap](ROADMAP.md) | All 200 requested features: ✅ done / 🟡 partial / 🖥️ backend / 📅 planned |
-| [Server setup](docs/server-setup.md) | WireGuard on a Linux VPS, Docker, install script, add/remove/renew/revoke users |
-| [Client setup](docs/client-setup.md) | Windows, macOS, Linux, Android, iOS, ChromeOS and OpenWrt routers |
-| [Security hardening](docs/security-hardening.md) | Firewall, fail2ban, kill switch, DNS/IPv6 leaks, backups, panel authentication |
-| [Split tunneling & national network](docs/split-tunneling-national-network.md) | Domestic routes, per-app split tunneling, DNS choices, troubleshooting |
-| [Other protocols](docs/protocols.md) | OpenVPN, Xray/VLESS, Shadowsocks templates and IKEv2 notes |
-| [FAQ & troubleshooting](docs/faq-troubleshooting.md) | Handshake errors, slow speed, MTU and speed-test guidance |
 
-## 💻 Supported platforms & protocols
+## 💻 Platforms & protocols
 
 | 🖥️ Windows | 🍎 macOS | 🐧 Linux | 🤖 Android | 📱 iOS | 🌐 ChromeOS | 📡 OpenWrt |
 |---|---|---|---|---|---|---|
 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-**Protocols:** WireGuard ⭐ · OpenVPN · Xray/VLESS · Shadowsocks · IKEv2
+**Protocols:** WireGuard ⭐ · OpenVPN · Xray/VLESS · Shadowsocks · AmneziaWG · Hysteria2 · TUIC · Trojan · IKEv2
 
 ## ⚠️ Honest scope — read this first
 
 - This panel **does not provide a VPN connection, servers, or accounts by itself** — you need your own server/VPS.
-- It is a **static web app**: data stays in your browser (`localStorage`) and is never sent anywhere. There is no real login in a static page, so deploy it behind proper authentication and **never publish real private keys**.
-- Expiry/traffic/disabling are **panel records** until enforced on the server; the v1.1.0 backend agent ([docs](docs/vps-connection.md)) already handles live status, peers and traffic counters, and enforcement items are tracked in the [roadmap](ROADMAP.md).
-- No tool can guarantee bypassing filtering, guaranteed national-network access, or absolute security. Use VPNs legally and responsibly. Templates in [`examples/`](examples/) contain placeholders only.
+- The web panel is a **static app**: data stays in your browser, there is no real login in it, so deploy it behind proper authentication and **never publish real private keys**. The PHP edition has a real login; the agents need a strong token + HTTPS.
+- C# and C++ editions are **clients/helpers**, not servers. All 40 languages have code here, but only six are full editions — the rest are clients/examples. Not all 200 roadmap features are done yet; statuses are marked honestly.
+- No tool can guarantee bypassing filtering, guaranteed national-network access, or absolute security. Templates contain placeholders only.
 
 ## 🗓️ Weekly updates
 
-This project ships an update **every week**: new features, languages, guides and security improvements. See the [CHANGELOG](CHANGELOG.md) and the [200-feature roadmap](ROADMAP.md).
+This project ships an update **every week**, and **every update changes the
+MD files** (README EN/FA, CHANGELOG, ROADMAP) — see
+[RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md).
 
 ## 🤝 Contributing & license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under [MIT](LICENSE); the bundled QR generator is by Kazuhiko Arase (MIT).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Licensed under [MIT](LICENSE); the bundled QR generator is by Kazuhiko Arase (MIT).

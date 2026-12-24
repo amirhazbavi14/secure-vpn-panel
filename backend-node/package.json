@@ -1,0 +1,1 @@
+{"description":"Secure VPN Panel VPS backend agent — Node.js 18+ edition, zero dependencies (same API as backend/agent.py)","engines":{"node":">=18"},"license":"MIT","main":"agent.js","name":"secure-vpn-panel-agent-node","scripts":{"start":"node agent.js","test":"node --check agent.js"},"version":"2.0.0"}

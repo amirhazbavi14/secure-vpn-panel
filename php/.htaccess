@@ -1,0 +1,23 @@
+# Secure VPN Panel — PHP edition (Apache)
+# Deny direct web access to the config, the JSON data file and logs.
+# index.php reads them from disk; browsers must never download them.
+# Nginx does not read this file — use the rules in README.md instead.
+
+Options -Indexes
+
+<FilesMatch "^(config\.php|config\.example\.php|data\.json|.*\.log)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Extra hardening headers (only if mod_headers is available).
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "no-referrer"
+</IfModule>

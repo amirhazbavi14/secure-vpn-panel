@@ -1,6 +1,36 @@
 # Changelog
 
 All notable changes to Secure VPN Panel. Updates ship weekly.
+
+## [2.0.0] - 2026-12-24 — Multi-stack
+
+- **Five stacks**: web panel + Python agent, **Node.js agent**
+  (`backend-node/`, zero-dependency, same API, live-tested), **PHP edition**
+  (`php/`, login + CSRF + user/server CRUD for shared hosting), **C# CLI**
+  (`csharp/`, .NET 8 agent client + config generator) and **C++ helper**
+  (`cpp/`, native `svp-tool`: config/CIDR/next-IP/log tools, compiled and
+  smoke-tested). Honest notes: PHP and C# could not be compiled in the build
+  environment (no php/dotnet there); C#/C++ are clients/helpers, not servers.
+- **🧩 Stacks tab** in the panel linking every edition and when to use it.
+- **All 40 programming languages written**: runnable client/example for
+  every language in `examples/clients/<language>/` (API clients; Assembly
+  raw-syscall client, SQL schema+queries, Solidity registry, Fortran config
+  validator, WebAssembly CIDR module, HTML/CSS status page), plus the
+  `docs/programming-languages.md` map distinguishing full editions from
+  examples. Tested where toolchains exist (JS/TS/Python/C/C++/Perl/Bash/
+  Assembly/SQL/Wasm); the rest are written to stdlib APIs, uncompiled here.
+- **Complete installation tutorial** (`docs/install-complete.md`, EN + FA
+  step-by-step): panel, WireGuard, Python/Node agents, PHP, C#, C++,
+  Docker, HTTPS proxy, VPS connection, tunnels, clients, update, backup,
+  uninstall, troubleshooting.
+- **Agent API reference** (`docs/api.md`).
+- **New MD**: README.md and README.fa.md rewritten fresh for v2 (stack
+  comparison table, quick starts, roadmap counts); other language READMEs
+  refreshed. New `RELEASE-CHECKLIST.md`: every update must update the MD
+  files (README EN/FA, CHANGELOG, ROADMAP counts, version badges).
+- Roadmap: ✅ 26 · 🟡 78 · 🖥️ 39 · 📅 57 (API docs + desktop CLI/helper
+  items moved to partial).
+
 ## [1.2.0] - 2026-12-24 — Stable
 
 - **Logs & errors tab**: captures uncaught errors, unhandled rejections, VPS

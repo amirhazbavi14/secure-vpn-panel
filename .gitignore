@@ -6,3 +6,14 @@
 secure-vpn-panel-backup.json
 .env
 .DS_Store
+
+# Multi-stack editions (v2.0.0)
+php/config.php
+php/data.json
+php/*.log
+backend-node/node_modules/
+csharp/bin/
+csharp/obj/
+cpp/build/
+cpp/svp-tool
+*.exe
