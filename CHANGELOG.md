@@ -4,6 +4,18 @@ All notable changes to Secure VPN Panel. Updates ship weekly.
 
 ## [Unreleased]
 
+- **⌨️ Terminal panel for Windows** (`panel.ps1`, no HTML/browser):
+  interactive menu + CLI subcommands (dashboard, servers, users,
+  UUID, VLESS+REALITY link with SNI `www.speedtest.net`, WireGuard
+  config, subscription links, locations, plans/orders/sales, logs,
+  VPS agent health/status/online/add-user/config; token prompted,
+  never saved). Local JSON store in
+  `%USERPROFILE%\secure-vpn-panel-data`. `install.ps1` now creates a
+  **Desktop + Start Menu shortcut** and launches the terminal panel
+  instead of opening `index.html`. All commands documented in
+  README EN/FA. (No version bump: terminal/installer addition only,
+  panel stays v2.3.0.)
+
 - **🪟 Windows one-command installer** (`install.ps1` in the repo root):
   `irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex`
   in PowerShell installs Git via winget if missing (per-user, no admin,

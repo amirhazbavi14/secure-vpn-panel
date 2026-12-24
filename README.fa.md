@@ -94,16 +94,63 @@ VPS، ساخت تانل و آموزش کامل برای همه سیستم‌عا
 
 **PowerShell** را باز کن و همین یک خط را بچسبان. خودش Git را اگر لازم
 باشد نصب می‌کند (با winget، بدون ادمین)، پنل را در
-`%USERPROFILE%\secure-vpn-panel` دانلود می‌کند و در مرورگر بازش می‌کند.
-برای آپدیت هم دوباره همان دستور را بزن:
+`%USERPROFILE%\secure-vpn-panel` دانلود می‌کند، میانبر **«Secure VPN Panel»
+را روی دسکتاپ** (و منوی استارت) می‌سازد و **پنل ترمینالی** (`panel.ps1`)
+را اجرا می‌کند — **بدون HTML و بدون مرورگر**. برای آپدیت هم دوباره همان
+دستور را بزن:
 
 ```powershell
 irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
 ```
 
-1. همه‌چیز را با [آموزش نصب کامل](docs/install-complete.md) نصب کن.
-2. یا فقط [پنل زنده](https://amirhazbavi14.github.io/secure-vpn-panel/) را باز کن، سرور و کاربر بساز و QR را اسکن کن.
-3. پنل را به VPS وصل کن ([راهنما](docs/vps-connection.md)) تا کاربر با یک کلیک روی سرور ساخته شود.
+هر وقت خواستی روی میانبر **Secure VPN Panel** روی دسکتاپ دابل‌کلیک کن تا
+منوی ترمینالی باز شود. داده‌های محلی در
+`%USERPROFILE%\secure-vpn-panel-data\panel-data.json` ذخیره می‌شوند.
+
+### ⌨️ همه دستورهای ترمینال
+
+از پوشه پنل اجرا کن (`cd $env:USERPROFILE\secure-vpn-panel`) یا برای منوی
+تعاملی همان میانبر دسکتاپ را باز کن.
+
+| دستور | کارش |
+|---|---|
+| `.\panel.ps1` | منوی تعاملی ترمینال (پیش‌فرض) |
+| `.\panel.ps1 help` | نمایش همه دستورها |
+| `.\panel.ps1 dashboard` | آمار سرورها، کاربرها، پلن‌ها و سفارش‌ها |
+| `.\panel.ps1 status` | مثل داشبورد |
+| `.\panel.ps1 version` | نسخه پنل |
+| `.\panel.ps1 add-server -Name DE1 -HostName vpn.example.com -Port 443 -Location "Germany - Frankfurt"` | افزودن سرور |
+| `.\panel.ps1 list-servers` | لیست سرورها |
+| `.\panel.ps1 remove-server -Name DE1` | حذف سرور |
+| `.\panel.ps1 add-user -Name Ali -Days 30 -TrafficGB 100 -Server DE1` | ساخت کاربر (UUID + توکن ساب) |
+| `.\panel.ps1 list-users` | لیست کاربرها با UUID و انقضا |
+| `.\panel.ps1 remove-user -Name Ali` | حذف کاربر (یا `-Uuid <uuid>`) |
+| `.\panel.ps1 gen-uuid` | ساخت UUID |
+| `.\panel.ps1 gen-vless -HostName vpn.example.com -PublicKey <pbk> -Name Ali` | لینک VLESS+REALITY با SNI ‏`www.speedtest.net` |
+| `.\panel.ps1 gen-vless -HostName vpn.example.com -PublicKey <pbk> -Uuid <uuid> -Port 443 -Sni www.speedtest.net -ShortId <sid>` | لینک VLESS با همه گزینه‌ها |
+| `.\panel.ps1 gen-wireguard -HostName vpn.example.com -Port 51820 -Address 10.8.0.2/32` | متن کانفیگ WireGuard |
+| `.\panel.ps1 sub-link -Name Ali -Domain sub.example.com` | لینک ساب (plain/Clash/sing-box) |
+| `.\panel.ps1 locations` | لوکیشن‌های قابل انتخاب سرور |
+| `.\panel.ps1 add-plan -Name "1 Month" -Price 100000 -Currency Toman -Days 30 -TrafficGB 100` | افزودن پلن فروش |
+| `.\panel.ps1 plans` | لیست پلن‌ها |
+| `.\panel.ps1 add-order -User Ali -Plan "1 Month" -Status paid` | ثبت سفارش |
+| `.\panel.ps1 orders` | لیست سفارش‌ها |
+| `.\panel.ps1 sales` | خلاصه فروش و درآمد |
+| `.\panel.ps1 logs -Lines 50` | لاگ‌های اخیر پنل |
+| `.\panel.ps1 vps-health -Url https://agent.example.com` | سلامت ایجنت VPS |
+| `.\panel.ps1 vps-status -Url https://agent.example.com` | وضعیت ایجنت VPS |
+| `.\panel.ps1 vps-online -Url https://agent.example.com` | کاربرهای آنلاین روی VPS |
+| `.\panel.ps1 vps-add-user -Url https://agent.example.com -Name Ali -Days 30` | ساخت کاربر آنلاین روی VPS |
+| `.\panel.ps1 vps-config -Url https://agent.example.com -Uuid <uuid>` | گرفتن کانفیگ آنلاین از VPS |
+
+توکن VPS تعاملی پرسیده می‌شود و هرگز ذخیره نمی‌شود (یا خودت
+`SVP_AGENT_URL` و `SVP_AGENT_TOKEN` را تنظیم کن). اتصال واقعی VPN هنوز
+به VPS خودت با ایجنت و Xray/WireGuard نیاز دارد
+([راهنمای آنلاین VPS](docs/online-vps.md)).
+
+گزینه جایگزین اختیاری: [پنل وب](https://amirhazbavi14.github.io/secure-vpn-panel/)
+هم هست، ولی مسیر اصلی ویندوز همین پنل ترمینالی است.
+آموزش کامل سرور: [آموزش نصب کامل](docs/install-complete.md).
 
 ## 📚 مستندات
 

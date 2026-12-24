@@ -99,16 +99,62 @@ Full comparison of all 40 languages: [docs/programming-languages.md](docs/progra
 
 Open **PowerShell** and paste this single line. It installs Git if needed
 (via winget, no admin), downloads the panel to
-`%USERPROFILE%\secure-vpn-panel`, and opens it in your browser. Run it
-again any time to update:
+`%USERPROFILE%\secure-vpn-panel`, creates a **"Secure VPN Panel" shortcut
+on your Desktop** (and Start Menu), and launches the **terminal panel**
+(`panel.ps1`) — **no HTML, no browser**. Run it again any time to update:
 
 ```powershell
 irm https://raw.githubusercontent.com/amirhazbavi14/secure-vpn-panel/main/install.ps1 | iex
 ```
 
-1. **Install everything** with the [complete installation tutorial](docs/install-complete.md) — panel, WireGuard server, agent, HTTPS, clients.
-2. Or just open the [live panel](https://amirhazbavi14.github.io/secure-vpn-panel/), add a server and a user, and scan the QR code.
-3. Connect the panel to your VPS ([guide](docs/vps-connection.md)) to push users with one click.
+Double-click **Secure VPN Panel** on your Desktop to open the terminal
+menu any time. Local data lives in
+`%USERPROFILE%\secure-vpn-panel-data\panel-data.json`.
+
+### ⌨️ Terminal commands (all of them)
+
+Run from the panel folder (`cd $env:USERPROFILE\secure-vpn-panel`), or
+just open the Desktop shortcut for the interactive menu.
+
+| Command | What it does |
+|---|---|
+| `.\panel.ps1` | Interactive terminal menu (default) |
+| `.\panel.ps1 help` | Show all commands |
+| `.\panel.ps1 dashboard` | Counts: servers, users, plans, orders |
+| `.\panel.ps1 status` | Same as dashboard |
+| `.\panel.ps1 version` | Panel version |
+| `.\panel.ps1 add-server -Name DE1 -HostName vpn.example.com -Port 443 -Location "Germany - Frankfurt"` | Add a server |
+| `.\panel.ps1 list-servers` | List servers |
+| `.\panel.ps1 remove-server -Name DE1` | Remove a server |
+| `.\panel.ps1 add-user -Name Ali -Days 30 -TrafficGB 100 -Server DE1` | Create user (UUID + sub token) |
+| `.\panel.ps1 list-users` | List users, UUID, expiry, status |
+| `.\panel.ps1 remove-user -Name Ali` | Remove user (or `-Uuid <uuid>`) |
+| `.\panel.ps1 gen-uuid` | Generate a UUID |
+| `.\panel.ps1 gen-vless -HostName vpn.example.com -PublicKey <pbk> -Name Ali` | VLESS+REALITY link (SNI `www.speedtest.net`) |
+| `.\panel.ps1 gen-vless -HostName vpn.example.com -PublicKey <pbk> -Uuid <uuid> -Port 443 -Sni www.speedtest.net -ShortId <sid>` | VLESS link, all options |
+| `.\panel.ps1 gen-wireguard -HostName vpn.example.com -Port 51820 -Address 10.8.0.2/32` | WireGuard client config text |
+| `.\panel.ps1 sub-link -Name Ali -Domain sub.example.com` | Subscription URLs (plain/Clash/sing-box) |
+| `.\panel.ps1 locations` | Selectable server locations |
+| `.\panel.ps1 add-plan -Name "1 Month" -Price 100000 -Currency Toman -Days 30 -TrafficGB 100` | Add sales plan |
+| `.\panel.ps1 plans` | List plans |
+| `.\panel.ps1 add-order -User Ali -Plan "1 Month" -Status paid` | Record an order |
+| `.\panel.ps1 orders` | List orders |
+| `.\panel.ps1 sales` | Sales summary / revenue |
+| `.\panel.ps1 logs -Lines 50` | Recent panel logs |
+| `.\panel.ps1 vps-health -Url https://agent.example.com` | VPS agent health (no token) |
+| `.\panel.ps1 vps-status -Url https://agent.example.com` | VPS agent status |
+| `.\panel.ps1 vps-online -Url https://agent.example.com` | Online users on the VPS |
+| `.\panel.ps1 vps-add-user -Url https://agent.example.com -Name Ali -Days 30` | Create user online on VPS (server UUID) |
+| `.\panel.ps1 vps-config -Url https://agent.example.com -Uuid <uuid>` | Get online config from VPS |
+
+The VPS token is asked interactively and never saved (or set
+`SVP_AGENT_URL` / `SVP_AGENT_TOKEN` yourself). A real VPN connection
+still needs your own VPS with the agent + Xray/WireGuard
+([online VPS guide](docs/online-vps.md)).
+
+Optional alternative: the [web panel](https://amirhazbavi14.github.io/secure-vpn-panel/)
+also exists, but the terminal panel above is the main Windows path.
+Full server setup: [complete installation tutorial](docs/install-complete.md).
 
 ## 📚 Documentation
 
